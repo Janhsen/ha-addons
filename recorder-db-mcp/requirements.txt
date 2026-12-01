@@ -1,4 +1,4 @@
-mcp==1.30.0
+mcp==2.3.0
 psycopg[binary]==3.3.8
 tzdata==2026.6
 starlette==1.10.0
