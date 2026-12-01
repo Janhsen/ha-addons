@@ -2,6 +2,6 @@ mcp==1.30.0
 psycopg[binary]==3.3.8
 tzdata==2026.6
 starlette==1.10.0
-uvicorn==0.54.0
+uvicorn==0.55.0
 pydantic==2.14.3
 anyio==4.16.0
