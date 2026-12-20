@@ -11,7 +11,7 @@ Public Home Assistant add-on store repository (`https://github.com/Janhsen/ha-ad
 - `garmin-relay/`: add-on metadata only (`config.yaml`, `DOCS.md`, `CHANGELOG.md`, `translations/`). These files are written by the release workflow of the add-on's source repository. **Do not edit them here.**
 - `recorder-db-mcp/`: full source of the Recorder DB MCP add-on (`server.py`, `Dockerfile`, `config.yaml`, `DOCS.md`, `CHANGELOG.md`, `translations/`, `tests/`).
 - `mcp-memory-service/`: wrapper add-on around the official upstream image (`Dockerfile` with pinned version, `run.sh`, `ingress_proxy.py`, `config.yaml`, `DOCS.md`, `CHANGELOG.md`, `translations/`). Workflows: `mcp-memory-service.yml` (hadolint, shellcheck, smoke test, image build) and `mcp-memory-service-update.yml` (daily upstream check, 5-day wait, auto-merge of patch/minor after a green smoke test, issue for major).
-- `fitness-card/`: Lovelace custom card (`fitness-card.js`, loaded via jsDelivr with a fixed commit).
+- `fitness-card/`: Lovelace custom card (`fitness-card.js`, loaded via jsDelivr with a fixed commit). Copied here by the workflow of the card's source repository. **Do not edit it here.**
 - `.github/workflows/recorder-db-mcp.yml`: tests, `pip-audit`, `bandit`, `hadolint`, then the image build to `ghcr.io/janhsen/amd64-addon-recorder-db-mcp`.
 
 ## Recorder DB MCP
@@ -37,5 +37,6 @@ Public Home Assistant add-on store repository (`https://github.com/Janhsen/ha-ad
 ## Workflow
 - Docs in English. Exception: `CHANGELOG.md` files are German.
 - Commit trailer: `Co-Authored-By` and the session link as required by the session.
-- Ask the maintainer whether a change goes to a branch or directly to `main`.
+- Ask the maintainer whether a change goes to a branch or directly to `main` (exception: `mcp-memory-service/` always goes to `main`).
+- Local checks for `mcp-memory-service/`: `hadolint mcp-memory-service/Dockerfile` and `shellcheck mcp-memory-service/run.sh`.
 - Tests must not create directories in the filesystem root; use a temporary directory.
