@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.110.5
+
+- Sicherheit: Gebaut mit Go 1.27.5. Damit sind sechs Lücken in der Go-Standardbibliothek (net/http, mime/multipart) geschlossen, die die App erreichen konnte; die Pakete des Basis-Images werden beim Bauen aktualisiert.
+- Wartung: Ein Test prüft die echten Garmin-Aufzeichnungen auf Felder, die die App noch nicht liest (übernommen aus dem Upstream-Projekt).
+
 ## 0.110.4
 
 - LiveTrack: Eine später komplett nachgeladene Strecke wird jetzt auch dann übernommen, wenn sie gleich viele Punkte hat, aber mehr von der Aufzeichnung abdeckt (gemessen an Garmins Gesamtzeit und -distanz).
