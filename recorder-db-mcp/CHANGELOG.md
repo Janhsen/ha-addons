@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2
+
+- Abhängigkeiten aktualisiert: Python-Basisimage 3.15-slim (vorher 3.12-slim), psycopg 3.3.9, uvicorn 0.55.0, pydantic 2.14.4. Keine Änderung an Funktion, Sicherheit, Datenbankrolle oder Optionen.
+
 ## 0.6.1
 
 - Beispieltext in der Beschreibung von `find_series` neutralisiert. Keine Änderung an Funktion, Sicherheit, Datenbankrolle oder Optionen.
