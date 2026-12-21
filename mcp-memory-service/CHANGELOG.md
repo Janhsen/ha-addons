@@ -1,5 +1,12 @@
 # Änderungen
 
+## 13.3.0-1
+
+- mcp-memory-service 13.3.0 (vorher 12.7.0). Major-Update, von Hand freigegeben.
+- Achtung, Upstream hat fünf Werkzeuge umbenannt, die alten Namen gibt es nicht mehr: `commit_session_legacy` heißt jetzt `memory_commit_session`, `get_bootstrap_profile` → `memory_bootstrap_profile`, `get_onboarding_guide` → `memory_onboarding_guide`, `get_quarantined_memories` → `memory_quarantine_list`, `unquarantine_memory` → `memory_quarantine_release`. Prompts und Freigabelisten, die alte Namen nennen, müssen angepasst werden. Gespeicherte Erinnerungen bleiben unverändert.
+- Upstream-Sicherheitskorrekturen: Die OAuth-Anmeldeseite zeigt jetzt, wer anfragt, und vergibt bei offener Client-Registrierung höchstens `read write` statt `admin`; Schutz gegen DNS-Rebinding am `/mcp`-Endpunkt; Beispiel-API-Schlüssel aus der Upstream-Doku werden abgelehnt.
+- Am Wrapper (Optionen, Proxy, Sicherheitsvorgaben) ändert sich nichts. Neuer Rauchtest: Anfragen mit dem öffentlichen Hostnamen (Tunnel) werden nicht von der Host-Prüfung abgewiesen.
+
 ## 12.7.0-3
 
 - Dashboard ist in Home Assistant sichtbar: Upstream verbietet das Einbetten (`frame-ancestors 'none'`), der Ingress-Proxy erlaubt es jetzt für Home Assistant selbst (`'self'`). Der Proxy setzt nur noch `<base href>` und schreibt sonst nichts um.

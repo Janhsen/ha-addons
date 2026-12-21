@@ -34,7 +34,7 @@ configuration:
     description: Markiert Widersprüche zwischen neuen und ähnlichen vorhandenen Erinnerungen (heuristisch).
   bootstrap:
     name: Bootstrap-Profile für Agenten
-    description: Schaltet das Werkzeug get_bootstrap_profile für Agenten frei.
+    description: Schaltet das Werkzeug memory_bootstrap_profile für Agenten frei.
   agent_id:
     name: Agent-ID
     description: Optionale Standard-Autorenkennung für Erinnerungen, die über MCP gespeichert werden.

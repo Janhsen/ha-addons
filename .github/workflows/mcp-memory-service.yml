@@ -52,6 +52,22 @@ jobs:
             -d '{"jsonrpc":"2.0","method":"tools/list","id":1}')
           echo "status $code"
           test "$code" = "401" -o "$code" = "403"
+      - name: Requests with the public host name are accepted (tunnel)
+        run: |
+          # The tunnel forwards the public host name. A host check must not refuse it:
+          # OAuth metadata answers 200; an anonymous MCP call is refused by the auth check
+          # (401/403), not by a host or origin check (400/421, "Invalid Host").
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: memory.example.test' \
+            http://localhost:8765/.well-known/oauth-authorization-server)
+          echo "metadata status $code"
+          test "$code" = "200"
+          code=$(curl -s -o /tmp/host.txt -w '%{http_code}' -X POST http://localhost:8765/mcp \
+            -H 'Host: memory.example.test' -H 'Origin: https://claude.ai' \
+            -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+            -d '{"jsonrpc":"2.0","method":"tools/list","id":1}')
+          echo "mcp status $code"; head -c 300 /tmp/host.txt; echo
+          test "$code" = "401" -o "$code" = "403"
+          if grep -qi 'invalid host\|invalid origin' /tmp/host.txt; then echo "refused by host check"; exit 1; fi
       - name: Wrong API key is refused on the approval page
         run: |
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST \

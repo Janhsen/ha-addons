@@ -26,7 +26,7 @@ Only `api_key` and `public_url` are needed. All other options are optional and h
 | `dashboard` | Default `true`. Starts the upstream web dashboard and shows it in the sidebar (ingress). |
 | `consolidation` | Default `false`. Upstream autonomous consolidation (clustering, compression, associations) on its default schedule. |
 | `nli` | Default `false`. Upstream contradiction detection (heuristic backend). |
-| `bootstrap` | Default `false`. Enables `get_bootstrap_profile` for agents. |
+| `bootstrap` | Default `false`. Enables `memory_bootstrap_profile` for agents. |
 | `agent_id` | Optional. Default author id written to memories stored through MCP. |
 
 Changing `embedding_model` after memories exist requires re-embedding them with upstream's

@@ -1,5 +1,5 @@
 name: MCP Memory Service
-version: "12.7.0-3"
+version: "13.3.0-1"
 slug: mcp-memory-service
 description: Self-hosted long-term memory for AI assistants (MCP, Streamable HTTP, OAuth)
 url: https://github.com/Janhsen/ha-addons/tree/main/mcp-memory-service
