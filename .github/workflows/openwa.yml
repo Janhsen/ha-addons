@@ -1,0 +1,84 @@
+name: openwa
+
+on:
+  push:
+    branches: [main]
+    paths: ["openwa/**", ".github/workflows/openwa.yml"]
+  pull_request:
+    paths: ["openwa/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hadolint/hadolint-action@v3.5.0
+        with:
+          dockerfile: openwa/Dockerfile
+      - name: Shell check
+        run: shellcheck openwa/tests/smoke.sh
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Unit tests
+        run: node --test openwa/tests/lib.test.mjs
+      - name: Build
+        run: docker build -t addon-test openwa
+      # Starts the real container, once with the defaults (sending off) and once with sending on.
+      - name: Smoke test
+        run: |
+          token=0123456789abcdef0123456789abcdef
+          for send in false true; do
+            dir=$(mktemp -d)
+            echo "{\"accounts\":[\"default\"],\"allow_send\":$send,\"allowed_chats\":[],\"message_events\":true,\"mcp_token\":\"$token\"}" > "$dir/options.json"
+            docker run -d -i --name "openwa-$send" -v "$dir:/app/data" addon-test
+            if ! docker exec -i -e MCP_TOKEN="$token" "openwa-$send" bash -s "$send" < openwa/tests/smoke.sh; then
+              docker logs "openwa-$send"
+              exit 1
+            fi
+            # Neither the gateway nor the bridge may run as root.
+            if docker exec "openwa-$send" ps -o user=,args= -C node | grep '^root'; then exit 1; fi
+            ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "openwa-$send")
+            test "$(curl -s -o /dev/null -w '%{http_code}' "http://$ip:8099/")" = 403
+            # A restart must keep the session and accept the stored key.
+            id=$(docker exec "openwa-$send" curl -s http://127.0.0.1:8099/status | grep -o '"id":"[^"]*"')
+            docker restart "openwa-$send"
+            docker exec -i -e MCP_TOKEN="$token" "openwa-$send" bash -s "$send" < openwa/tests/smoke.sh
+            test "$id" = "$(docker exec "openwa-$send" curl -s http://127.0.0.1:8099/status | grep -o '"id":"[^"]*"')"
+            docker rm -f "openwa-$send"
+          done
+
+  image:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read version
+        id: v
+        run: echo "version=$(grep '^version:' openwa/config.yaml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v6
+        with:
+          context: openwa
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ghcr.io/janhsen/amd64-addon-openwa:${{ steps.v.outputs.version }}
+            ghcr.io/janhsen/amd64-addon-openwa:latest
+          labels: |
+            org.opencontainers.image.source=https://github.com/Janhsen/ha-addons
+            org.opencontainers.image.description=OpenWA (Home Assistant app)

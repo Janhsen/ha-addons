@@ -1,0 +1,47 @@
+name: OpenWA
+version: "0.40.0-1"
+slug: openwa
+description: WhatsApp for automations and AI assistants (OpenWA gateway with MCP, ingress and events)
+url: https://github.com/Janhsen/ha-addons/tree/main/openwa
+arch:
+  - amd64
+startup: application
+boot: auto
+init: false
+apparmor: true
+# Pairing page and MCP, both behind the Home Assistant login.
+ingress: true
+ingress_port: 8099
+panel_icon: mdi:whatsapp
+panel_title: WhatsApp
+panel_admin: true
+# Needed to fire events (openwa_message, openwa_status) in Home Assistant.
+homeassistant_api: true
+# Needed for the action hassio.app_stdin (send a message from an automation).
+stdin: true
+map:
+  - type: data
+    read_only: false
+    path: /app/data
+ports:
+  8098/tcp: null
+ports_description:
+  8098/tcp: MCP endpoint /mcp for clients outside Home Assistant (needs mcp_token)
+options:
+  accounts:
+    - default
+  allow_send: false
+  allowed_chats: []
+  message_events: true
+schema:
+  accounts:
+    - match(^[A-Za-z0-9-]{3,50}$)
+  allow_send: bool
+  allowed_chats:
+    - str
+  message_events: bool
+  mcp_token: password?
+  full_history: bool?
+  retention_days: int(0,3650)?
+  download_media: bool?
+  log_level: list(error|warn|info|debug)?

@@ -1,0 +1,30 @@
+configuration:
+  accounts:
+    name: Konten
+    description: Ein Name je WhatsApp-Konto (3 bis 50 Buchstaben, Ziffern, Bindestriche). Jedes Konto wird einzeln gekoppelt.
+  allow_send:
+    name: Senden erlauben
+    description: Erlaubt das Senden aus Automationen und über MCP. Standard ist aus.
+  allowed_chats:
+    name: Freigegebene Chats
+    description: Beschränkt Lesen, Ereignisse und Senden auf diese Nummern (mit Ländervorwahl) oder Chat-IDs. Leer bedeutet alle Chats.
+  message_events:
+    name: Ereignis bei neuen Nachrichten
+    description: Löst openwa_message bei jeder empfangenen Nachricht aus. Der Recorder speichert Ereignisse samt Text (siehe Dokumentation).
+  mcp_token:
+    name: MCP-Schlüssel
+    description: Schaltet den MCP-Endpunkt auf Port 8098 ein. Mindestens 32 Zeichen. Für den Zugriff über Home Assistant nicht nötig.
+  full_history:
+    name: Ganzen Verlauf laden
+    description: Fordert beim Koppeln den gesamten Verlauf an. Vor dem Koppeln einschalten.
+  retention_days:
+    name: Aufbewahrung (Tage)
+    description: Löscht gespeicherte Nachrichten nach so vielen Tagen. 0 behält alles.
+  download_media:
+    name: Medien speichern
+    description: Speichert empfangene Bilder, Dokumente und Sprachnachrichten.
+  log_level:
+    name: Log-Level
+    description: Ausführlichkeit des App-Protokolls.
+network:
+  8098/tcp: MCP-Endpunkt /mcp (braucht den MCP-Schlüssel)

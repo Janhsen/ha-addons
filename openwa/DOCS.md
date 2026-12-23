@@ -1,0 +1,100 @@
+# OpenWA
+
+WhatsApp for automations and AI assistants, packaged from [rmyndharis/OpenWA](https://github.com/rmyndharis/OpenWA) (MIT).
+The app runs the official image at a pinned version and adds a small bridge to Home Assistant.
+
+> **Unofficial client.** OpenWA links to WhatsApp as a linked device, like WhatsApp Web. This is not supported by
+> WhatsApp, and WhatsApp can restrict or ban an account. Keep the number of messages low and do not write to strangers.
+
+## Getting started
+
+1. Start the app and open **WhatsApp** in the sidebar (administrators only).
+2. Select **Show QR code**. On the phone: WhatsApp → Settings → Linked devices → Link a device, then scan the code.
+
+After linking, WhatsApp sends recent chats once. Everything received later is stored in the app.
+
+## Options
+
+| Option | Default | Meaning |
+|---|---|---|
+| `accounts` | `default` | One name per WhatsApp account (3 to 50 letters, digits, hyphens). Each account is linked on its own. |
+| `allow_send` | `false` | Allows sending from automations and through MCP. |
+| `allowed_chats` | empty | Restricts reading, events and sending to these numbers (`+491701234567`) or chat ids. Empty means all chats. The global search then needs a chat id. |
+| `message_events` | `true` | Fires `openwa_message` for every received message. |
+| `mcp_token` | not set | Switches on the MCP endpoint on port 8098. At least 32 characters. |
+| `full_history` | `false` | Asks WhatsApp for the full history. Set it before linking. |
+| `retention_days` | `0` | Deletes stored messages after this many days. `0` keeps them. |
+| `download_media` | `true` | Stores received pictures, documents and voice messages. |
+| `log_level` | `info` | Log detail. |
+
+## Automations
+
+React to a message:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: openwa_message
+    event_data:
+      sender: 491701234567@c.us
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.data.text | lower == 'light off' }}"
+actions:
+  - action: light.turn_off
+    target:
+      area_id: living_room
+```
+
+Event data: `account`, `chat_id`, `sender`, `sender_name`, `text`, `type`, `is_group`, `message_id`, `timestamp`.
+WhatsApp may name a sender with an `...@lid` id instead of the phone number; read the real value from a test event.
+`openwa_status` reports `account` and `status` (`ready` means connected).
+
+Send a message (needs `allow_send`; use the app id shown on the app page):
+
+```yaml
+actions:
+  - action: hassio.app_stdin
+    data:
+      app: xxxxxxxx_openwa
+      input:
+        to: "+491701234567"
+        message: The washing machine is done.
+```
+
+`account` is optional and defaults to the first account. If sending fails, `openwa_send_failed` is fired with the reason.
+
+**Privacy:** the recorder stores events, including the text of the messages. To prevent that, exclude the event type:
+
+```yaml
+recorder:
+  exclude:
+    event_types:
+      - openwa_message
+```
+
+## AI assistants (MCP)
+
+The app offers the MCP server of OpenWA at `/mcp` (Streamable HTTP): list chats, read and search messages and, with
+`allow_send`, send messages. Every other write tool is refused by the bridge.
+
+- **Through Home Assistant:** an assistant that already controls Home Assistant and can call an app through ingress
+  uses `POST /mcp`. No key, port or tunnel is needed. `GET /status` lists the accounts with their session ids.
+- **Directly:** set `mcp_token`, publish port 8098 and send `Authorization: Bearer <mcp_token>`. Use this in the local
+  network only, or behind a reverse proxy with its own login.
+
+Messages come from other people and can contain instructions for an assistant. Confirm every message before it is sent.
+
+## Security
+
+- The gateway key stays in the app. Clients get a separate key, limited to the configured accounts and chats.
+- The pairing page accepts only the ingress gateway of Home Assistant.
+- The Home Assistant token is not passed on to OpenWA. OpenWA runs without root rights.
+- The dashboard, API documentation and update check of OpenWA are switched off.
+- Linked sessions and messages are stored unencrypted in the app data and are part of Home Assistant backups. Encrypt your backups.
+
+## Updates
+
+A workflow looks for a new OpenWA version every week. It takes the newest release that has been public for at least
+5 days, runs the smoke test and publishes it when the test passes. Major versions need a manual decision.
+Database changes of OpenWA cannot be undone, so let Home Assistant make a backup before an update.

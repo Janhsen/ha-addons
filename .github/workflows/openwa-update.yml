@@ -1,0 +1,94 @@
+name: openwa-update
+
+# Takes the newest upstream release that has been public for a few days and opens a pull request.
+# Patch and minor versions are merged automatically when the smoke test passes; major versions only get an issue.
+on:
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+
+env:
+  UPSTREAM: rmyndharis/OpenWA
+  WAIT_DAYS: "5"
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check upstream
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cur=$(sed -n 's|^FROM ghcr.io/rmyndharis/openwa:\([0-9.]*\)$|\1|p' openwa/Dockerfile)
+          # Upstream releases often, so take the newest release that is old enough, not simply the latest one.
+          limit=$(date -u -d "$WAIT_DAYS days ago" +%Y-%m-%dT%H:%M:%SZ)
+          new=$(gh api "repos/$UPSTREAM/releases?per_page=60" \
+            --jq ".[]|select((.draft or .prerelease)|not)|select(.published_at < \"$limit\")|.tag_name" \
+            | sed -n 's/^v\([0-9]*\.[0-9]*\.[0-9]*\)$/\1/p' | sort -V | tail -1)
+          echo "current=$cur candidate=$new"
+          [ -n "$cur" ] && [ -n "$new" ] || { echo "could not read the versions"; exit 1; }
+          [ "$new" = "$cur" ] && { echo "up to date"; exit 0; }
+          [ "$(printf '%s\n%s\n' "$cur" "$new" | sort -V | tail -1)" = "$new" ] || { echo "upstream not newer"; exit 0; }
+
+          docker manifest inspect "ghcr.io/rmyndharis/openwa:${new}" >/dev/null \
+            || { echo "image for $new not published yet"; exit 0; }
+
+          branch="update/openwa-$new"
+          if [ "${new%%.*}" != "${cur%%.*}" ]; then
+            title="Upstream major release openwa $new needs approval"
+            if ! gh issue list --state open --search "$title in:title" --json number --jq '.[0].number' | grep -q .; then
+              gh issue create --title "$title" \
+                --body "Upstream published $new (current: $cur). Major versions are not updated automatically. Read the upstream changelog and migration notes, then change the version in openwa/Dockerfile and config.yaml by hand."
+            fi
+            exit 0
+          fi
+          gh pr list --head "$branch" --state all --json number --jq '.[0].number' | grep -q . && { echo "PR exists"; exit 0; }
+
+          sed -i "s|^FROM ghcr.io/rmyndharis/openwa:.*|FROM ghcr.io/rmyndharis/openwa:${new}|" openwa/Dockerfile
+          sed -i "s|^version: .*|version: \"${new}-1\"|" openwa/config.yaml
+          python3 - "$new" <<'PY'
+          import sys
+          p = "openwa/CHANGELOG.md"
+          s = open(p, encoding="utf-8").read()
+          entry = f"## {sys.argv[1]}-1\n\n- Upstream auf {sys.argv[1]} aktualisiert (automatisch, vom Smoke-Test geprüft).\n\n"
+          s = s.replace("# Änderungen\n\n", "# Änderungen\n\n" + entry, 1)
+          open(p, "w", encoding="utf-8").write(s)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -am "openwa: upstream $new"
+          git push origin "$branch"
+          # Pushes with GITHUB_TOKEN do not start other workflows, so start the smoke test explicitly.
+          gh workflow run openwa.yml --ref "$branch"
+          pr=$(gh pr create --title "openwa: upstream $new" \
+            --body "Upstream release $new has been public for at least $WAIT_DAYS days. Merged automatically when the smoke test on this branch passes; otherwise this pull request stays open and the workflow run fails." \
+            | grep -o '[0-9]*$')
+
+          # Wait for the smoke test on the branch (patch/minor only reaches this point).
+          sleep 20
+          run=""
+          for _ in $(seq 1 60); do
+            read -r run status conclusion < <(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/openwa.yml/runs?branch=$branch&event=workflow_dispatch&per_page=1" \
+              --jq '.workflow_runs[0]|[.id,.status,(.conclusion//"-")]|@tsv')
+            [ "$status" = "completed" ] && break
+            sleep 30
+          done
+          if [ "$status" != "completed" ] || [ "$conclusion" != "success" ]; then
+            echo "Smoke test did not pass (status=$status conclusion=$conclusion); pull request #$pr stays open."
+            exit 1
+          fi
+
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$pr/merge" -f merge_method=squash >/dev/null
+          # A merge by GITHUB_TOKEN does not start the push workflow, so build the image explicitly.
+          gh workflow run openwa.yml --ref main
+          echo "Merged #$pr and started the image build for $new."
