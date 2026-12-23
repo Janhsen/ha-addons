@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.40.0-4
+
+- Bilder und Dateien bis 10 MB senden, auch aus der Zwischenablage. Fotos werden vorher verkleinert, dabei entfällt der gespeicherte Aufnahmeort.
+- Auf Nachrichten antworten und mit Emoji reagieren: Nachricht antippen. Zitate und Reaktionen werden angezeigt.
+- Automationen können mit `image` das aktuelle Bild einer Kamera- oder Bild-Entität senden.
+
 ## 0.40.0-3
 
 - Neue Oberfläche im Stil einer Nachrichten-App: Sprechblasen, Zeitangaben nur bei Pausen (Antippen zeigt die genaue Uhrzeit), Status unter der letzten eigenen Nachricht, anklickbare Links, hell und dunkel.

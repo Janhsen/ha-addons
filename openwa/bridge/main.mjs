@@ -6,7 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer, request as httpRequest } from 'node:http'
 import { createInterface } from 'node:readline'
 import {
-  allowedTools, chatAllowed, chatId, clientKey, gatewayEnv, inlineMedia, messageEvent, parseCommand, pictureAllowed, readOptions,
+  allowedTools, chatAllowed, chatId, clientKey, gatewayEnv, inlineMedia, messageEvent, outgoingFile, parseCommand, pictureAllowed, readOptions,
   refuse, requestUser, rpcAnswer, sameSecret, viewMessage, visibleAccounts,
 } from './lib.mjs'
 import { startMqtt } from './mqtt.mjs'
@@ -276,14 +276,22 @@ async function accountRequest(req, res, account, action, query) {
     else if (action === 'link') {
       await api('POST', `/sessions/${id}/stop`).catch(() => {})
       await api('POST', `/sessions/${id}/start`)
-    } else if (action === 'send' || action === 'read') {
+    } else if (['send', 'read', 'react'].includes(action)) {
       let body
       try { body = JSON.parse(await readBody(req)) } catch { return reply(res, 400, { error: 'invalid JSON' }) }
       const chat = action === 'send' && !String(body.chat).includes('@') ? chatId(body.chat) : chatParam(body.chat)
       if (action === 'read') await api('POST', `/sessions/${id}/chats/read`, { chatId: chat }, key)
       else {
         if (!options.allowSend) return reply(res, 403, { error: 'sending is switched off' })
-        await sendText(account, chat, String(body.text ?? ''))
+        const messageId = value => {
+          if (!/^[A-Za-z0-9_.:@-]{1,200}$/.test(value)) throw Object.assign(new Error('invalid message'), { status: 400 })
+          return value
+        }
+        if (action === 'react') {
+          const emoji = String(body.emoji ?? '')
+          if (emoji && !/^\p{Extended_Pictographic}[\p{Emoji}\u200d\ufe0f]{0,12}$/u.test(emoji)) return reply(res, 400, { error: 'invalid emoji' })
+          await api('POST', `/sessions/${id}/messages/react`, { chatId: chat, messageId: messageId(String(body.id ?? '')), emoji }, key)
+        } else await send(account, chat, String(body.text ?? ''), { file: body.file, quote: body.quote ? messageId(String(body.quote)) : null })
       }
     } else return reply(res, 404, { error: 'not found' })
     return reply(res, 200, { ok: true })
@@ -291,12 +299,24 @@ async function accountRequest(req, res, account, action, query) {
   return reply(res, 404, { error: 'not found' })
 }
 
-async function sendText(account, chat, text) {
+async function send(account, chat, text, { file, quote } = {}) {
   if (!options.allowSend) throw new Error('sending is switched off (option allow_send)')
   if (!ready) throw new Error('not ready yet')
-  if (!text.trim() || text.length > 4096) throw Object.assign(new Error('the text must have 1 to 4096 characters'), { status: 400 })
-  await api('POST', `/sessions/${sessions.get(account)}/messages/send-text`, { chatId: chat, text }, await scopedKey([account]))
+  const limit = file ? 1024 : 4096
+  if ((!file && !text.trim()) || text.length > limit) throw Object.assign(new Error(`the text must have 1 to ${limit} characters`), { status: 400 })
+  const to = { chatId: chat, ...(quote ? { quotedMessageId: quote } : {}) }
+  const { route, body } = file ? outgoingFile(file) : { route: 'send-text', body: { text } }
+  if (file && text.trim()) body.caption = text
+  await api('POST', `/sessions/${sessions.get(account)}/messages/${route}`, { ...to, ...body }, await scopedKey([account]))
   log('INFO', 'message sent')
+}
+
+/** The current picture of a camera or image entity. Home Assistant answers with the rights of this app. */
+async function entityPicture(entity) {
+  const r = await fetch(`${CORE}/${entity.split('.')[0]}_proxy/${entity}`, { headers: { Authorization: `Bearer ${TOKEN}` }, signal: AbortSignal.timeout(30_000) })
+  const type = r.headers.get('content-type') ?? ''
+  if (!r.ok || !type.startsWith('image/')) throw new Error(`no picture from the entity (Home Assistant answered ${r.status})`)
+  return { type, name: 'picture', data: Buffer.from(await r.arrayBuffer()).toString('base64') }
 }
 
 // Ingress: Home Assistant has checked the login. The Supervisor names the user, the bridge decides what they see.
@@ -364,7 +384,7 @@ createInterface({ input: process.stdin }).on('line', async line => {
   if (!line.trim()) return
   try {
     const c = parseCommand(line, options.accounts)
-    await sendText(c.account, c.chatId, c.text)
+    await send(c.account, c.chatId, c.text, { file: c.image ? await entityPicture(c.image) : null })
   } catch (e) {
     log('WARN', `message not sent: ${e.message}`)
     await fire('openwa_send_failed', { reason: e.message })
@@ -392,7 +412,7 @@ setup().then(async () => {
       return { connected, unread }
     },
     send: async (target, text) => {
-      try { await sendText(target.account, target.chatId, text) } catch (e) {
+      try { await send(target.account, target.chatId, text) } catch (e) {
         log('WARN', `message not sent: ${e.message}`)
         await fire('openwa_send_failed', { reason: e.message })
       }

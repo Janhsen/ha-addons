@@ -30,7 +30,9 @@ test('supervisor token never reaches the gateway', () => {
 })
 
 test('commands', () => {
-  assert.deepEqual(parseCommand('{"to":"+491701234567","message":"Hi"}', ['a']), { account: 'a', chatId: '491701234567@c.us', text: 'Hi' })
+  assert.deepEqual(parseCommand('{"to":"+491701234567","message":"Hi"}', ['a']), { account: 'a', chatId: '491701234567@c.us', text: 'Hi', image: null })
+  assert.equal(parseCommand('{"to":"+491701234567","image":"camera.example"}', ['a']).image, 'camera.example')
+  assert.throws(() => parseCommand('{"to":"+491701234567","image":"light.x"}', ['a']))
   for (const bad of ['x', '1', '{"to":"+491701234567"}', '{"to":"+491701234567","message":"a","account":"b"}']) assert.throws(() => parseCommand(bad, ['a']))
 })
 

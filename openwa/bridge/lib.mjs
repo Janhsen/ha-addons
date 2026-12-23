@@ -116,6 +116,20 @@ export function pictureAllowed(url, extra) {
   return (u.protocol === 'https:' && u.hostname.endsWith('.whatsapp.net')) || (!!extra && u.origin === extra)
 }
 
+export const FILE_LIMIT = 10 * 1024 * 1024
+
+/** Checks a file from the page or a camera and picks the matching send route. */
+export function outgoingFile(f) {
+  const type = String(f?.type ?? '').split(';')[0].trim().toLowerCase() || 'application/octet-stream'
+  if (!/^[a-z0-9.+-]{1,60}\/[a-z0-9.+-]{1,100}$/.test(type)) throw Object.assign(new Error('invalid file type'), { status: 400 })
+  const data = String(f?.data ?? '')
+  if (!data || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) throw Object.assign(new Error('invalid file'), { status: 400 })
+  if (data.length * 0.75 > FILE_LIMIT) throw Object.assign(new Error('the file is larger than 10 MB'), { status: 413 })
+  const route = /^image\/(jpeg|png|webp)$/.test(type) ? 'send-image' : type === 'video/mp4' ? 'send-video' : 'send-document'
+  const filename = String(f.name ?? '').replace(/[\u0000-\u001f/\\]/g, '_').slice(-200) || 'file'
+  return { route, body: { base64: data, mimetype: type, filename } }
+}
+
 /** One stored message or one live history message in the form the page uses. */
 export function viewMessage(m) {
   const media = m.metadata?.media ?? m.media
@@ -127,6 +141,8 @@ export function viewMessage(m) {
     author: m.chatName ?? m.contact?.name ?? m.contact?.pushName ?? null,
     time: m.timestamp ?? (m.createdAt ? Math.floor(Date.parse(m.createdAt) / 1000) : 0),
     status: m.status ?? null,
+    quote: m.metadata?.quotedMessage ? String(m.metadata.quotedMessage.body ?? '') : null,
+    reactions: Object.values(m.metadata?.reactions ?? {}).filter(r => typeof r === 'string' && r),
     media: !!(m.mediaPath || media?.data),
     mime: String(m.mediaMimetype ?? media?.mimetype ?? '').split(';')[0].trim().toLowerCase() || null,
     file: media?.filename ?? null,
@@ -218,8 +234,10 @@ export function parseCommand(line, accounts) {
   try { c = JSON.parse(line) } catch { throw new Error('input is not valid JSON') }
   if (!c || typeof c !== 'object') throw new Error('input must be an object with "to" and "message"')
   const text = String(c.message ?? '')
-  if (!text.trim() || text.length > 4096) throw new Error('"message" must have 1 to 4096 characters')
+  const image = c.image == null || c.image === '' ? null : String(c.image)
+  if (image && !/^(camera|image)\.[a-z0-9_]+$/.test(image)) throw new Error('"image" must be a camera or image entity')
+  if (image ? text.length > 1024 : !text.trim() || text.length > 4096) throw new Error('"message" must have 1 to 4096 characters (with "image" at most 1024)')
   const account = c.account ?? accounts[0]
   if (!accounts.includes(account)) throw new Error('unknown "account"')
-  return { account, chatId: chatId(c.to), text }
+  return { account, chatId: chatId(c.to), text, image }
 }
