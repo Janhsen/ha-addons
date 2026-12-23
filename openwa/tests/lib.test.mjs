@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { allowedTools, chatId, clientKey, gatewayEnv, messageEvent, parseCommand, readOptions, refuse, rpcAnswer, sameSecret } from '../bridge/lib.mjs'
+
+test('chat ids', () => {
+  assert.equal(chatId('+49 170 123-4567'), '491701234567@c.us')
+  assert.equal(chatId('120363000000000000@g.us'), '120363000000000000@g.us')
+  for (const bad of ['', '*', '0170 1234567', 'x@evil', 'status@broadcast', null]) assert.throws(() => chatId(bad))
+})
+
+test('defaults are safe', () => {
+  const o = readOptions({})
+  assert.deepEqual(o.accounts, ['default'])
+  assert.equal(o.allowSend, false)
+  assert.deepEqual(clientKey(o, ['s']).allowedSessions, ['s'])
+  assert.equal(gatewayEnv({}, o, 'k').MCP_READONLY, 'true')
+  assert.throws(() => readOptions({ mcp_token: 'short' }))
+})
+
+test('allowed chats are part of the key', () => {
+  const k = clientKey(readOptions({ allow_send: true, allowed_chats: ['+491701234567'] }), ['s'])
+  assert.deepEqual(k.allowedChats, ['491701234567@c.us'])
+})
+
+test('supervisor token never reaches the gateway', () => {
+  const env = gatewayEnv({ SUPERVISOR_TOKEN: 'x', HASSIO_TOKEN: 'y', PATH: '/bin' }, readOptions({}), 'k')
+  assert.equal(env.SUPERVISOR_TOKEN, undefined)
+  assert.equal(env.HASSIO_TOKEN, undefined)
+  assert.equal(env.PATH, '/bin')
+})
+
+test('commands', () => {
+  assert.deepEqual(parseCommand('{"to":"+491701234567","message":"Hi"}', ['a']), { account: 'a', chatId: '491701234567@c.us', text: 'Hi' })
+  for (const bad of ['x', '1', '{"to":"+491701234567"}', '{"to":"+491701234567","message":"a","account":"b"}']) assert.throws(() => parseCommand(bad, ['a']))
+})
+
+test('message event and secrets', () => {
+  const e = messageEvent('a', { id: '1', from: 'g@g.us', chatId: 'g@g.us', author: 'p@c.us', body: 'Hi', isGroup: true, contact: { pushName: 'Alex' } })
+  assert.equal(e.sender, 'p@c.us')
+  assert.equal(e.sender_name, 'Alex')
+  assert.equal(sameSecret('a', 'a'), true)
+  assert.equal(sameSecret('a', 'ab'), false)
+})
+
+test('only reading and, if switched on, sending', () => {
+  const list = [{ name: 'MessageList', annotations: { readOnlyHint: true } }, { name: 'MessageSendText' }, { name: 'GroupCreate' }, { name: 'MessageDelete' }]
+  assert.deepEqual([...allowedTools(list, false)], ['MessageList'])
+  const on = allowedTools(list, true)
+  assert.deepEqual([...on], ['MessageList', 'MessageSendText'])
+  assert.equal(refuse({ method: 'tools/call', params: { name: 'MessageSendText' } }, on), null)
+  assert.ok(refuse({ method: 'tools/call', params: { name: 'GroupCreate' } }, on))
+  assert.ok(refuse([], on))
+  assert.equal(rpcAnswer('event: message\ndata: {"a":1}\n').a, 1)
+})

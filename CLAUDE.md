@@ -11,6 +11,7 @@ Public Home Assistant add-on store repository (`https://github.com/Janhsen/ha-ad
 - `garmin-relay/`: add-on metadata only (`config.yaml`, `DOCS.md`, `CHANGELOG.md`, `translations/`). These files are written by the release workflow of the add-on's source repository. **Do not edit them here.**
 - `recorder-db-mcp/`: full source of the Recorder DB MCP add-on (`server.py`, `Dockerfile`, `config.yaml`, `DOCS.md`, `CHANGELOG.md`, `translations/`, `tests/`).
 - `mcp-memory-service/`: wrapper add-on around the official upstream image (`Dockerfile` with pinned version, `run.sh`, `ingress_proxy.py`, `config.yaml`, `DOCS.md`, `CHANGELOG.md`, `translations/`). Workflows: `mcp-memory-service.yml` (hadolint, shellcheck, smoke test, image build) and `mcp-memory-service-update.yml` (daily upstream check, 5-day wait, auto-merge of patch/minor after a green smoke test, issue for major).
+- `openwa/`: wrapper add-on around the official OpenWA image (`Dockerfile` with pinned version, `bridge/`, `config.yaml`, `DOCS.md`, `CHANGELOG.md`, `translations/`, `tests/`). Workflows: `openwa.yml` (hadolint, unit tests, smoke test, image build) and `openwa-update.yml` (weekly, newest release older than 5 days, auto-merge after a green smoke test, issue for major).
 - `fitness-card/`: Lovelace custom card (`fitness-card.js`, loaded via jsDelivr with a fixed commit). Copied here by the workflow of the card's source repository. **Do not edit it here.**
 - `.github/workflows/recorder-db-mcp.yml`: tests, `pip-audit`, `bandit`, `hadolint`, then the image build to `ghcr.io/janhsen/amd64-addon-recorder-db-mcp`.
 
@@ -33,6 +34,14 @@ Public Home Assistant add-on store repository (`https://github.com/Janhsen/ha-ad
 - Updates: `mcp-memory-service-update.yml` checks upstream every day and merges patch/minor releases to `main` on its own after a 5-day wait and a green smoke test; majors only open an "Upstream major release" issue. Do not remove the wait, the smoke test or the major gate. The weekly update check reports a stuck update.
 - The smoke test runs the real image with only the required options and must keep checking: start fails without key, OAuth metadata, anonymous `/mcp` refused, wrong key refused, signing keys persist, dashboard through the proxy (base href, frame-ancestors), proxy refuses other clients. Add a check for every new feature.
 - Version scheme `<upstream>-<n>`: raise `<n>` for wrapper changes, write the German `CHANGELOG.md` section first. Changes to this add-on go directly to `main` (maintainer decision). The image is built only after a green smoke test, so Home Assistant may already offer a version whose image does not exist yet: check the CI run before updating in Home Assistant, and fix a red run right away.
+
+## OpenWA
+- Wrapper only: never fork or patch upstream code. Settings go through environment variables documented upstream (`bridge/lib.mjs`).
+- Security safeguards (never weaken): sending is off by default; clients may call only read tools and, with `allow_send`, the send tools (`allowedTools`); the admin key and the client key never leave the container and are never logged; the Supervisor token is not passed to the gateway; the ingress page accepts only `172.30.32.2` and loopback; port 2785 is never published.
+- MCP refuses upstream keys with `deniedPermissions`, so the tool filter lives in the bridge.
+- Never log message texts or phone numbers.
+- Local checks: `node --test openwa/tests/lib.test.mjs`; `tests/smoke.sh` runs inside the container (see the workflow).
+- Version scheme `<upstream>-<n>` as for the MCP Memory Service.
 
 ## Workflow
 - Docs in English. Exception: `CHANGELOG.md` files are German.
