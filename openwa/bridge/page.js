@@ -1,6 +1,7 @@
 const de = navigator.language.startsWith('de')
 document.documentElement.lang = de ? 'de' : 'en'
 const T = de ? {
+  heading: 'Nachrichten',
   starting: 'OpenWA startet …', lost: 'Die App antwortet nicht.', search: 'Suchen', settings: 'Konto und Kopplung',
   none: user => `Dem Benutzer „${user ?? '?'}“ ist kein Konto zugeordnet. Das legt die App-Option „Zugriff“ fest.`,
   pick: 'Wähle links einen Chat aus.', noChats: 'Noch keine Chats. Nach dem Koppeln kann das einige Minuten dauern.',
@@ -10,10 +11,11 @@ const T = de ? {
   today: 'Heute', yesterday: 'Gestern', ok: 'Verbunden', off: 'Nicht verbunden', offHint: 'Dieses Konto ist nicht verbunden. Öffne oben rechts „Konto und Kopplung“.',
   wait: 'Verbindung wird aufgebaut …', link: 'QR-Code anzeigen', unlink: 'Verknüpfung trennen', sure: 'Noch einmal tippen zum Trennen',
   scan: 'Auf dem Handy: WhatsApp → Einstellungen → Verknüpfte Geräte → Gerät hinzufügen. Dann diesen Code scannen:',
-  states: { sent: 'gesendet', delivered: 'zugestellt', read: 'gelesen', pending: 'wird gesendet', failed: 'fehlgeschlagen' },
+  states: { sent: 'Gesendet', delivered: 'Zugestellt', read: 'Gelesen', pending: 'Wird gesendet …', failed: 'Nicht gesendet' },
   types: { image: 'Bild', video: 'Video', audio: 'Audio', voice: 'Sprachnachricht', document: 'Dokument', sticker: 'Sticker', location: 'Standort', contact: 'Kontakt', poll: 'Umfrage', call: 'Anruf', revoked: 'Gelöschte Nachricht' },
   other: 'Nachricht (hier nicht darstellbar)', load: 'Datei laden',
 } : {
+  heading: 'Messages',
   starting: 'OpenWA is starting …', lost: 'The app does not answer.', search: 'Search', settings: 'Account and linking',
   none: user => `No account is assigned to the user "${user ?? '?'}". The app option "Access" sets this.`,
   pick: 'Select a chat on the left.', noChats: 'No chats yet. This can take some minutes after linking.',
@@ -23,7 +25,7 @@ const T = de ? {
   today: 'Today', yesterday: 'Yesterday', ok: 'Connected', off: 'Not connected', offHint: 'This account is not connected. Open "Account and linking" at the top right.',
   wait: 'Connecting …', link: 'Show QR code', unlink: 'Unlink', sure: 'Tap again to unlink',
   scan: 'On the phone: WhatsApp → Settings → Linked devices → Link a device. Then scan this code:',
-  states: { sent: 'sent', delivered: 'delivered', read: 'read', pending: 'sending', failed: 'failed' },
+  states: { sent: 'Sent', delivered: 'Delivered', read: 'Read', pending: 'Sending …', failed: 'Not sent' },
   types: { image: 'Picture', video: 'Video', audio: 'Audio', voice: 'Voice message', document: 'Document', sticker: 'Sticker', location: 'Location', contact: 'Contact', poll: 'Poll', call: 'Call', revoked: 'Deleted message' },
   other: 'Message (cannot be shown here)', load: 'Load file',
 }
@@ -34,7 +36,8 @@ const S = { status: null, account: null, chats: [], chat: null, msgs: [], total:
 
 $('q').placeholder = $('q').ariaLabel = T.search
 $('text').placeholder = $('text').ariaLabel = T.write
-$('send').textContent = T.send
+$('send').ariaLabel = $('send').title = T.send
+$('heading').textContent = T.heading
 $('read').textContent = T.read
 $('back').ariaLabel = T.back
 $('gear').textContent = '⚙︎'
@@ -66,6 +69,7 @@ const shortTime = t => !t ? '' : dayText(t) === T.today ? clock(t) : date(t).toL
 function notice(text) { $('notice').textContent = text ?? ''; $('notice').hidden = !text }
 
 function drawTabs() {
+  $('tabs').hidden = S.status.accounts.length < 2
   $('tabs').replaceChildren(...S.status.accounts.map(a => {
     const b = el('button', '', a.name)
     b.role = 'tab'
@@ -100,10 +104,27 @@ function drawAccount() {
   box.replaceChildren(...parts)
 }
 
+// The nodes are kept, so that redrawing the list does not load the pictures again.
+const faces = new Map()
+const initials = name => (/^\+?\d/.test(name) ? '' : name.split(/\s+/).map(w => [...w].find(c => /\p{L}/u.test(c)) ?? '').join('').slice(0, 2).toUpperCase())
+function face(c, place) {
+  const id = `${place} ${S.account} ${c.id}`
+  if (!faces.has(id)) {
+    const box = el('span', 'face', initials(nameOf(c)) || (c.id.endsWith('@g.us') ? '👥' : '👤'))
+    box.ariaHidden = 'true'
+    const img = Object.assign(new Image(), { alt: '', loading: 'lazy', src: url('picture', { chat: c.id }) })
+    // Without a picture the initials stay; a later try may find one.
+    img.onerror = () => { img.remove(); setTimeout(() => faces.delete(id), 600000) }
+    box.append(img)
+    faces.set(id, box)
+  }
+  return faces.get(id)
+}
+
 function chatButton(c, last, time) {
   const b = el('button', 'chat')
   b.ariaCurrent = String(c.id === S.chat?.id)
-  b.append(el('span', 'name', nameOf(c)), el('span', 'when', shortTime(time ?? c.timestamp)), el('span', 'last', last ?? c.lastMessage ?? (T.types[c.lastMessageType] ?? '')))
+  b.append(last == null ? face(c, 'list') : el('span', 'face none'), el('span', 'name', nameOf(c)), el('span', 'when', shortTime(time ?? c.timestamp)), el('span', 'last', last ?? c.lastMessage ?? (T.types[c.lastMessageType] ?? '')))
   if (c.unreadCount > 0 && last == null) b.append(el('span', 'badge', c.unreadCount))
   b.onclick = () => openChat(c)
   return b
@@ -115,10 +136,10 @@ function drawChats() {
     .sort((a, b) => (b.pinned - a.pinned) || (b.timestamp - a.timestamp))
   const rows = list.map(c => chatButton(c))
   if (q && S.hits?.length) {
-    rows.push(el('div', 'last chat', T.inMessages))
+    rows.push(el('h2', 'divider', T.inMessages))
     rows.push(...S.hits.map(h => chatButton(S.chats.find(c => c.id === h.chat) ?? { id: h.chat }, h.text, h.time)))
   }
-  if (!rows.length) rows.push(el('div', 'chat soft', q ? T.noHits : T.noChats))
+  if (!rows.length) rows.push(el('div', 'hint soft', q ? T.noHits : T.noChats))
   $('chats').replaceChildren(...rows)
 }
 
@@ -131,6 +152,19 @@ function media(m) {
   return Object.assign(el('a', '', m.file ?? T.load), { href: src, download: m.file ?? '' })
 }
 
+// Up to three emoji are shown large and without a bubble.
+let emoji = /^$/
+try { emoji = new RegExp('^\\p{RGI_Emoji}{1,3}$', 'v') } catch { /* older browser */ }
+
+function textNode(text) {
+  const box = el('div', 'body')
+  for (const part of text.split(/(https?:\/\/[^\s<>"]+)/)) {
+    if (/^https?:\/\//.test(part)) box.append(Object.assign(el('a', '', part), { href: part, target: '_blank', rel: 'noopener noreferrer' }))
+    else box.append(part)
+  }
+  return box
+}
+
 function drawMessages(stick) {
   const box = $('messages')
   const old = box.scrollHeight - box.scrollTop
@@ -141,19 +175,37 @@ function drawMessages(stick) {
     b.onclick = () => { b.disabled = true; loadMessages(S.msgs.length) }
     nodes.push(b)
   }
-  let day = ''
-  for (const m of [...S.msgs].reverse()) {
-    if (dayText(m.time) !== day) nodes.push(el('div', 'day', day = dayText(m.time)))
-    const box = el('div', m.out ? 'msg out' : 'msg')
-    if (S.chat.isGroup && !m.out && m.author) box.append(el('div', 'author', m.author))
+  const list = [...S.msgs].reverse()
+  const lastOut = list.findLast(m => m.out && T.states[m.status])
+  // Messages of one person in a row belong together until an hour has passed.
+  const breaks = (a, b) => !a || !b || b.time - a.time > 3600 || dayText(a.time) !== dayText(b.time)
+  const joined = (a, b) => !breaks(a, b) && a.out === b.out && a.author === b.author
+  list.forEach((m, i) => {
+    const [before, after] = [list[i - 1], list[i + 1]]
+    if (breaks(before, m)) {
+      const d = el('div', 'day')
+      d.append(el('b', '', dayText(m.time)), ' ' + clock(m.time))
+      nodes.push(d)
+    }
+    const group = S.chat.isGroup && !m.out
+    const row = el('div', `row${m.out ? ' out' : ''}${group ? ' group' : ''}${joined(before, m) ? '' : ' first'}${joined(m, after) ? '' : ' ends'}`)
+    if (group && m.author && !joined(before, m)) row.append(el('div', 'author', m.author))
+    if (group && !joined(m, after)) row.append(Object.assign(el('span', 'face', initials(m.author ?? '') || '👤'), { ariaHidden: 'true' }))
     const file = media(m)
-    if (file) box.append(file)
-    if (m.text) box.append(el('div', '', m.text))
-    else if (!file) box.append(el('div', 'soft', T.types[m.type] ?? T.other))
-    box.append(el('div', 'meta', clock(m.time) + (m.out && T.states[m.status] ? ` · ${T.states[m.status]}` : '')))
-    nodes.push(box)
-  }
-  if (!S.msgs.length) nodes.push(el('div', 'soft', T.noMessages))
+    if (file) { file.classList.add('file'); row.append(file) }
+    if (m.text) {
+      const big = !file && emoji.test(m.text)
+      const bubble = el('div', big ? 'big' : 'bubble')
+      bubble.append(textNode(m.text))
+      row.append(bubble)
+    } else if (!file) row.append(el('div', 'bubble note', T.types[m.type] ?? T.other))
+    // The time of a single message appears on tap; screen readers always get it.
+    row.append(el('div', 'time', clock(m.time)))
+    row.onclick = e => { if (!e.target.closest('a, video, audio')) row.classList.toggle('show') }
+    if (m === lastOut || (m.out && m.status === 'failed')) row.append(el('div', m.status === 'failed' ? 'state bad' : 'state', T.states[m.status]))
+    nodes.push(row)
+  })
+  if (!S.msgs.length) nodes.push(el('div', 'day', T.noMessages))
   box.replaceChildren(...nodes)
   const end = stick || atEnd
   box.scrollTop = end ? box.scrollHeight : box.scrollHeight - old
@@ -189,6 +241,7 @@ function openChat(c) {
   $('empty').hidden = !!c
   if (!c) return drawChats()
   $('title').textContent = nameOf(c)
+  $('face').replaceChildren(face(c, 'head'))
   $('read').hidden = !(c.unreadCount > 0)
   $('messages').replaceChildren()
   $('text').disabled = $('send').disabled = !S.status.allow_send

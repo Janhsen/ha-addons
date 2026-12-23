@@ -6,7 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer, request as httpRequest } from 'node:http'
 import { createInterface } from 'node:readline'
 import {
-  allowedTools, chatAllowed, chatId, clientKey, gatewayEnv, inlineMedia, messageEvent, parseCommand, readOptions,
+  allowedTools, chatAllowed, chatId, clientKey, gatewayEnv, inlineMedia, messageEvent, parseCommand, pictureAllowed, readOptions,
   refuse, requestUser, rpcAnswer, sameSecret, viewMessage, visibleAccounts,
 } from './lib.mjs'
 import { startMqtt } from './mqtt.mjs'
@@ -133,9 +133,9 @@ async function setup() {
     `${options.allowedChats.length ? options.allowedChats.length + ' allowed chat(s)' : 'all chats'}`)
 }
 
-function reply(res, status, body, type = 'application/json; charset=utf-8') {
+function reply(res, status, body, type = 'application/json; charset=utf-8', cache = 'no-store') {
   res.writeHead(status, {
-    'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+    'Content-Type': type, 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'no-referrer',
     'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; " +
       "img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-ancestors 'self'",
@@ -199,6 +199,39 @@ const chatParam = value => {
   return value
 }
 
+const pictures = new Map() // account and chat -> { until, type, data }; data is null without a picture
+let pictureQueue = Promise.resolve()
+let picturePause = 0
+
+/** Profile picture of a chat. One lookup at a time, because WhatsApp limits them. */
+function picture(account, chat) {
+  const run = pictureQueue.then(async () => {
+    const id = `${account} ${chat}`
+    const known = pictures.get(id)
+    if (known && known.until > Date.now()) return known
+    if (picturePause > Date.now()) throw Object.assign(new Error('pictures are paused'), { status: 503 })
+    const found = { until: Date.now() + 6 * 3600_000, type: '', data: null }
+    let url
+    try {
+      url = (await api('GET', `/sessions/${sessions.get(account)}/contacts/${encodeURIComponent(chat)}/profile-picture`, null, await scopedKey([account]))).url
+    } catch (e) {
+      if (e.status !== 403 && e.status !== 404) { picturePause = Date.now() + 60_000; throw e }
+    }
+    if (url && pictureAllowed(url, process.env.BRIDGE_PICTURE_ORIGIN)) {
+      const r = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(15_000) })
+      const type = (r.headers.get('content-type') ?? '').split(';')[0].toLowerCase()
+      if (r.ok && /^image\/(jpeg|png|webp)$/.test(type) && Number(r.headers.get('content-length') ?? 0) < 2_000_000) {
+        Object.assign(found, { type, data: Buffer.from(await r.arrayBuffer()) })
+      }
+    }
+    pictures.set(id, found)
+    if (pictures.size > 500) pictures.delete(pictures.keys().next().value)
+    return found
+  })
+  pictureQueue = run.catch(() => {})
+  return run
+}
+
 /** Requests of the page for one account. The user's right to see it has been checked before. */
 async function accountRequest(req, res, account, action, query) {
   const id = sessions.get(account)
@@ -222,6 +255,10 @@ async function accountRequest(req, res, account, action, query) {
       if (query.get('chat')) q.set('chatId', chatParam(query.get('chat')))
       const r = await api('GET', `/search?${q}`, null, key)
       return reply(res, 200, r.hits.map(h => ({ chat: h.chatId, text: h.body, time: h.timestamp, out: h.direction === 'outgoing' })))
+    }
+    if (action === 'picture') {
+      const p = await picture(account, chatParam(query.get('chat')))
+      return p.data ? reply(res, 200, p.data, p.type, 'private, max-age=21600') : reply(res, 204, '')
     }
     if (action === 'media') {
       const path = `/sessions/${id}/messages/${encodeURIComponent(chatParam(query.get('chat')))}/${encodeURIComponent(query.get('id') ?? '')}/media`
