@@ -39,6 +39,16 @@ jobs:
           docker rm -f broker
       - name: Build
         run: docker build -t addon-test openwa
+      # Home Assistant pulls without a login, so the published package must be public.
+      - name: Published image is public
+        run: |
+          repo=janhsen/amd64-addon-openwa
+          token=$(curl -s "https://ghcr.io/token?scope=repository:$repo:pull" | jq -r '.token // empty')
+          accept='application/vnd.oci.image.index.v1+json,application/vnd.oci.image.manifest.v1+json'
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" -H "Accept: $accept" "https://ghcr.io/v2/$repo/manifests/latest")
+          docker image inspect addon-test --format 'Unpacked size in bytes: {{.Size}}'
+          echo "Anonymous access to $repo:latest: HTTP $code"
+          test "$code" = 200
       # Starts the real container, once with the defaults (sending off) and once with sending on.
       - name: Smoke test
         run: |
