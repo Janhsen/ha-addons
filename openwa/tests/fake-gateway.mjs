@@ -12,6 +12,7 @@ const sessions = []
 const chatsOf = {}
 const messages = {}
 const hooks = {}
+const blocked = new Set()
 
 function create(name) {
   const s = { id: `00000000-0000-4000-8000-00000000000${sessions.length}`, name, status: 'ready' }
@@ -19,7 +20,7 @@ function create(name) {
   const g = '120363000000000000@g.us'
   const c = '491701234567@c.us'
   chatsOf[s.id] = [chat(c, `Sam (${name})`, { unreadCount: 2 }), chat(g, 'Hiking group', { timestamp: now - 90000, unreadCount: 3, lastMessage: 'The path along the river is open again, so we can start there' }),
-    chat('7777@lid', '', { phone: '491709999999', timestamp: now - 400000 }), chat('status@broadcast', 'x', { kind: 'status', unreadCount: 9 })]
+    chat('7777@lid', '', { phone: '491709999999', timestamp: now - 400000 }), chat('5555@lid', 'Kim', { timestamp: now - 300000, unreadCount: 0 }), chat('491701234599@c.us', '', { timestamp: now - 500000, lastMessage: 'Old' }), chat('status@broadcast', 'x', { kind: 'status', unreadCount: 9 })]
   messages[s.id] = [
     ...Array.from({ length: 120 }, (_, i) => msg(c, i, `Message ${i + 1}`, i % 3 ? {} : { direction: 'outgoing', status: 'read' })),
     msg(c, 130, 'A longer text that wraps over several lines, with <b>markup</b> that must stay plain text and a link https://example.com/with/a/very/long/path/that/has/no/spaces/at/all', { timestamp: now - 900 }),
@@ -67,6 +68,40 @@ createServer(async (req, res) => {
     const list = messages[id].filter(m => m.chatId === u.searchParams.get('chatId')).sort((a, b) => b.timestamp - a.timestamp)
     const o = Number(u.searchParams.get('offset'))
     return send(200, { total: list.length, messages: list.slice(o, o + 50) })
+  }
+  const change = /^chats\/(pin|archive|mute|unread)$/.exec(rest)?.[1]
+  if (change) {
+    const c = chatsOf[id].find(c => c.id === body.chatId)
+    if (!c) return send(200, { success: false })
+    if (change === 'pin') c.pinned = body.pin
+    if (change === 'archive') c.archived = body.archive
+    if (change === 'mute') c.muted = body.muteUntil > Date.now()
+    if (change === 'unread') c.unreadCount = 1
+    return send(200, { success: true })
+  }
+  if (/^contacts\/[^/]+\/phone$/.test(rest)) return send(200, { phone: rest.includes('5555') ? '491701234599' : null })
+  if (rest.startsWith('contacts/check/')) return send(200, { number: rest.slice(15), exists: rest.endsWith('5'), whatsappId: rest.endsWith('5') ? `${rest.slice(15)}@c.us` : null })
+  if (/^contacts\/[^/]+\/block$/.test(rest)) { blocked[req.method === 'POST' ? 'add' : 'delete'](id); return send(200, { success: true }) }
+  if (rest === 'messages/edit') {
+    const m = messages[id].find(m => m.waMessageId === body.messageId && m.direction === 'outgoing')
+    if (!m) return send(403, {})
+    m.body = body.body
+    m.metadata = { ...m.metadata, edited: true }
+    return send(200, {})
+  }
+  if (rest === 'messages/forward') {
+    const m = messages[id].find(m => m.waMessageId === body.messageId && m.chatId === body.fromChatId)
+    if (!m) return send(404, {})
+    messages[id].push({ ...m, waMessageId: `F${messages[id].length}`, chatId: body.toChatId, direction: 'outgoing', timestamp: Math.floor(Date.now() / 1000) })
+    return send(201, {})
+  }
+  if (rest.startsWith('groups/')) return send(200, { id: decodeURIComponent(rest.slice(7)), name: 'Hiking group', description: 'Every second Saturday', owner: 'x', participants: [{ id: '491701234567@c.us', number: '491701234567', name: 'Sam', isAdmin: true, isSuperAdmin: false }, { id: '491701234568@c.us', number: '491701234568', isAdmin: false, isSuperAdmin: false }] })
+  if (/^contacts\/[^/]+$/.test(rest)) return send(200, { id: decodeURIComponent(rest.slice(9)), name: 'Sam', pushName: 'Sammy', number: '491701234567', isMyContact: true, isBlocked: blocked.has(id), profilePicUrl: 'https://example.com/private' })
+  if (rest === 'media/convert/voice') return send(200, { base64: 'T2dn' + body.base64, mimetype: 'audio/ogg; codecs=opus', bytes: 9 })
+  if (rest === 'messages/send-audio') {
+    messages[id].push(msg(body.chatId, messages[id].length + 500, '', { type: 'voice', direction: 'outgoing', status: 'sent', timestamp: Math.floor(Date.now() / 1000) }))
+    console.log(`SENT VOICE ${body.mimetype} ${body.ptt} ${body.base64.slice(0, 4)}`)
+    return send(201, {})
   }
   if (rest === 'messages/react') {
     const m = messages[id].find(m => m.waMessageId === body.messageId && m.chatId === body.chatId)

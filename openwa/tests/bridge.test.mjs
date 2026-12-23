@@ -76,7 +76,9 @@ test('every user gets only their own account', async () => {
 
 test('page requests', async () => {
   const list = await (await get('accounts/Alex/chats', as('Alex'))).json()
-  assert.equal(list.length, 3) // no status broadcast
+  assert.equal(list.length, 4) // no status broadcast, and one person with two ids only once
+  const twin = list.filter(c => c.id === '491701234599@c.us' || c.id === '5555@lid')
+  assert.deepEqual(twin.map(c => [c.id, c.name, c.lastMessage, c.aliases]), [['491701234599@c.us', 'Kim', 'See you later', ['5555@lid', '491701234599@c.us']]])
   const m = await (await get(`accounts/Alex/messages?chat=${C}`, as('Alex'))).json()
   assert.equal(m.messages.length, 50)
   assert.equal(m.total, 123)
@@ -132,6 +134,56 @@ test('files, replies and reactions', async () => {
   const { messages } = await (await get(`accounts/Alex/messages?chat=${C}`, a)).json()
   assert.equal(messages.find(m => m.text === 'Quoted answer').quote, 'Message 120')
   assert.deepEqual(messages.find(m => m.id === 'W119').reactions, ['👍'])
+})
+
+test('voice messages, chat changes, info and templates', async () => {
+  const a = as('Alex')
+  assert.equal((await post('accounts/Alex/send', a, { chat: C, file: { name: 'voice', type: 'audio/webm', data: 'AAAA', voice: true } })).status, 200)
+  await until(() => out.includes('SENT VOICE audio/ogg; codecs=opus true T2dn'), 'voice message')
+  const chat = async () => (await (await get('accounts/Alex/chats', a)).json()).find(c => c.id === C)
+  for (const [action, key] of [['pin', 'pinned'], ['archive', 'archived'], ['mute', 'muted']]) {
+    for (const on of [true, false]) {
+      assert.equal((await post(`accounts/Alex/${action}`, a, { chat: C, on })).status, 200)
+      assert.equal((await chat())[key], on, action)
+    }
+  }
+  assert.equal((await post('accounts/Alex/unread', a, { chat: C })).status, 200)
+  assert.equal((await chat()).unreadCount, 1)
+  assert.equal((await post('accounts/Alex/pin', a, { chat: '491700000000@c.us', on: true })).status, 409)
+  const info = async id => (await get(`accounts/Alex/info?chat=${id}`, a)).json()
+  assert.deepEqual(await info(C), { phone: '491701234567', push: 'Sammy', saved: true, blocked: false })
+  assert.equal((await info('120363000000000000@g.us')).members.length, 2)
+  const list = [{ name: 'Late', text: 'I am late' }]
+  assert.equal((await post('accounts/Alex/templates', a, { templates: [...list, { name: 'empty', text: ' ' }] })).status, 200)
+  assert.deepEqual(await (await get('accounts/Alex/templates', a)).json(), list)
+  assert.deepEqual(await (await get('accounts/Robin/templates', as('Robin'))).json(), [])
+  assert.equal((await post('accounts/Alex/templates', a, { templates: 'x' })).status, 400)
+  for (const p of ['pin', 'archive', 'mute', 'unread', 'templates']) assert.equal((await post(`accounts/Alex/${p}`, as('Robin'), { chat: C, on: true, templates: [] })).status, 404)
+  assert.equal((await get(`accounts/Alex/info?chat=${C}`, as('Robin'))).status, 404)
+  assert.equal((await post('accounts/Alex/constructor', a, { chat: C })).status, 404)
+})
+
+test('new chat, forward, edit and block', async () => {
+  const a = as('Alex')
+  const check = async n => (await get(`accounts/Alex/check?number=${encodeURIComponent(n)}`, a))
+  assert.deepEqual(await (await check('+49 170 1111115')).json(), { chat: '491701111115@c.us' })
+  assert.deepEqual(await (await check('+491701111110')).json(), { chat: null })
+  assert.notEqual((await check('../../sessions')).status, 200)
+  const G = '120363000000000000@g.us'
+  const p = (action, body) => post(`accounts/Alex/${action}`, a, { chat: C, ...body }).then(r => r.status)
+  const list = async chat => (await (await get(`accounts/Alex/messages?chat=${chat}`, a)).json()).messages
+  assert.equal(await p('forward', { id: 'W119', to: G }), 200)
+  assert.ok((await list(G)).some(m => m.text === 'Message 120' && m.out))
+  assert.equal(await p('forward', { id: 'W119', to: 'status@broadcast' }), 400)
+  const own = (await list(C)).find(m => m.out && m.text)
+  assert.equal(await p('edit', { id: own.id, text: 'Corrected' }), 200)
+  assert.deepEqual((await list(C)).filter(m => m.id === own.id).map(m => [m.text, m.edited]), [['Corrected', true]])
+  assert.equal(await p('edit', { id: own.id, text: ' ' }), 400)
+  assert.notEqual(await p('edit', { id: 'W119', text: 'x' }), 200) // not sent by this account
+  const isBlocked = async () => (await (await get(`accounts/Alex/info?chat=${C}`, a)).json()).blocked
+  for (const on of [true, false]) { assert.equal(await p('block', { on }), 200); assert.equal(await isBlocked(), on) }
+  assert.equal(await p('block', { chat: G, on: true }), 400)
+  for (const x of ['forward', 'edit', 'block']) assert.equal((await post(`accounts/Alex/${x}`, as('Robin'), { chat: C, id: 'W119' })).status, 404)
 })
 
 test('camera picture from an automation', async () => {

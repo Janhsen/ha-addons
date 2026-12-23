@@ -48,7 +48,13 @@ access:
 - Whoever may change the app options can also change this list. It separates views, it does not protect against an administrator.
 - The entry in the sidebar can be hidden by every user in their own profile.
 
-Tap a message to react or to reply. Files up to 10 MB can be attached; photos are scaled down first, which also removes
+Tap a message to react or to reply, or swipe it to the right. Swipe a chat to pin (right) or archive it (left); a long press
+or right click opens all actions. Pinning, muting and archiving also change the chat on the phone, even with `allow_send` off.
+The name at the top of a chat opens the contact info. Text templates are stored in the app, per account.
+Own texts can be changed for about 15 minutes, a limit of WhatsApp. The pencil opens a chat with a new number.
+Recording needs the microphone permission of the browser or the Home Assistant app.
+
+ Files up to 10 MB can be attached; photos are scaled down first, which also removes
 the place stored in them.
 
 Opening a chat does not send read receipts. **Mark as read** does. Profile pictures are fetched from WhatsApp through the app

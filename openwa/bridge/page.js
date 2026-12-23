@@ -1,30 +1,48 @@
 const de = navigator.language.startsWith('de')
 document.documentElement.lang = de ? 'de' : 'en'
 const T = de ? {
+  newChat: 'Neuer Chat', number: 'Nummer mit Ländervorwahl, z. B. +49 …', open: 'Chat öffnen', notFound: 'Diese Nummer ist nicht bei WhatsApp.', badNumber: 'Bitte eine Nummer mit Ländervorwahl eingeben.', numberHint: 'WhatsApp wird erst beim Tippen auf „Chat öffnen“ gefragt.',
+  forward: 'Weiterleiten', forwardTo: n => (n ? `An ${n} ${n === 1 ? 'Chat' : 'Chats'} senden` : 'Chats auswählen'), forwarded: 'Weitergeleitet.', forwardMax: 'Höchstens 5 Chats auf einmal.', forwardFailed: names => `Nicht weitergeleitet an: ${names}`,
+  editMessage: 'Bearbeiten', editing: 'Bearbeiten: ', edited: 'bearbeitet', block: 'Kontakt blockieren', unblock: 'Blockierung aufheben', blockSure: 'Noch einmal tippen zum Blockieren',
+  heading: 'Nachrichten', info: 'Kontaktinfo', close: 'Schließen', account: 'Konto', look: 'Darstellung', theme: 'Farben', auto: 'System', light: 'Hell', dark: 'Dunkel', size: 'Schrift', sizes: ['Normal', 'Groß', 'Größer'],
+  templates: 'Textvorlagen', newTemplate: 'Neue Vorlage', tplName: 'Name', tplText: 'Text', save: 'Speichern', cancel: 'Abbrechen', edit: 'Vorlagen bearbeiten', noTemplates: 'Noch keine Vorlagen.', del: 'Löschen',
+  app: 'App', sending: 'Senden', on: 'erlaubt', no: 'aus', mediaRow: 'Bilder und Dateien', stored: 'werden gespeichert', notStored: 'werden nicht gespeichert', keep: 'Nachrichten behalten', forever: 'unbegrenzt', days: n => `${n} Tage`, appHint: 'Diese Werte ändert ein Administrator in der Konfiguration der App.',
+  pin: 'Anheften', unpin: 'Lösen', archive: 'Archivieren', unarchive: 'Aus Archiv holen', archived: 'Archiv', mute: 'Stumm', unmute: 'Stumm aus', markUnread: 'Als ungelesen markieren', chatMenu: 'Chatmenü', chat: 'Chat', pinned: 'Angeheftet', archivedOn: 'Archiviert', syncHint: 'Gilt auch auf dem Handy.',
+  members: n => `${n} Mitglieder`, admin: 'Admin', pictures: 'Bilder', pictureHint: 'Aus den geladenen Nachrichten.', copyNumber: 'Nummer kopieren', blocked: 'Blockiert', loading: 'Wird geladen …', noInfo: 'WhatsApp hat keine weiteren Angaben geliefert.', description: 'Beschreibung', pushName: 'Name bei WhatsApp',
+  record: 'Sprachnachricht aufnehmen', discard: 'Verwerfen', recSend: 'Beenden und senden', recording: 'Aufnahme', noMic: 'Das Mikrofon ist hier nicht verfügbar. Du kannst stattdessen eine Audiodatei wählen.',
+  all: 'Alle', readLong: 'Als gelesen markieren', unread: 'Ungelesen', noUnread: 'Alles gelesen.', fresh: 'Neue Nachrichten', copy: 'Kopieren', down: 'Zur neuesten Nachricht', draft: 'Entwurf: ', linked: 'Verknüpft als', retry: 'Nicht gesendet. Zum Wiederholen antippen.', unsure: 'Unklar, ob gesendet. Bitte am Handy prüfen. Antippen blendet aus.', menu: 'Nachrichtenmenü',
   attach: 'Bild oder Datei anhängen', reply: 'Antworten', remove: 'Entfernen', tooBig: 'Die Datei ist größer als 10 MB.', react: 'Reagieren mit', answerTo: 'Antwort auf: ', unreact: 'Reaktion entfernen',
-  heading: 'Nachrichten',
-  starting: 'OpenWA startet …', lost: 'Die App antwortet nicht.', search: 'Suchen', settings: 'Konto und Kopplung',
+  starting: 'OpenWA startet …', lost: 'Die App antwortet nicht.', search: 'Suchen', settings: 'Einstellungen',
   none: user => `Dem Benutzer „${user ?? '?'}“ ist kein Konto zugeordnet. Das legt die App-Option „Zugriff“ fest.`,
   pick: 'Wähle links einen Chat aus.', noChats: 'Noch keine Chats. Nach dem Koppeln kann das einige Minuten dauern.',
   noHits: 'Nichts gefunden.', inMessages: 'In Nachrichten', noMessages: 'Keine Nachrichten gespeichert.',
   older: 'Ältere anzeigen', write: 'Nachricht schreiben', send: 'Senden', sendOff: 'Senden ist in der App ausgeschaltet.',
-  read: 'Als gelesen markieren', back: 'Zurück zur Liste', you: 'Du', group: 'Gruppe', failed: 'Nicht gesendet: ',
-  today: 'Heute', yesterday: 'Gestern', ok: 'Verbunden', off: 'Nicht verbunden', offHint: 'Dieses Konto ist nicht verbunden. Öffne oben rechts „Konto und Kopplung“.',
+  read: 'Gelesen', back: 'Zurück zur Liste', you: 'Du', group: 'Gruppe', failed: 'Nicht gesendet: ',
+  today: 'Heute', yesterday: 'Gestern', ok: 'Verbunden', off: 'Nicht verbunden', offHint: 'Dieses Konto ist nicht verbunden. Öffne oben rechts die Einstellungen.',
   wait: 'Verbindung wird aufgebaut …', link: 'QR-Code anzeigen', unlink: 'Verknüpfung trennen', sure: 'Noch einmal tippen zum Trennen',
   scan: 'Auf dem Handy: WhatsApp → Einstellungen → Verknüpfte Geräte → Gerät hinzufügen. Dann diesen Code scannen:',
   states: { sent: 'Gesendet', delivered: 'Zugestellt', read: 'Gelesen', pending: 'Wird gesendet …', failed: 'Nicht gesendet' },
   types: { image: 'Bild', video: 'Video', audio: 'Audio', voice: 'Sprachnachricht', document: 'Dokument', sticker: 'Sticker', location: 'Standort', contact: 'Kontakt', poll: 'Umfrage', call: 'Anruf', revoked: 'Gelöschte Nachricht' },
   other: 'Nachricht (hier nicht darstellbar)', load: 'Datei laden',
 } : {
+  newChat: 'New chat', number: 'Number with country code, e.g. +49 …', open: 'Open chat', notFound: 'This number is not on WhatsApp.', badNumber: 'Please enter a number with country code.', numberHint: 'WhatsApp is only asked when you tap "Open chat".',
+  forward: 'Forward', forwardTo: n => (n ? `Send to ${n} ${n === 1 ? 'chat' : 'chats'}` : 'Select chats'), forwarded: 'Forwarded.', forwardMax: 'At most 5 chats at once.', forwardFailed: names => `Not forwarded to: ${names}`,
+  editMessage: 'Edit', editing: 'Edit: ', edited: 'edited', block: 'Block contact', unblock: 'Unblock', blockSure: 'Tap again to block',
+  heading: 'Messages', info: 'Contact info', close: 'Close', account: 'Account', look: 'Appearance', theme: 'Colours', auto: 'System', light: 'Light', dark: 'Dark', size: 'Text size', sizes: ['Normal', 'Large', 'Extra large'],
+  templates: 'Text templates', newTemplate: 'New template', tplName: 'Name', tplText: 'Text', save: 'Save', cancel: 'Cancel', edit: 'Edit templates', noTemplates: 'No templates yet.', del: 'Delete',
+  app: 'App', sending: 'Sending', on: 'allowed', no: 'off', mediaRow: 'Pictures and files', stored: 'are stored', notStored: 'are not stored', keep: 'Keep messages', forever: 'without limit', days: n => `${n} days`, appHint: 'An administrator changes these values in the configuration of the app.',
+  pin: 'Pin', unpin: 'Unpin', archive: 'Archive', unarchive: 'Take out of the archive', archived: 'Archive', mute: 'Mute', unmute: 'Unmute', markUnread: 'Mark as unread', chatMenu: 'Chat menu', chat: 'Chat', pinned: 'Pinned', archivedOn: 'Archived', syncHint: 'Also applies on the phone.',
+  members: n => `${n} members`, admin: 'Admin', pictures: 'Pictures', pictureHint: 'From the loaded messages.', copyNumber: 'Copy number', blocked: 'Blocked', loading: 'Loading …', noInfo: 'WhatsApp gave no further details.', description: 'Description', pushName: 'Name on WhatsApp',
+  record: 'Record a voice message', discard: 'Discard', recSend: 'Stop and send', recording: 'Recording', noMic: 'The microphone is not available here. You can choose an audio file instead.',
+  all: 'All', readLong: 'Mark as read', unread: 'Unread', noUnread: 'Everything is read.', fresh: 'New messages', copy: 'Copy', down: 'Jump to the latest message', draft: 'Draft: ', linked: 'Linked as', retry: 'Not sent. Tap to try again.', unsure: 'It is not clear whether this was sent. Please check on the phone. Tap to hide.', menu: 'Message menu',
   attach: 'Attach picture or file', reply: 'Reply', remove: 'Remove', tooBig: 'The file is larger than 10 MB.', react: 'React with', answerTo: 'Reply to: ', unreact: 'Remove reaction',
-  heading: 'Messages',
-  starting: 'OpenWA is starting …', lost: 'The app does not answer.', search: 'Search', settings: 'Account and linking',
+  starting: 'OpenWA is starting …', lost: 'The app does not answer.', search: 'Search', settings: 'Settings',
   none: user => `No account is assigned to the user "${user ?? '?'}". The app option "Access" sets this.`,
   pick: 'Select a chat on the left.', noChats: 'No chats yet. This can take some minutes after linking.',
   noHits: 'Nothing found.', inMessages: 'In messages', noMessages: 'No stored messages.',
   older: 'Show older', write: 'Write a message', send: 'Send', sendOff: 'Sending is switched off in the app.',
-  read: 'Mark as read', back: 'Back to the list', you: 'You', group: 'Group', failed: 'Not sent: ',
-  today: 'Today', yesterday: 'Yesterday', ok: 'Connected', off: 'Not connected', offHint: 'This account is not connected. Open "Account and linking" at the top right.',
+  read: 'Mark read', back: 'Back to the list', you: 'You', group: 'Group', failed: 'Not sent: ',
+  today: 'Today', yesterday: 'Yesterday', ok: 'Connected', off: 'Not connected', offHint: 'This account is not connected. Open the settings at the top right.',
   wait: 'Connecting …', link: 'Show QR code', unlink: 'Unlink', sure: 'Tap again to unlink',
   scan: 'On the phone: WhatsApp → Settings → Linked devices → Link a device. Then scan this code:',
   states: { sent: 'Sent', delivered: 'Delivered', read: 'Read', pending: 'Sending …', failed: 'Not sent' },
@@ -34,18 +52,47 @@ const T = de ? {
 const $ = id => document.getElementById(id)
 // All texts from WhatsApp are set as text, never as HTML.
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e }
-const S = { status: null, account: null, chats: [], chat: null, msgs: [], total: 0, settings: false, armed: false, hits: null, error: '', open: null, file: null, quote: null }
+const S = { status: null, account: null, chats: [], chat: null, msgs: [], total: 0, settings: false, armed: false, hits: null, file: null, quote: null, view: 'all', info: false, edit: null, touching: false, templates: [], divider: null, waiting: [], drafts: {} }
+
+// Line icons, 24 px grid.
+const ICONS = {
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', back: '<path d="M15 5l-7 7 7 7"/>', up: '<path d="M12 19V6M6 12l6-6 6 6"/>',
+  down: '<path d="M5 9l7 7 7-7"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', checks: '<path d="M2.5 12.5L7 17l8-9.5M11 15l1.5 1.5L21.5 7.5"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', reply: '<path d="M10 6l-6 6 6 6M4 12h9a7 7 0 017 7"/>',
+  copy: '<rect x="8" y="8" width="11" height="11" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0013.5 4h-7A2.5 2.5 0 004 6.5v7A2.5 2.5 0 006.5 16H8"/>',
+  tune: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  forward: '<path d="M14 6l6 6-6 6M20 12h-9a7 7 0 00-7 7"/>', block: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
+  list: '<path d="M5 6h14M5 12h14M5 18h9"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/>',
+  pin: '<path d="M9 4h6l-.8 5.2 3 2.8v1.5H6.8V12l3-2.8L9 4z"/><path d="M12 13.5V20"/>', box: '<path d="M4 5h16v4H4zM5.5 9v10h13V9M10 13h4"/>',
+  mute: '<path d="M9.5 19a2.6 2.6 0 005 0M6.2 6.6A6 6 0 006 8.2c0 4.4-2 6.3-2 6.3h11.5M9 4.3A6 6 0 0118 9.4c0 1.9.4 3.3.9 4.3M3.5 3.5l17 17"/>',
+  dot: '<circle cx="12" cy="12" r="5" fill="currentColor"/>', info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/>',
+  chevron: '<path d="M9 5l7 7-7 7"/>', edit: '<path d="M4 20h4L19 9a2.1 2.1 0 00-3-3L5 17z"/>', trash: '<path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7"/>',
+  user: '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c.7-3.6 3.6-5.5 7-5.5s6.3 1.9 7 5.5"/>',
+  users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.5-3.2 2.9-5 5.5-5s5 1.8 5.5 5"/><path d="M16 5.5a3 3 0 010 6M17.5 14.2c1.7.6 2.8 2 3 4.8"/>',
+}
+// Only the fixed icons above are ever parsed as markup.
+const icon = name => {
+  const t = document.createElement('template')
+  t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`
+  return t.content.firstChild
+}
+for (const [id, name] of [['new', 'edit'], ['back', 'back'], ['gear', 'tune'], ['attach', 'plus'], ['send', 'up'], ['down', 'down'], ['search', 'search'], ['tpl', 'list'], ['mic', 'mic']]) $(id).prepend(icon(name))
+$('down').ariaLabel = $('down').title = T.down
 
 $('q').placeholder = $('q').ariaLabel = T.search
 $('text').placeholder = $('text').ariaLabel = T.write
 $('send').ariaLabel = $('send').title = T.send
 $('heading').textContent = T.heading
 $('read').textContent = T.read
+$('read').ariaLabel = $('read').title = T.readLong
 $('back').ariaLabel = T.back
 $('attach').ariaLabel = $('attach').title = T.attach
-$('gear').textContent = '⚙︎'
 $('gear').ariaLabel = $('gear').title = T.settings
 $('empty').textContent = T.pick
+$('new').ariaLabel = $('new').title = T.newChat
+$('tpl').ariaLabel = $('tpl').title = T.templates
+$('mic').ariaLabel = $('mic').title = T.record
 
 async function get(path) {
   const r = await fetch(path)
@@ -54,11 +101,14 @@ async function get(path) {
 }
 async function post(path, body) {
   const r = await fetch(path, { method: 'POST', headers: { 'X-Requested-With': 'openwa-page', 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) })
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? r.status)
+  // Without a clear answer a message may have been sent all the same.
+  if (!r.ok) throw Object.assign(new Error((await r.json().catch(() => ({}))).error ?? r.status), { refused: r.status < 500 || r.status === 503 })
 }
 const url = (action, query) => `accounts/${S.account}/${action}${query ? '?' + new URLSearchParams(query) : ''}`
 const current = () => S.status?.accounts.find(a => a.name === S.account)
 const nameOf = c => c.name || (c.phone ? '+' + String(c.phone).replace(/\D/g, '') : c.id.endsWith('@c.us') ? '+' + c.id.split('@')[0] : c.id.split('@')[0])
+// One person can have two ids, see mergeChats in lib.mjs.
+const sameChat = (c, id) => c.id === id || !!c.aliases?.includes(id)
 const date = t => new Date(t * 1000)
 const dayText = t => {
   const midnight = new Date().setHours(0, 0, 0, 0)
@@ -82,38 +132,14 @@ function drawTabs() {
   }))
 }
 
-function drawAccount() {
-  const a = current()
-  const box = $('account')
-  $('gear').ariaPressed = String(S.settings)
-  for (const id of ['list', 'thread', 'empty']) $(id).hidden = S.settings || (id === 'thread' ? !S.chat : id === 'empty' ? !!S.chat : false)
-  box.hidden = !S.settings
-  if (!S.settings || !a) return
-  const busy = ['initializing', 'authenticating'].includes(a.status)
-  const parts = [el('h1', '', a.name), el('div', 'soft', a.connected ? T.ok : a.qr ? T.scan : busy ? T.wait : T.off)]
-  if (a.qr) parts.push(Object.assign(new Image(), { src: a.qr, alt: 'QR' }))
-  if (a.error && !a.connected) parts.push(el('p', 'soft', a.error))
-  if (!a.qr && !busy) {
-    const b = el('button', a.connected ? 'danger' : 'main', a.connected ? (S.armed ? T.sure : T.unlink) : T.link)
-    b.onclick = async () => {
-      if (a.connected && !S.armed) { S.armed = true; setTimeout(() => { S.armed = false; drawAccount() }, 5000); return drawAccount() }
-      S.armed = false
-      b.disabled = true
-      try { await post(url(a.connected ? 'unlink' : 'link')) } catch (e) { notice(e.message) }
-      tick()
-    }
-    parts.push(b)
-  }
-  box.replaceChildren(...parts)
-}
-
 // The nodes are kept, so that redrawing the list does not load the pictures again.
 const faces = new Map()
 const initials = name => (/^\+?\d/.test(name) ? '' : name.split(/\s+/).map(w => [...w].find(c => /\p{L}/u.test(c)) ?? '').join('').slice(0, 2).toUpperCase())
 function face(c, place) {
   const id = `${place} ${S.account} ${c.id}`
   if (!faces.has(id)) {
-    const box = el('span', 'face', initials(nameOf(c)) || (c.id.endsWith('@g.us') ? '👥' : '👤'))
+    const box = el('span', 'face', initials(nameOf(c)))
+    if (!box.textContent) box.append(icon(c.id.endsWith('@g.us') ? 'users' : 'user'))
     box.ariaHidden = 'true'
     const img = Object.assign(new Image(), { alt: '', loading: 'lazy', src: url('picture', { chat: c.id }) })
     // Without a picture the initials stay; a later try may find one.
@@ -125,24 +151,49 @@ function face(c, place) {
 }
 
 function chatButton(c, last, time) {
-  const b = el('button', 'chat')
+  const unread = c.unreadCount > 0 && last == null
+  const b = el('button', unread ? 'chat unread' : 'chat')
   b.ariaCurrent = String(c.id === S.chat?.id)
-  b.append(last == null ? face(c, 'list') : el('span', 'face none'), el('span', 'name', nameOf(c)), el('span', 'when', shortTime(time ?? c.timestamp)), el('span', 'last', last ?? c.lastMessage ?? (T.types[c.lastMessageType] ?? '')))
-  if (c.unreadCount > 0 && last == null) b.append(el('span', 'badge', c.unreadCount))
+  const preview = el('span', 'preview', last ?? (c.lastMessage || (T.types[c.lastMessageType] ?? '')))
+  const draft = S.drafts[c.id]
+  if (draft && last == null && c.id !== S.chat?.id) preview.replaceChildren(el('span', 'draft', T.draft), draft)
+  const when = el('span', 'when', shortTime(time ?? c.timestamp))
+  if (last == null) for (const [on, name, label] of [[c.muted, 'mute', T.mute], [c.pinned, 'pin', T.pinned]]) if (on) { const i = icon(name); i.role = 'img'; i.ariaLabel = label; when.prepend(i) }
+  b.append(face(c, last == null ? 'list' : `hit${time}`), el('span', 'name', nameOf(c)), when, preview)
+  if (unread) b.append(el('span', 'count', c.unreadCount))
   b.onclick = () => openChat(c)
-  return b
+  if (last != null) return b
+  const row = el('div', 'swipe')
+  row.append(actionLabel('right', c.pinned ? T.unpin : T.pin, 'pin'), actionLabel('left', c.archived ? T.unarchive : T.archive, 'box'), b)
+  swipeable(b, { right: () => changeChat(c, 'pin', !c.pinned), left: () => changeChat(c, 'archive', !c.archived), hold: () => chatMenu(c, b), max: 136 })
+  b.oncontextmenu = e => { e.preventDefault(); chatMenu(c, b) }
+  return row
+}
+
+function drawChips() {
+  const chips = [[T.all, 'all'], [T.unread, 'unread']]
+  if (S.chats.some(c => c.archived) || S.view === 'archive') chips.push([T.archived, 'archive'])
+  $('chips').replaceChildren(...chips.map(([text, value]) => {
+    const b = el('button', 'chip', text)
+    b.type = 'button'
+    b.ariaPressed = String(S.view === value)
+    b.onclick = () => { S.view = value; drawChats() }
+    return b
+  }))
 }
 
 function drawChats() {
+  // A redraw would take the row away from under the finger.
+  if (S.touching) return
+  drawChips()
   const q = $('q').value.trim().toLowerCase()
-  const list = S.chats.filter(c => (q || !c.archived) && (!q || nameOf(c).toLowerCase().includes(q)))
-    .sort((a, b) => (b.pinned - a.pinned) || (b.timestamp - a.timestamp))
-  const rows = list.map(c => chatButton(c))
+  const shown = c => q ? nameOf(c).toLowerCase().includes(q) : S.view === 'archive' ? c.archived : !c.archived && (S.view === 'all' || c.unreadCount > 0)
+  const rows = S.chats.filter(shown).sort((a, b) => (b.pinned - a.pinned) || (b.timestamp - a.timestamp)).map(c => chatButton(c))
   if (q && S.hits?.length) {
     rows.push(el('h2', 'divider', T.inMessages))
-    rows.push(...S.hits.map(h => chatButton(S.chats.find(c => c.id === h.chat) ?? { id: h.chat }, h.text, h.time)))
+    rows.push(...S.hits.map(h => chatButton(S.chats.find(c => sameChat(c, h.chat)) ?? { id: h.chat }, h.text, h.time)))
   }
-  if (!rows.length) rows.push(el('div', 'hint soft', q ? T.noHits : T.noChats))
+  if (!rows.length) rows.push(el('div', 'hint', q ? T.noHits : S.view === 'unread' && S.chats.length ? T.noUnread : T.noChats))
   $('chats').replaceChildren(...rows)
 }
 
@@ -150,39 +201,19 @@ function media(m) {
   if (!m.media) return null
   const src = url('media', { chat: S.chat.id, id: m.id })
   const kind = m.mime?.split('/')[0]
-  if (kind === 'image' && m.mime !== 'image/svg+xml') return Object.assign(new Image(), { src, alt: T.types.image, loading: 'lazy' })
+  const open = i => { i.onclick = e => { e.stopPropagation(); viewPicture(src) }; return i }
+  if (kind === 'image' && m.mime !== 'image/svg+xml') return open(Object.assign(new Image(), { src, alt: T.types.image, loading: 'lazy' }))
   if (kind === 'video' || kind === 'audio') return Object.assign(el(kind), { src, controls: true, preload: 'none' })
   return Object.assign(el('a', '', m.file ?? T.load), { href: src, download: m.file ?? '' })
 }
 
-/** Reactions and reply for the message that was tapped. */
-function actions(m) {
-  const box = el('div', 'actions')
-  const button = (label, text, run) => {
-    const b = el('button', '', text)
-    b.type = 'button'
-    b.ariaLabel = label
-    b.onclick = run
-    return b
-  }
-  const react = emoji => async () => {
-    const { chat } = S
-    S.open = null
-    drawMessages()
-    try { await post(url('react'), { chat: chat.id, id: m.id, emoji }) } catch (e) { notice(T.failed + e.message) }
-    setTimeout(() => loadMessages(), 800)
-  }
-  for (const e of ['👍', '❤️', '😂', '😮', '😢', '🙏']) box.append(button(`${T.react} ${e}`, e, react(e)))
-  if (m.reactions.length) box.append(button(T.unreact, '✕', react('')))
-  box.append(button(T.reply, T.reply, () => { S.quote = m; S.open = null; drawMessages(); drawDraft(); $('text').focus() }))
-  return box
-}
-
 /** Shows what goes out with the next message: the quoted message and the file. */
 function drawDraft() {
+  const box = $('messages'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80
   const rows = []
   const add = (node, clear) => {
-    const x = el('button', 'icon', '✕')
+    const x = el('button', 'ib')
+    x.append(icon('close'))
     x.type = 'button'
     x.ariaLabel = T.remove
     x.onclick = () => { clear(); drawDraft() }
@@ -190,10 +221,13 @@ function drawDraft() {
     row.append(node, x)
     rows.push(row)
   }
+  if (S.edit) add(el('span', 'name', T.editing + S.edit.text), () => { S.edit = null; $('text').value = ''; $('text').oninput() })
   if (S.quote) add(el('span', 'name', T.answerTo + (S.quote.text || T.types[S.quote.type] || T.other)), () => { S.quote = null })
   if (S.file) add(S.file.type.startsWith('image/') ? Object.assign(new Image(), { src: `data:${S.file.type};base64,${S.file.data}`, alt: S.file.name }) : el('span', 'name', S.file.name), () => { S.file = null })
   $('draft').replaceChildren(...rows)
   $('draft').hidden = !rows.length
+  if (atEnd) box.scrollTop = box.scrollHeight
+  sendState()
 }
 
 const base64 = blob => new Promise((resolve, reject) => {
@@ -241,32 +275,64 @@ function textNode(text) {
   return box
 }
 
-function drawMessages(stick, reveal) {
+/** Time and state under the last message of a run. */
+function meta(m) {
+  const box = el('div', 'meta', (m.edited ? `${T.edited} · ` : '') + clock(m.time))
+  if (m.out && T.states[m.status]) {
+    const name = { sent: 'check', delivered: 'checks', read: 'checks', pending: 'clock' }[m.status]
+    if (name) {
+      const i = el('span', m.status === 'read' ? 'seen' : '')
+      i.role = 'img'
+      i.ariaLabel = i.title = T.states[m.status]
+      i.append(icon(name))
+      box.append(i)
+    } else { box.classList.add('bad'); box.append(T.states[m.status]) }
+  }
+  return box
+}
+
+/** A message that is on its way or was refused. */
+function waitingRow(w) {
+  const row = el('div', `row out first ends${w.state ? '' : ' pending'}`)
+  if (w.quote) row.append(el('div', 'quote', w.quote.text || T.other))
+  if (w.file?.type.startsWith('image/')) row.append(Object.assign(new Image(), { className: 'file', src: `data:${w.file.type};base64,${w.file.data}`, alt: T.types.image }))
+  if (w.file?.voice) row.append(el('div', 'bubble note', T.types.voice))
+  else if (w.text || !w.file?.type.startsWith('image/')) {
+    const b = el('div', 'bubble')
+    b.append(textNode(w.text || w.file.name))
+    row.append(b)
+  }
+  if (!w.state) { const i = el('div', 'meta', T.states.pending); i.append(icon('clock')); row.append(i); return row }
+  const b = el('button', 'meta bad', w.state === 'refused' ? T.retry : T.unsure)
+  b.type = 'button'
+  b.onclick = () => { S.waiting = S.waiting.filter(x => x !== w); drawMessages(true); if (w.state === 'refused') deliver(w) }
+  row.append(b)
+  return row
+}
+
+let known = new Set()
+function drawMessages(stick) {
+  if (S.touching) return
   const box = $('messages')
   const old = box.scrollHeight - box.scrollTop
   const atEnd = old - box.clientHeight < 80
   const nodes = []
   if (S.msgs.length < S.total) {
-    const b = el('button', 'text more', T.older)
+    const b = el('button', 'more', T.older)
     b.onclick = () => { b.disabled = true; loadMessages(S.msgs.length) }
     nodes.push(b)
   }
   const list = [...S.msgs].reverse()
-  const lastOut = list.findLast(m => m.out && T.states[m.status])
-  // Messages of one person in a row belong together until an hour has passed.
-  const breaks = (a, b) => !a || !b || b.time - a.time > 3600 || dayText(a.time) !== dayText(b.time)
-  const joined = (a, b) => !breaks(a, b) && a.out === b.out && a.author === b.author
+  // Messages of one person within two minutes belong together.
+  const joined = (a, b) => a && b && b.time - a.time < 120 && dayText(a.time) === dayText(b.time) && a.out === b.out && a.author === b.author
   list.forEach((m, i) => {
     const [before, after] = [list[i - 1], list[i + 1]]
-    if (breaks(before, m)) {
-      const d = el('div', 'day')
-      d.append(el('b', '', dayText(m.time)), ' ' + clock(m.time))
-      nodes.push(d)
-    }
+    if (!before || dayText(before.time) !== dayText(m.time)) nodes.push(el('div', 'day', dayText(m.time)))
+    if (m.id === S.divider) nodes.push(el('div', 'new', T.fresh))
     const group = S.chat.isGroup && !m.out
-    const row = el('div', `row${m.out ? ' out' : ''}${group ? ' group' : ''}${joined(before, m) ? '' : ' first'}${joined(m, after) ? '' : ' ends'}`)
+    const row = el('div', `row${m.out ? ' out' : ''}${group ? ' group' : ''}${joined(before, m) ? '' : ' first'}${joined(m, after) ? '' : ' ends'}${known.size && !known.has(m.id) && !m.out ? ' fresh' : ''}`)
     if (group && m.author && !joined(before, m)) row.append(el('div', 'author', m.author))
-    if (group && !joined(m, after)) row.append(Object.assign(el('span', 'face', initials(m.author ?? '') || '👤'), { ariaHidden: 'true' }))
+    if (group && !joined(m, after)) { const f = el('span', 'face', initials(m.author ?? '')); f.ariaHidden = 'true'; if (!f.textContent) f.append(icon('user')); row.append(f) }
     if (m.quote != null) row.append(el('div', 'quote', m.quote || T.other))
     const file = media(m)
     if (file) { file.classList.add('file'); row.append(file) }
@@ -282,18 +348,20 @@ function drawMessages(stick, reveal) {
       const n = m.reactions.length
       row.append(el('div', 'reactions', [...new Set(m.reactions)].join('') + (n > 1 ? ` ${n}` : '')))
     }
-    row.append(el('div', 'time', clock(m.time)))
-    if (S.open === m.id) { row.classList.add('show'); if (S.status.allow_send) row.append(actions(m)) }
+    if (!joined(m, after) || m.status === 'failed' || m.edited) row.append(meta(m))
     row.tabIndex = 0
-    const toggle = () => { S.open = S.open === m.id ? null : m.id; drawMessages(false, i === list.length - 1); $('messages').querySelectorAll('.row')[i]?.focus({ preventScroll: true }) }
-    row.onclick = e => { if (!e.target.closest('a, video, audio, button')) toggle() }
-    row.onkeydown = e => { if (e.key === 'Enter' && e.target === row) toggle() }
-    if (m === lastOut || (m.out && m.status === 'failed')) row.append(el('div', m.status === 'failed' ? 'state bad' : 'state', T.states[m.status]))
+    row.title = row.dataset.time = clock(m.time)
+    if (S.status.allow_send) swipeable(row, { right: () => reply(m), max: 64 })
+    row.onclick = e => { if (!e.target.closest('a, video, audio') && !getSelection().toString()) messageMenu(m, row) }
+    row.onkeydown = e => { if (e.key === 'Enter' && e.target === row) messageMenu(m, row) }
     nodes.push(row)
   })
-  if (!S.msgs.length) nodes.push(el('div', 'day', T.noMessages))
+  const waiting = S.waiting.filter(w => w.account === S.account && w.chat === S.chat.id)
+  nodes.push(...waiting.map(waitingRow))
+  known = new Set(list.map(m => m.id))
+  if (!S.msgs.length && !waiting.length) nodes.push(el('div', 'day', T.noMessages))
   box.replaceChildren(...nodes)
-  const end = stick || reveal || atEnd
+  const end = stick || atEnd
   box.scrollTop = end ? box.scrollHeight : box.scrollHeight - old
   // Pictures get their height only after loading.
   if (end) for (const i of box.querySelectorAll('img')) i.onload = () => { box.scrollTop = box.scrollHeight }
@@ -313,26 +381,34 @@ async function loadMessages(offset = 0, stick = false) {
     S.msgs = [...r.messages, ...S.msgs.filter(m => !ids.has(m.id) && m.time <= oldest)]
   }
   S.total = r.total
+  if (S.unreadAtOpen) { S.divider = S.msgs.filter(m => !m.out)[S.unreadAtOpen - 1]?.id ?? null; S.unreadAtOpen = 0 }
   const key = chat.id + S.total + JSON.stringify(S.msgs)
   if (key !== shown || stick) { shown = key; drawMessages(stick) }
 }
 
 function openChat(c) {
+  if (S.chat) S.drafts[S.chat.id] = S.edit ? '' : $('text').value
+  stopRecording(false)
   S.chat = c
-  S.error = ''
-  S.open = S.file = S.quote = null
+  S.settings = S.info = false
+  S.divider = null
+  S.unreadAtOpen = c?.unreadCount ?? 0
+  known = new Set()
+  S.file = S.quote = S.edit = null
   drawDraft()
   S.msgs = []
   S.total = 0
-  document.body.classList.toggle('open', !!c)
-  $('thread').hidden = !c
-  $('empty').hidden = !!c
+  drawPanels()
+  $('text').value = (c && S.drafts[c.id]) ?? ''
+  $('text').oninput()
   if (!c) return drawChats()
   $('title').textContent = nameOf(c)
+  $('sub').textContent = c.isGroup ? T.group : c.phone && c.name ? '+' + String(c.phone).replace(/\D/g, '') : ''
+  $('sub').hidden = !$('sub').textContent
   $('face').replaceChildren(face(c, 'head'))
   $('read').hidden = !(c.unreadCount > 0)
   $('messages').replaceChildren()
-  $('text').disabled = $('send').disabled = $('attach').disabled = !S.status.allow_send
+  $('text').disabled = $('attach').disabled = !S.status.allow_send
   $('text').placeholder = S.status.allow_send ? T.write : T.sendOff
   drawChats()
   loadMessages(0, true)
@@ -345,11 +421,12 @@ function choose(name) {
   S.chats = []
   S.hits = null
   $('q').value = ''
-  $('text').value = ''
+  S.drafts = {}
+  openChat(null)
+  S.drafts = {}
   try { localStorage.setItem('openwa-account', name) } catch { /* not available */ }
   drawTabs()
-  openChat(null)
-  drawAccount()
+  drawChats()
   tick()
 }
 
@@ -371,20 +448,32 @@ async function tick() {
     }
     const account = S.account
     drawTabs()
-    drawAccount()
-    notice(S.error || (current().connected || S.settings ? '' : T.offHint))
+    drawPanels()
+    notice(current().connected || S.settings ? '' : T.offHint)
     if (S.settings) return
     const list = await get(url('chats'))
     if (S.account !== account) return
     S.chats = list
-    const c = S.chat && list.find(c => c.id === S.chat.id)
+    if (S.loadedFor !== account) { S.loadedFor = account; S.templates = await get(url('templates')).catch(() => []) }
+    const c = S.chat && list.find(c => sameChat(c, S.chat.id))
     if (c) { S.chat = c; $('read').hidden = !(c.unreadCount > 0) }
     drawChats()
     if (S.chat) await loadMessages()
   } catch { notice(T.lost) } finally { busy = false }
 }
 
-$('gear').onclick = () => { S.settings = !S.settings; drawAccount(); tick() }
+/** An empty field offers templates and the microphone, text or a file turns them into the send button. */
+function sendState() {
+  const can = !!S.status?.allow_send, full = !!($('text').value.trim() || S.file)
+  $('send').disabled = !can || !full
+  $('mic').hidden = !can || full || !!S.edit
+  $('send').hidden = !$('mic').hidden
+  $('tpl').hidden = !can || full || !!S.edit
+}
+$('who').onclick = () => { S.info = !S.info; drawPanels() }
+$('gear').onclick = () => { S.settings = !S.settings; drawPanels(); tick() }
+$('down').onclick = () => $('messages').scrollTo({ top: $('messages').scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+$('messages').onscroll = () => { const m = $('messages'); $('down').hidden = m.scrollHeight - m.scrollTop - m.clientHeight < 240 }
 $('back').onclick = () => openChat(null)
 $('read').onclick = async () => {
   $('read').hidden = true
@@ -408,24 +497,37 @@ $('attach').onclick = () => $('file').click()
 const pickFile = f => takeFile(f).catch(e => notice(T.failed + e.message))
 $('file').onchange = () => { const f = $('file').files[0]; $('file').value = ''; if (f) pickFile(f) }
 $('text').onpaste = e => { const f = e.clipboardData.files[0]; if (f) { e.preventDefault(); pickFile(f) } }
-$('text').oninput = () => { $('text').style.height = 'auto'; $('text').style.height = $('text').scrollHeight + 2 + 'px' }
+$('text').oninput = () => { $('text').style.height = 'auto'; $('text').style.height = $('text').scrollHeight + 'px'; sendState() }
 $('text').onkeydown = e => {
   // On a touch keyboard Enter makes a new line.
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); $('compose').requestSubmit() }
 }
-$('compose').onsubmit = async e => {
+/** Shows the message at once and sends it. Nothing is ever sent again without a tap. */
+async function deliver(w) {
+  w.state = null
+  S.waiting.push(w)
+  if (S.chat?.id === w.chat) drawMessages(true)
+  try {
+    await post(`accounts/${w.account}/send`, { chat: w.chat, text: w.text, quote: w.quote?.id, file: w.file })
+    await new Promise(done => setTimeout(done, 600))
+    S.waiting = S.waiting.filter(x => x !== w)
+    if (S.chat?.id === w.chat) await loadMessages(0, true)
+  } catch (e) {
+    w.state = e.refused ? 'refused' : 'unsure'
+    notice(e.refused ? T.failed + e.message : '')
+    if (S.chat?.id === w.chat) drawMessages(true)
+  }
+}
+$('compose').onsubmit = e => {
   e.preventDefault()
   const text = $('text').value.trim()
-  const { chat, file, quote } = S
-  if ((!text && !file) || $('send').disabled) return
-  $('send').disabled = true
-  try {
-    await post(url('send'), { chat: chat.id, text, quote: quote?.id, file })
-    if (S.chat?.id === chat.id) { $('text').value = ''; $('text').oninput(); S.file = S.quote = null; drawDraft() }
-    S.error = ''
-    notice('')
-    setTimeout(() => loadMessages(0, true), 600)
-  } catch (err) { S.error = T.failed + err.message; notice(S.error) } finally { $('send').disabled = false }
+  const { chat, file, quote, edit } = S
+  if ($('send').disabled || (!text && !file)) return
+  if (edit) return changeText(edit, text)
+  S.file = S.quote = null
+  $('text').value = ''
+  $('text').oninput()
+  drawDraft()
+  notice('')
+  deliver({ account: S.account, chat: chat.id, text, file, quote })
 }
-tick()
-setInterval(() => { if (!document.hidden) tick() }, 4000)

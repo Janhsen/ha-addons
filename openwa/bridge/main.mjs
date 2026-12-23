@@ -6,7 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer, request as httpRequest } from 'node:http'
 import { createInterface } from 'node:readline'
 import {
-  allowedTools, chatAllowed, chatId, clientKey, gatewayEnv, inlineMedia, messageEvent, outgoingFile, parseCommand, pictureAllowed, readOptions,
+  allowedTools, chatAllowed, chatId, chatInfo, clientKey, gatewayEnv, inlineMedia, mergeChats, messageEvent, outgoingFile, parseCommand, pictureAllowed, readOptions, readTemplates,
   refuse, requestUser, rpcAnswer, sameSecret, viewMessage, visibleAccounts,
 } from './lib.mjs'
 import { startMqtt } from './mqtt.mjs'
@@ -25,6 +25,7 @@ const asset = (file, type) => [readFileSync(new URL(`./${file}`, import.meta.url
 const ASSETS = {
   '/': asset('page.html', 'text/html'),
   '/page.js': asset('page.js', 'text/javascript'),
+  '/panels.js': asset('panels.js', 'text/javascript'),
   '/page.css': asset('page.css', 'text/css'),
 }
 
@@ -191,8 +192,23 @@ const guard = handler => (req, res) => handler(req, res).catch(e => {
   if (!res.headersSent) reply(res, e.status ?? 502, { error: e.message })
 })
 
-const chats = async account => (await api('GET', `/sessions/${sessions.get(account)}/chats?limit=1000`))
-  .filter(c => ['individual', 'group'].includes(c.kind) && chatAllowed(options, c))
+const phones = new Map() // privacy id -> { phone, until }
+
+/** Phone number behind a privacy id, if OpenWA knows it. Reads only what is stored there. */
+async function phoneOf(account, id) {
+  const known = phones.get(id)
+  if (known && known.until > Date.now()) return known.phone
+  const r = await api('GET', `/sessions/${sessions.get(account)}/contacts/${encodeURIComponent(id)}/phone`).catch(() => null)
+  const phone = String(r?.phone ?? '').replace(/\D/g, '') || null
+  phones.set(id, { phone, until: Date.now() + (phone ? 24 : 0.25) * 3600_000 })
+  return phone
+}
+
+async function chats(account) {
+  const list = (await api('GET', `/sessions/${sessions.get(account)}/chats?limit=1000`)).filter(c => ['individual', 'group'].includes(c.kind))
+  for (const c of list) if (!c.phone && c.id.endsWith('@lid')) c.phone = await phoneOf(account, c.id) ?? undefined
+  return mergeChats(list).filter(c => chatAllowed(options, c))
+}
 
 const chatParam = value => {
   if (!/^[0-9A-Za-z._:-]{3,80}@(c\.us|g\.us|lid)$/.test(value ?? '')) throw Object.assign(new Error('invalid chat'), { status: 400 })
@@ -232,6 +248,19 @@ function picture(account, chat) {
   return run
 }
 
+// Text templates per account, written by the page.
+const templateFile = `${DATA}/.bridge-templates.json`
+let templates = {}
+try { if (existsSync(templateFile)) templates = JSON.parse(readFileSync(templateFile, 'utf8')) } catch { /* start empty */ }
+
+/** Changes of a chat that WhatsApp also shows on the phone. */
+const CHAT_CHANGES = {
+  pin: on => ['pin', { pin: on }],
+  archive: on => ['archive', { archive: on }],
+  mute: on => ['mute', { muteUntil: on ? Date.now() + 10 * 365 * 86400_000 : null }],
+  unread: () => ['unread', {}],
+}
+
 /** Requests of the page for one account. The user's right to see it has been checked before. */
 async function accountRequest(req, res, account, action, query) {
   const id = sessions.get(account)
@@ -256,6 +285,15 @@ async function accountRequest(req, res, account, action, query) {
       const r = await api('GET', `/search?${q}`, null, key)
       return reply(res, 200, r.hits.map(h => ({ chat: h.chatId, text: h.body, time: h.timestamp, out: h.direction === 'outgoing' })))
     }
+    if (action === 'templates') return reply(res, 200, templates[account] ?? [])
+    if (action === 'info') {
+      const chat = chatParam(query.get('chat'))
+      return reply(res, 200, chatInfo(await api('GET', `/sessions/${id}/${chat.endsWith('@g.us') ? 'groups' : 'contacts'}/${encodeURIComponent(chat)}`, null, key)))
+    }
+    if (action === 'check') {
+      const r = await api('GET', `/sessions/${id}/contacts/check/${chatId(query.get('number')).split('@')[0]}`, null, key)
+      return reply(res, 200, { chat: r.exists ? r.whatsappId : null })
+    }
     if (action === 'picture') {
       const p = await picture(account, chatParam(query.get('chat')))
       return p.data ? reply(res, 200, p.data, p.type, 'private, max-age=21600') : reply(res, 204, '')
@@ -276,11 +314,23 @@ async function accountRequest(req, res, account, action, query) {
     else if (action === 'link') {
       await api('POST', `/sessions/${id}/stop`).catch(() => {})
       await api('POST', `/sessions/${id}/start`)
-    } else if (['send', 'read', 'react'].includes(action)) {
+    } else if (['send', 'read', 'react', 'edit', 'forward', 'block', 'templates'].includes(action) || Object.hasOwn(CHAT_CHANGES, action)) {
       let body
       try { body = JSON.parse(await readBody(req)) } catch { return reply(res, 400, { error: 'invalid JSON' }) }
+      if (action === 'templates') {
+        templates[account] = readTemplates(body.templates)
+        writeFileSync(templateFile, JSON.stringify(templates), { mode: 0o600 })
+        return reply(res, 200, { ok: true })
+      }
       const chat = action === 'send' && !String(body.chat).includes('@') ? chatId(body.chat) : chatParam(body.chat)
-      if (action === 'read') await api('POST', `/sessions/${id}/chats/read`, { chatId: chat }, key)
+      if (Object.hasOwn(CHAT_CHANGES, action)) {
+        const [path, change] = CHAT_CHANGES[action](body.on === true)
+        const done = await api('POST', `/sessions/${id}/chats/${path}`, { chatId: chat, ...change }, key)
+        if (done?.success === false) return reply(res, 409, { error: 'WhatsApp did not accept the change' })
+      } else if (action === 'block') {
+        if (chat.endsWith('@g.us')) return reply(res, 400, { error: 'not a contact' })
+        await api(body.on === true ? 'POST' : 'DELETE', `/sessions/${id}/contacts/${encodeURIComponent(chat)}/block`, null, key)
+      } else if (action === 'read') await api('POST', `/sessions/${id}/chats/read`, { chatId: chat }, key)
       else {
         if (!options.allowSend) return reply(res, 403, { error: 'sending is switched off' })
         const messageId = value => {
@@ -291,6 +341,12 @@ async function accountRequest(req, res, account, action, query) {
           const emoji = String(body.emoji ?? '')
           if (emoji && !/^\p{Extended_Pictographic}[\p{Emoji}\u200d\ufe0f]{0,12}$/u.test(emoji)) return reply(res, 400, { error: 'invalid emoji' })
           await api('POST', `/sessions/${id}/messages/react`, { chatId: chat, messageId: messageId(String(body.id ?? '')), emoji }, key)
+        } else if (action === 'edit') {
+          const text = String(body.text ?? '')
+          if (!text.trim() || text.length > 4096) return reply(res, 400, { error: 'the text must have 1 to 4096 characters' })
+          await api('POST', `/sessions/${id}/messages/edit`, { chatId: chat, messageId: messageId(String(body.id ?? '')), body: text }, key)
+        } else if (action === 'forward') {
+          await api('POST', `/sessions/${id}/messages/forward`, { fromChatId: chat, toChatId: chatParam(body.to), messageId: messageId(String(body.id ?? '')) }, key)
         } else await send(account, chat, String(body.text ?? ''), { file: body.file, quote: body.quote ? messageId(String(body.quote)) : null })
       }
     } else return reply(res, 404, { error: 'not found' })
@@ -306,6 +362,12 @@ async function send(account, chat, text, { file, quote } = {}) {
   if ((!file && !text.trim()) || text.length > limit) throw Object.assign(new Error(`the text must have 1 to ${limit} characters`), { status: 400 })
   const to = { chatId: chat, ...(quote ? { quotedMessageId: quote } : {}) }
   const { route, body } = file ? outgoingFile(file) : { route: 'send-text', body: { text } }
+  if (file?.voice === true) {
+    // Browsers record WebM or MP4; WhatsApp plays only Ogg/Opus as a voice message.
+    const voice = await api('POST', `/sessions/${sessions.get(account)}/media/convert/voice`, { base64: body.base64 }, await scopedKey([account]))
+    await api('POST', `/sessions/${sessions.get(account)}/messages/send-audio`, { ...to, base64: voice.base64, mimetype: voice.mimetype, ptt: true }, await scopedKey([account]))
+    return log('INFO', 'message sent')
+  }
   if (file && text.trim()) body.caption = text
   await api('POST', `/sessions/${sessions.get(account)}/messages/${route}`, { ...to, ...body }, await scopedKey([account]))
   log('INFO', 'message sent')
@@ -330,7 +392,7 @@ createServer(guard(async (req, res) => {
     const accounts = ready ? await Promise.all(visible.map(n => accountStatus(n, sessions.get(n)))) : []
     return reply(res, 200, {
       ready, user: user.name || user.username || null, allow_send: options.allowSend,
-      allowed_chats: options.allowedChats.length, accounts,
+      allowed_chats: options.allowedChats.length, media: options.downloadMedia, retention: options.retentionDays, accounts,
     })
   }
   if (!visible.length) return reply(res, 403, { error: 'no account is assigned to this Home Assistant user (option access)' })

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { allowedTools, chatAllowed, chatId, clientKey, gatewayEnv, discovery, messageEvent, parseCommand, pictureAllowed, readOptions, refuse, requestUser, rpcAnswer, sameSecret, slug, viewMessage, visibleAccounts } from '../bridge/lib.mjs'
+import { allowedTools, chatAllowed, chatId, clientKey, gatewayEnv, discovery, mergeChats, messageEvent, parseCommand, pictureAllowed, readOptions, refuse, requestUser, rpcAnswer, sameSecret, slug, viewMessage, visibleAccounts } from '../bridge/lib.mjs'
 
 test('chat ids', () => {
   assert.equal(chatId('+49 170 123-4567'), '491701234567@c.us')
@@ -91,4 +91,17 @@ test('messages and allowed chats', () => {
 test('profile pictures only from WhatsApp', () => {
   assert.ok(pictureAllowed('https://pps.whatsapp.net/v/x.jpg?a=1'))
   for (const u of ['http://pps.whatsapp.net/x', 'https://whatsapp.net.example.com/x', 'https://evilwhatsapp.net/x', 'http://127.0.0.1/x', 'x', null]) assert.ok(!pictureAllowed(u), u)
+})
+
+test('one person with two ids is one chat', () => {
+  const a = { id: '491701234567@c.us', name: '', timestamp: 5, unreadCount: 1, pinned: true, archived: true, lastMessage: 'old' }
+  const b = { id: '99@lid', phone: '+491701234567', name: 'Sam', timestamp: 9, unreadCount: 2, archived: false, lastMessage: 'new' }
+  for (const list of [[a, b], [b, a]]) {
+    const [c, ...rest] = mergeChats(list)
+    assert.equal(rest.length, 0)
+    assert.deepEqual([c.id, c.name, c.timestamp, c.unreadCount, c.pinned, c.archived, c.lastMessage], ['491701234567@c.us', 'Sam', 9, 2, true, false, 'new'])
+  }
+  // Without a known number, or in a group, nothing is merged; equal names mean nothing.
+  assert.equal(mergeChats([{ id: '1@lid', name: 'Sam' }, { id: '2@lid', name: 'Sam' }, { id: '3@g.us', isGroup: true, name: 'Sam' }]).length, 3)
+  assert.equal(a.timestamp, 5)
 })
