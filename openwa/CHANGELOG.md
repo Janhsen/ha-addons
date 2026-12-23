@@ -7,6 +7,7 @@
 - **Achtung:** Der Zugriff über MCP innerhalb von Home Assistant ist jetzt ebenfalls auf die Konten des angemeldeten Benutzers beschränkt.
 - Entitäten über MQTT: Verbindung und ungelesene Nachrichten je Konto. Mit `notify_targets` entstehen Benachrichtigungs-Entitäten für feste Empfänger.
 - Die Seite ist jetzt auch für Benutzer ohne Administratorrechte in der Seitenleiste sichtbar; ohne Zuordnung bleibt sie leer.
+- Home Assistant lädt jetzt das fertige Image von GitHub (GHCR) und baut nicht mehr selbst.
 
 ## 0.40.0-1
 

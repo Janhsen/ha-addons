@@ -3,6 +3,7 @@ version: "0.40.0-2"
 slug: openwa
 description: WhatsApp for automations and AI assistants (OpenWA gateway with MCP, ingress and events)
 url: https://github.com/Janhsen/ha-addons/tree/main/openwa
+image: ghcr.io/janhsen/{arch}-addon-openwa
 arch:
   - amd64
 startup: application
