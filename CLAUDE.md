@@ -38,9 +38,10 @@ Public Home Assistant add-on store repository (`https://github.com/Janhsen/ha-ad
 ## OpenWA
 - Wrapper only: never fork or patch upstream code. Settings go through environment variables documented upstream (`bridge/lib.mjs`).
 - Security safeguards (never weaken): sending is off by default; clients may call only read tools and, with `allow_send`, the send tools (`allowedTools`); the admin key and the client key never leave the container and are never logged; the Supervisor token is not passed to the gateway; the ingress page accepts only `172.30.32.2` and loopback; port 2785 is never published.
+- Per-user separation: `visibleAccounts` decides from the Supervisor headers (`X-Remote-User-*`), every request of the page and of `/mcp` through ingress uses a key limited to these accounts (`scopedKey`). Never use the admin key for a chat, search, media, send or MCP request; the chat list uses it only after the account check.
 - MCP refuses upstream keys with `deniedPermissions`, so the tool filter lives in the bridge.
 - Never log message texts or phone numbers.
-- Local checks: `node --test openwa/tests/lib.test.mjs`; `tests/smoke.sh` runs inside the container (see the workflow).
+- Local checks: `node --test openwa/tests/lib.test.mjs`; `node --test openwa/tests/bridge.test.mjs` (simulated gateway, needs an MQTT broker on port 1883); `tests/smoke.sh` runs inside the container (see the workflow).
 - Version scheme `<upstream>-<n>` as for the MCP Memory Service.
 
 ## Workflow

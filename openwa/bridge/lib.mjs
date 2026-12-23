@@ -20,11 +20,109 @@ export function readOptions(raw) {
     allowSend: raw.allow_send === true,
     allowedChats: (raw.allowed_chats ?? []).filter(c => String(c).trim()).map(chatId),
     messageEvents: raw.message_events !== false,
+    access: readAccess(raw.access, accounts),
+    mqttEntities: raw.mqtt_entities !== false,
+    notifyTargets: (raw.notify_targets ?? []).map(t => {
+      const account = t.account || accounts[0]
+      if (!accounts.includes(account)) throw new Error(`notify_targets: unknown account "${account}"`)
+      return { name: String(t.name).trim(), account, chatId: chatId(t.to) }
+    }),
     mcpToken: token,
     fullHistory: raw.full_history === true,
     retentionDays: Number(raw.retention_days ?? 0),
     downloadMedia: raw.download_media !== false,
     logLevel: raw.log_level ?? 'info',
+  }
+}
+
+function readAccess(list, accounts) {
+  return (list ?? []).map(a => {
+    if (!accounts.includes(a.account)) throw new Error(`access: unknown account "${a.account}"`)
+    return { user: String(a.user).trim().toLowerCase(), account: a.account }
+  })
+}
+
+/** The Home Assistant user of an ingress request. The Supervisor sets these headers itself. */
+export function requestUser(headers) {
+  const h = n => Buffer.from(headers[n] ?? '', 'latin1').toString('utf8').trim()
+  return {
+    id: h('x-remote-user-id'),
+    username: h('x-remote-user-name'),
+    name: h('x-remote-user-display-name'),
+    admin: h('x-remote-user-groups').split(',').includes('system-admin'),
+  }
+}
+
+/**
+ * Accounts a user may see. With entries in "access" only these count, for administrators too.
+ * Without any entry administrators see everything and everybody else sees nothing.
+ */
+export function visibleAccounts(o, user) {
+  if (!user.id) return []
+  if (!o.access.length) return user.admin ? [...o.accounts] : []
+  const names = [user.id, user.username, user.name].filter(Boolean).map(n => n.toLowerCase())
+  return o.accounts.filter(a => o.access.some(e => e.account === a && names.includes(e.user)))
+}
+
+/** Topic and id part: lower case letters, digits and underscores; unique for different names. */
+export function slug(name) {
+  const plain = String(name).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
+  return plain === name ? plain : `${plain || 'x'}_${createHash('sha256').update(String(name)).digest('hex').slice(0, 6)}`
+}
+
+/** MQTT device discovery for one account. */
+export function discovery(account, targets, allowSend, removed = []) {
+  const a = slug(account)
+  const uid = `openwa_${a}`
+  const cmps = {
+    connected: {
+      p: 'binary_sensor', name: 'Connection', unique_id: `${uid}_connected`, device_class: 'connectivity',
+      entity_category: 'diagnostic', state_topic: `openwa/${a}/connected`,
+    },
+    unread: {
+      p: 'sensor', name: 'Unread messages', unique_id: `${uid}_unread`, icon: 'mdi:whatsapp',
+      state_class: 'measurement', state_topic: `openwa/${a}/unread`,
+    },
+  }
+  if (allowSend) {
+    for (const t of targets.filter(t => t.account === account)) {
+      const n = `notify_${slug(t.name)}`
+      cmps[n] = { p: 'notify', name: t.name, unique_id: `${uid}_${n}`, command_topic: `openwa/${a}/${n}/send`, qos: 1 }
+    }
+  }
+  // A component is only removed by Home Assistant when it is sent once with nothing but its platform.
+  for (const [k, platform] of removed) if (!cmps[k]) cmps[k] = { p: platform }
+  return {
+    dev: { ids: [uid], name: `WhatsApp ${account}`, mf: 'OpenWA' },
+    o: { name: 'OpenWA app', url: 'https://github.com/Janhsen/ha-addons/tree/main/openwa' },
+    availability_topic: 'openwa/bridge/status',
+    cmps,
+  }
+}
+
+/** True when a chat may be shown with the option allowed_chats. */
+export function chatAllowed(o, c) {
+  return !o.allowedChats.length || o.allowedChats.includes(c.id) ||
+    (!!c.phone && o.allowedChats.includes(`${String(c.phone).replace(/\D/g, '')}@c.us`))
+}
+
+/** Media types a browser may show inside the page; everything else is a download. */
+export const inlineMedia = type => /^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|3gpp)|audio\/(ogg|mpeg|mp4|aac|wav|amr))$/.test(type)
+
+/** One stored message or one live history message in the form the page uses. */
+export function viewMessage(m) {
+  const media = m.metadata?.media ?? m.media
+  return {
+    id: m.waMessageId ?? m.id,
+    text: m.body ?? '',
+    type: m.type,
+    out: m.direction ? m.direction === 'outgoing' : m.fromMe === true,
+    author: m.chatName ?? m.contact?.name ?? m.contact?.pushName ?? null,
+    time: m.timestamp ?? (m.createdAt ? Math.floor(Date.parse(m.createdAt) / 1000) : 0),
+    status: m.status ?? null,
+    media: !!(m.mediaPath || media?.data),
+    mime: String(m.mediaMimetype ?? media?.mimetype ?? '').split(';')[0].trim().toLowerCase() || null,
+    file: media?.filename ?? null,
   }
 }
 

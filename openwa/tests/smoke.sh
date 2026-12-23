@@ -4,12 +4,14 @@
 set -euo pipefail
 B=http://127.0.0.1:8099
 C=(curl -sS --noproxy '*' -m 60)
-for _ in $(seq 1 120); do "${C[@]}" $B/status 2>/dev/null | grep -q '"ready":true' && break; sleep 1; done
-"${C[@]}" $B/status | tee /tmp/status.json; echo
+# The Supervisor adds these headers for the signed-in user.
+ADMIN=(-H 'X-Remote-User-Id: 1' -H 'X-Remote-User-Name: alex' -H 'X-Remote-User-Groups: system-admin')
+for _ in $(seq 1 120); do "${C[@]}" "${ADMIN[@]}" $B/status 2>/dev/null | grep -q '"ready":true' && break; sleep 1; done
+"${C[@]}" "${ADMIN[@]}" $B/status | tee /tmp/status.json; echo
 grep -q '"ready":true' /tmp/status.json
 grep -q '"name":"default"' /tmp/status.json
 
-rpc() { "${C[@]}" -X POST "$1" -H 'Content-Type: application/json' "${@:3}" -d "$2"; }
+rpc() { "${C[@]}" "${ADMIN[@]}" -X POST "$1" -H 'Content-Type: application/json' "${@:3}" -d "$2"; }
 tools=$(rpc $B/mcp '{"jsonrpc":"2.0","id":1,"method":"tools/list"}')
 for t in MessageSearch MessageList SessionGetChats; do grep -q "\"name\":\"$t\"" <<<"$tools" || { echo "tool $t missing"; exit 1; }; done
 if [ "$1" = true ]; then grep -q '"name":"MessageSendText"' <<<"$tools"; elif grep -q '"name":"MessageSend' <<<"$tools"; then echo "send tools without allow_send"; exit 1; fi
@@ -26,10 +28,20 @@ fi
 echo "tool filter ok"
 
 code() { "${C[@]}" -o /dev/null -w '%{http_code}' "$@"; }
-[ "$(code -X POST $B/accounts/default/unlink)" = 403 ]          # no custom header
+[ "$(code "${ADMIN[@]}" -X POST $B/accounts/default/unlink)" = 403 ]          # no custom header
 [ "$(code http://127.0.0.1:2785/api/sessions)" = 401 ]          # gateway needs a key
 [ "$(code -X POST http://127.0.0.1:2785/mcp -H 'Content-Type: application/json' -d '{}')" = 401 ]
 [ "$(code -X POST http://127.0.0.1:8097/default -d '{}')" = 403 ] # webhook needs the secret
 [ "$(code -X POST http://127.0.0.1:8098/mcp -H 'Content-Type: application/json' -d '{}')" = 401 ]
 [ "$(code -X POST http://127.0.0.1:8098/mcp -H "Authorization: Bearer $MCP_TOKEN" -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}')" = 200 ]
+[ "$(code $B/)" = 200 ]
+[ "$(code "${ADMIN[@]}" "$B/accounts/default/search?q=hello")" = 200 ]
+[ "$(code "${ADMIN[@]}" "$B/accounts/default/messages?chat=491701234567@c.us")" = 200 ]
+# Without a user, or without a right for the account, nothing is visible.
+U=(-H 'X-Remote-User-Id: 2' -H 'X-Remote-User-Name: sam' -H 'X-Remote-User-Groups: system-users')
+"${C[@]}" "${U[@]}" $B/status | grep -q '"accounts":\[\]'
+for p in accounts/default/chats accounts/default/search?q=hello mcp; do
+  [ "$(code "$B/$p")" = 403 ]
+  [ "$(code "${U[@]}" "$B/$p")" = 403 ]
+done
 echo "access checks ok"

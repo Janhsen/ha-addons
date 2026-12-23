@@ -11,6 +11,18 @@ configuration:
   message_events:
     name: Event for new messages
     description: Fires openwa_message for every received message. The recorder stores events including the text (see documentation).
+  access:
+    name: Access
+    description: >-
+      Which Home Assistant user sees which account (user name, display name or user id). With entries only these count, for administrators too. Without entries only administrators see everything.
+  notify_targets:
+    name: Notify recipients
+    description: >-
+      Fixed recipients that appear as notify entities. Needs "Allow sending" and MQTT.
+  mqtt_entities:
+    name: Entities through MQTT
+    description: >-
+      Creates connection, unread messages and recipients as entities. On by default.
   mcp_token:
     name: MCP key
     description: Switches on the MCP endpoint on port 8098. At least 32 characters. Not needed for access through Home Assistant.

@@ -11,6 +11,18 @@ configuration:
   message_events:
     name: Ereignis bei neuen Nachrichten
     description: Löst openwa_message bei jeder empfangenen Nachricht aus. Der Recorder speichert Ereignisse samt Text (siehe Dokumentation).
+  access:
+    name: Zugriff
+    description: >-
+      Welcher Home-Assistant-Benutzer welches Konto sieht (Benutzername, Anzeigename oder Benutzer-ID). Mit Einträgen zählen nur diese, auch für Administratoren. Ohne Einträge sehen nur Administratoren alles.
+  notify_targets:
+    name: Benachrichtigungs-Empfänger
+    description: >-
+      Feste Empfänger, die als Benachrichtigungs-Entität erscheinen. Braucht „Senden erlauben“ und MQTT.
+  mqtt_entities:
+    name: Entitäten über MQTT
+    description: >-
+      Legt Verbindung, ungelesene Nachrichten und Empfänger als Entitäten an. Standard ist an.
   mcp_token:
     name: MCP-Schlüssel
     description: Schaltet den MCP-Endpunkt auf Port 8098 ein. Mindestens 32 Zeichen. Für den Zugriff über Home Assistant nicht nötig.
