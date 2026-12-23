@@ -37,6 +37,8 @@ before(async () => {
     let b = ''
     for await (const c of req) b += c
     if (req.url === '/mqtt') return res.end(JSON.stringify({ data: { host: '127.0.0.1', port: 1883, ssl: false } }))
+    if (req.url === '/camera_proxy/camera.example' && req.headers.authorization === 'Bearer secret-token') { res.setHeader('Content-Type', 'image/jpeg'); return res.end('picture') }
+    if (req.url.includes('_proxy/')) { res.statusCode = 404; return res.end() }
     events.push([req.url, JSON.parse(b)])
     res.end('{}')
   }).listen(9123, '127.0.0.1')
@@ -109,6 +111,37 @@ test('entities, notify and events', async () => {
   await until(() => out.includes(`SENT Robin ${C} Washing done`), 'notify message')
   await until(() => events.some(([u, e]) => u === '/events/openwa_message' && e.account === 'Robin' && e.text === 'Answer'), 'event')
   await until(() => topics.get(`openwa/${t}/unread`) === '6', 'new unread message')
+})
+
+test('files, replies and reactions', async () => {
+  const a = as('Alex')
+  const send = body => post('accounts/Alex/send', a, { chat: C, ...body }).then(r => r.status)
+  const png = { name: '../x.png', type: 'image/png', data: 'AAAA' }
+  assert.equal(await send({ file: png, text: 'Look' }), 200)
+  await until(() => out.includes('SENT IMAGE image/png 4 Look'), 'picture')
+  assert.equal(await send({ file: { name: 'x.html', type: 'text/html', data: 'AAAA' } }), 200)
+  await until(() => out.includes('SENT FILE text/html 4'), 'document')
+  for (const bad of [{ data: '' }, { ...png, data: '<b>' }, { ...png, type: 'x' }]) assert.equal(await send({ file: bad }), 400)
+  assert.equal(await send({ file: { ...png, data: 'A'.repeat(14_000_000) } }), 413)
+  assert.equal(await send({ text: 'Quoted answer', quote: 'W119' }), 200)
+  assert.equal(await send({ text: 'x', quote: '../../x' }), 400)
+  const react = (id, emoji, user = a) => post('accounts/Alex/react', user, { chat: C, id, emoji }).then(r => r.status)
+  assert.equal(await react('W119', '👍'), 200)
+  assert.equal(await react('W119', 'text'), 400)
+  assert.equal(await react('W119', '👍', as('Robin')), 404)
+  const { messages } = await (await get(`accounts/Alex/messages?chat=${C}`, a)).json()
+  assert.equal(messages.find(m => m.text === 'Quoted answer').quote, 'Message 120')
+  assert.deepEqual(messages.find(m => m.id === 'W119').reactions, ['👍'])
+})
+
+test('camera picture from an automation', async () => {
+  bridge.stdin.write('{"to":"+491701234567","image":"camera.example","message":"Door"}\n')
+  await until(() => out.includes('SENT IMAGE image/jpeg 12 Door'), 'camera picture')
+  const failed = () => events.filter(([u]) => u === '/events/openwa_send_failed').length
+  bridge.stdin.write('{"to":"+491701234567","image":"camera.missing"}\n')
+  await until(() => failed() === 1, 'missing camera')
+  bridge.stdin.write('{"to":"+491701234567","image":"../config"}\n')
+  await until(() => failed() === 2, 'invalid entity')
 })
 
 test('command through stdin, nothing private in the log', async () => {

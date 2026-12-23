@@ -48,6 +48,9 @@ access:
 - Whoever may change the app options can also change this list. It separates views, it does not protect against an administrator.
 - The entry in the sidebar can be hidden by every user in their own profile.
 
+Tap a message to react or to reply. Files up to 10 MB can be attached; photos are scaled down first, which also removes
+the place stored in them.
+
 Opening a chat does not send read receipts. **Mark as read** does. Profile pictures are fetched from WhatsApp through the app
 and kept in memory only; chats without a visible picture show initials.
 
@@ -100,6 +103,19 @@ actions:
       input:
         to: "+491701234567"
         message: The washing machine is done.
+```
+
+To send a picture, add `image` with a `camera.` or `image.` entity. `message` is then the optional caption:
+
+```yaml
+actions:
+  - action: hassio.app_stdin
+    data:
+      app: xxxxxxxx_openwa
+      input:
+        to: "+491701234567"
+        image: camera.example
+        message: Somebody is at the door.
 ```
 
 `account` is optional and defaults to the first account. If sending fails, `openwa_send_failed` is fired with the reason.

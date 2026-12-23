@@ -68,8 +68,20 @@ createServer(async (req, res) => {
     const o = Number(u.searchParams.get('offset'))
     return send(200, { total: list.length, messages: list.slice(o, o + 50) })
   }
+  if (rest === 'messages/react') {
+    const m = messages[id].find(m => m.waMessageId === body.messageId && m.chatId === body.chatId)
+    if (!m) return send(404, {})
+    m.metadata = { ...m.metadata, reactions: { ...m.metadata?.reactions, me: body.emoji } }
+    return send(200, {})
+  }
+  if (['messages/send-image', 'messages/send-document'].includes(rest)) {
+    const image = rest.endsWith('image')
+    messages[id].push(msg(body.chatId, messages[id].length + 500, body.caption ?? '', { type: image ? 'image' : 'document', mediaPath: 'x', mediaMimetype: body.mimetype, direction: 'outgoing', status: 'sent', timestamp: Math.floor(Date.now() / 1000), metadata: { media: { filename: body.filename } } }))
+    console.log(`SENT ${image ? 'IMAGE' : 'FILE'} ${body.mimetype} ${body.base64.length} ${body.caption ?? ''}`)
+    return send(201, {})
+  }
   if (rest === 'messages/send-text') {
-    messages[id].push(msg(body.chatId, messages[id].length + 500, body.text, { direction: 'outgoing', status: 'sent', timestamp: Math.floor(Date.now() / 1000) }))
+    messages[id].push(msg(body.chatId, messages[id].length + 500, body.text, { direction: 'outgoing', status: 'sent', timestamp: Math.floor(Date.now() / 1000), metadata: body.quotedMessageId ? { quotedMessage: { id: body.quotedMessageId, body: messages[id].find(m => m.waMessageId === body.quotedMessageId)?.body ?? '' } } : undefined }))
     console.log(`SENT ${sessions.find(s => s.id === id).name} ${body.chatId} ${body.text}`)
     // The recipient answers, so that events and counters can be tested.
     chatsOf[id][0].unreadCount++

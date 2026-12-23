@@ -1,6 +1,7 @@
 const de = navigator.language.startsWith('de')
 document.documentElement.lang = de ? 'de' : 'en'
 const T = de ? {
+  attach: 'Bild oder Datei anhängen', reply: 'Antworten', remove: 'Entfernen', tooBig: 'Die Datei ist größer als 10 MB.', react: 'Reagieren mit', answerTo: 'Antwort auf: ', unreact: 'Reaktion entfernen',
   heading: 'Nachrichten',
   starting: 'OpenWA startet …', lost: 'Die App antwortet nicht.', search: 'Suchen', settings: 'Konto und Kopplung',
   none: user => `Dem Benutzer „${user ?? '?'}“ ist kein Konto zugeordnet. Das legt die App-Option „Zugriff“ fest.`,
@@ -15,6 +16,7 @@ const T = de ? {
   types: { image: 'Bild', video: 'Video', audio: 'Audio', voice: 'Sprachnachricht', document: 'Dokument', sticker: 'Sticker', location: 'Standort', contact: 'Kontakt', poll: 'Umfrage', call: 'Anruf', revoked: 'Gelöschte Nachricht' },
   other: 'Nachricht (hier nicht darstellbar)', load: 'Datei laden',
 } : {
+  attach: 'Attach picture or file', reply: 'Reply', remove: 'Remove', tooBig: 'The file is larger than 10 MB.', react: 'React with', answerTo: 'Reply to: ', unreact: 'Remove reaction',
   heading: 'Messages',
   starting: 'OpenWA is starting …', lost: 'The app does not answer.', search: 'Search', settings: 'Account and linking',
   none: user => `No account is assigned to the user "${user ?? '?'}". The app option "Access" sets this.`,
@@ -32,7 +34,7 @@ const T = de ? {
 const $ = id => document.getElementById(id)
 // All texts from WhatsApp are set as text, never as HTML.
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e }
-const S = { status: null, account: null, chats: [], chat: null, msgs: [], total: 0, settings: false, armed: false, hits: null, error: '' }
+const S = { status: null, account: null, chats: [], chat: null, msgs: [], total: 0, settings: false, armed: false, hits: null, error: '', open: null, file: null, quote: null }
 
 $('q').placeholder = $('q').ariaLabel = T.search
 $('text').placeholder = $('text').ariaLabel = T.write
@@ -40,6 +42,7 @@ $('send').ariaLabel = $('send').title = T.send
 $('heading').textContent = T.heading
 $('read').textContent = T.read
 $('back').ariaLabel = T.back
+$('attach').ariaLabel = $('attach').title = T.attach
 $('gear').textContent = '⚙︎'
 $('gear').ariaLabel = $('gear').title = T.settings
 $('empty').textContent = T.pick
@@ -152,6 +155,79 @@ function media(m) {
   return Object.assign(el('a', '', m.file ?? T.load), { href: src, download: m.file ?? '' })
 }
 
+/** Reactions and reply for the message that was tapped. */
+function actions(m) {
+  const box = el('div', 'actions')
+  const button = (label, text, run) => {
+    const b = el('button', '', text)
+    b.type = 'button'
+    b.ariaLabel = label
+    b.onclick = run
+    return b
+  }
+  const react = emoji => async () => {
+    const { chat } = S
+    S.open = null
+    drawMessages()
+    try { await post(url('react'), { chat: chat.id, id: m.id, emoji }) } catch (e) { notice(T.failed + e.message) }
+    setTimeout(() => loadMessages(), 800)
+  }
+  for (const e of ['👍', '❤️', '😂', '😮', '😢', '🙏']) box.append(button(`${T.react} ${e}`, e, react(e)))
+  if (m.reactions.length) box.append(button(T.unreact, '✕', react('')))
+  box.append(button(T.reply, T.reply, () => { S.quote = m; S.open = null; drawMessages(); drawDraft(); $('text').focus() }))
+  return box
+}
+
+/** Shows what goes out with the next message: the quoted message and the file. */
+function drawDraft() {
+  const rows = []
+  const add = (node, clear) => {
+    const x = el('button', 'icon', '✕')
+    x.type = 'button'
+    x.ariaLabel = T.remove
+    x.onclick = () => { clear(); drawDraft() }
+    const row = el('div', 'item')
+    row.append(node, x)
+    rows.push(row)
+  }
+  if (S.quote) add(el('span', 'name', T.answerTo + (S.quote.text || T.types[S.quote.type] || T.other)), () => { S.quote = null })
+  if (S.file) add(S.file.type.startsWith('image/') ? Object.assign(new Image(), { src: `data:${S.file.type};base64,${S.file.data}`, alt: S.file.name }) : el('span', 'name', S.file.name), () => { S.file = null })
+  $('draft').replaceChildren(...rows)
+  $('draft').hidden = !rows.length
+}
+
+const base64 = blob => new Promise((resolve, reject) => {
+  const r = new FileReader()
+  r.onload = () => resolve(r.result.slice(r.result.indexOf(',') + 1))
+  r.onerror = () => reject(r.error)
+  r.readAsDataURL(blob)
+})
+
+/** Photos are scaled down in the browser. This also removes the place stored in them. */
+async function takeFile(file) {
+  const { chat } = S
+  let blob = file
+  let name = file.name || 'file'
+  if (file.type.startsWith('image/') && !['image/gif', 'image/svg+xml'].includes(file.type)) {
+    const pic = await createImageBitmap(file).catch(() => null)
+    if (pic) {
+      const scale = Math.min(1, 2048 / Math.max(pic.width, pic.height))
+      const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(pic.width * scale), height: Math.round(pic.height * scale) })
+      const g = canvas.getContext('2d')
+      g.fillStyle = '#fff'
+      g.fillRect(0, 0, canvas.width, canvas.height)
+      g.drawImage(pic, 0, 0, canvas.width, canvas.height)
+      blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.88))
+      name = name.replace(/\.[^.]*$/, '') + '.jpg'
+    }
+  }
+  if (blob.size > 10 * 1024 * 1024) return notice(T.tooBig)
+  const data = await base64(blob)
+  if (S.chat?.id !== chat?.id) return
+  S.file = { name, type: blob.type, data }
+  drawDraft()
+}
+
 // Up to three emoji are shown large and without a bubble.
 let emoji = /^$/
 try { emoji = new RegExp('^\\p{RGI_Emoji}{1,3}$', 'v') } catch { /* older browser */ }
@@ -165,7 +241,7 @@ function textNode(text) {
   return box
 }
 
-function drawMessages(stick) {
+function drawMessages(stick, reveal) {
   const box = $('messages')
   const old = box.scrollHeight - box.scrollTop
   const atEnd = old - box.clientHeight < 80
@@ -191,6 +267,7 @@ function drawMessages(stick) {
     const row = el('div', `row${m.out ? ' out' : ''}${group ? ' group' : ''}${joined(before, m) ? '' : ' first'}${joined(m, after) ? '' : ' ends'}`)
     if (group && m.author && !joined(before, m)) row.append(el('div', 'author', m.author))
     if (group && !joined(m, after)) row.append(Object.assign(el('span', 'face', initials(m.author ?? '') || '👤'), { ariaHidden: 'true' }))
+    if (m.quote != null) row.append(el('div', 'quote', m.quote || T.other))
     const file = media(m)
     if (file) { file.classList.add('file'); row.append(file) }
     if (m.text) {
@@ -200,14 +277,23 @@ function drawMessages(stick) {
       row.append(bubble)
     } else if (!file) row.append(el('div', 'bubble note', T.types[m.type] ?? T.other))
     // The time of a single message appears on tap; screen readers always get it.
+    if (m.reactions.length) {
+      row.classList.add('reacted')
+      const n = m.reactions.length
+      row.append(el('div', 'reactions', [...new Set(m.reactions)].join('') + (n > 1 ? ` ${n}` : '')))
+    }
     row.append(el('div', 'time', clock(m.time)))
-    row.onclick = e => { if (!e.target.closest('a, video, audio')) row.classList.toggle('show') }
+    if (S.open === m.id) { row.classList.add('show'); if (S.status.allow_send) row.append(actions(m)) }
+    row.tabIndex = 0
+    const toggle = () => { S.open = S.open === m.id ? null : m.id; drawMessages(false, i === list.length - 1); $('messages').querySelectorAll('.row')[i]?.focus({ preventScroll: true }) }
+    row.onclick = e => { if (!e.target.closest('a, video, audio, button')) toggle() }
+    row.onkeydown = e => { if (e.key === 'Enter' && e.target === row) toggle() }
     if (m === lastOut || (m.out && m.status === 'failed')) row.append(el('div', m.status === 'failed' ? 'state bad' : 'state', T.states[m.status]))
     nodes.push(row)
   })
   if (!S.msgs.length) nodes.push(el('div', 'day', T.noMessages))
   box.replaceChildren(...nodes)
-  const end = stick || atEnd
+  const end = stick || reveal || atEnd
   box.scrollTop = end ? box.scrollHeight : box.scrollHeight - old
   // Pictures get their height only after loading.
   if (end) for (const i of box.querySelectorAll('img')) i.onload = () => { box.scrollTop = box.scrollHeight }
@@ -234,6 +320,8 @@ async function loadMessages(offset = 0, stick = false) {
 function openChat(c) {
   S.chat = c
   S.error = ''
+  S.open = S.file = S.quote = null
+  drawDraft()
   S.msgs = []
   S.total = 0
   document.body.classList.toggle('open', !!c)
@@ -244,7 +332,7 @@ function openChat(c) {
   $('face').replaceChildren(face(c, 'head'))
   $('read').hidden = !(c.unreadCount > 0)
   $('messages').replaceChildren()
-  $('text').disabled = $('send').disabled = !S.status.allow_send
+  $('text').disabled = $('send').disabled = $('attach').disabled = !S.status.allow_send
   $('text').placeholder = S.status.allow_send ? T.write : T.sendOff
   drawChats()
   loadMessages(0, true)
@@ -316,6 +404,10 @@ $('q').oninput = () => {
     if (S.account === account && $('q').value.trim() === q) { S.hits = hits; drawChats() }
   }, 400)
 }
+$('attach').onclick = () => $('file').click()
+const pickFile = f => takeFile(f).catch(e => notice(T.failed + e.message))
+$('file').onchange = () => { const f = $('file').files[0]; $('file').value = ''; if (f) pickFile(f) }
+$('text').onpaste = e => { const f = e.clipboardData.files[0]; if (f) { e.preventDefault(); pickFile(f) } }
 $('text').oninput = () => { $('text').style.height = 'auto'; $('text').style.height = $('text').scrollHeight + 2 + 'px' }
 $('text').onkeydown = e => {
   // On a touch keyboard Enter makes a new line.
@@ -324,12 +416,12 @@ $('text').onkeydown = e => {
 $('compose').onsubmit = async e => {
   e.preventDefault()
   const text = $('text').value.trim()
-  if (!text || $('send').disabled) return
-  const chat = S.chat
+  const { chat, file, quote } = S
+  if ((!text && !file) || $('send').disabled) return
   $('send').disabled = true
   try {
-    await post(url('send'), { chat: chat.id, text })
-    if (S.chat === chat || S.chat?.id === chat.id) { $('text').value = ''; $('text').oninput() }
+    await post(url('send'), { chat: chat.id, text, quote: quote?.id, file })
+    if (S.chat?.id === chat.id) { $('text').value = ''; $('text').oninput(); S.file = S.quote = null; drawDraft() }
     S.error = ''
     notice('')
     setTimeout(() => loadMessages(0, true), 600)
