@@ -24,7 +24,7 @@ After linking, WhatsApp sends recent chats once. Everything received later is st
 | `access` | empty | Which Home Assistant user sees which account, see below. |
 | `notify_targets` | empty | Fixed recipients that become notify entities: `name`, `to` and optionally `account`. |
 | `mqtt_entities` | `true` | Creates entities if the MQTT integration and a broker are installed. |
-| `mcp_token` | not set | Switches on the MCP endpoint on port 8098. At least 32 characters. |
+| `mcp_token` | empty | Switches on the MCP endpoint on port 8098. At least 32 characters. |
 | `full_history` | `false` | Asks WhatsApp for the full history. Set it before linking. |
 | `retention_days` | `0` | Deletes stored messages after this many days. `0` keeps them. |
 | `download_media` | `true` | Stores received pictures, documents and voice messages. |
@@ -48,7 +48,8 @@ access:
 - Whoever may change the app options can also change this list. It separates views, it does not protect against an administrator.
 - The entry in the sidebar can be hidden by every user in their own profile.
 
-Opening a chat does not send read receipts. **Mark as read** does.
+Opening a chat does not send read receipts. **Mark as read** does. Profile pictures are fetched from WhatsApp through the app
+and kept in memory only; chats without a visible picture show initials.
 
 ## Entities
 

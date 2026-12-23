@@ -5,6 +5,8 @@ const now = Math.floor(Date.now() / 1000)
 const picture = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkaPhfDwAEhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
 const chat = (id, name, extra) => ({ id, name, isGroup: id.endsWith('@g.us'), kind: id.endsWith('@g.us') ? 'group' : 'individual', unreadCount: 0, timestamp: now - 60, lastMessage: 'See you later', lastMessageType: 'text', archived: false, pinned: false, muted: false, ...extra })
 const msg = (chatId, i, body, extra) => ({ id: `r${i}`, waMessageId: `W${i}`, chatId, body, type: 'text', direction: 'incoming', timestamp: now - (200 - i) * 600, status: 'delivered', from: chatId, to: 'me', createdAt: '', ...extra })
+// Stands for WhatsApp's picture server.
+createServer((req, res) => { res.writeHead(200, { 'Content-Type': 'image/png' }); res.end(picture) }).listen(2786, '127.0.0.1')
 const keys = new Map([[process.env.API_MASTER_KEY, null]])
 const sessions = []
 const chatsOf = {}
@@ -17,7 +19,7 @@ function create(name) {
   const g = '120363000000000000@g.us'
   const c = '491701234567@c.us'
   chatsOf[s.id] = [chat(c, `Sam (${name})`, { unreadCount: 2 }), chat(g, 'Hiking group', { timestamp: now - 90000, unreadCount: 3, lastMessage: 'The path along the river is open again, so we can start there' }),
-    chat('77@lid', '', { phone: '491709999999', timestamp: now - 400000 }), chat('status@broadcast', 'x', { kind: 'status', unreadCount: 9 })]
+    chat('7777@lid', '', { phone: '491709999999', timestamp: now - 400000 }), chat('status@broadcast', 'x', { kind: 'status', unreadCount: 9 })]
   messages[s.id] = [
     ...Array.from({ length: 120 }, (_, i) => msg(c, i, `Message ${i + 1}`, i % 3 ? {} : { direction: 'outgoing', status: 'read' })),
     msg(c, 130, 'A longer text that wraps over several lines, with <b>markup</b> that must stay plain text and a link https://example.com/with/a/very/long/path/that/has/no/spaces/at/all', { timestamp: now - 900 }),
@@ -75,6 +77,11 @@ createServer(async (req, res) => {
       await fetch(h.url, { method: 'POST', headers: h.headers, body: JSON.stringify({ event: 'message.received', idempotencyKey: String(Math.random()), data: { id: 'x', from: body.chatId, chatId: body.chatId, body: 'Answer', type: 'text' } }) })
     }
     return send(201, {})
+  }
+  if (rest.endsWith('/profile-picture')) {
+    const chat = decodeURIComponent(rest.split('/')[1])
+    console.log('PICTURE LOOKUP')
+    return send(200, { url: chat.startsWith('4917') ? 'http://127.0.0.1:2786/p.png' : chat.startsWith('7777') ? 'http://127.0.0.1:2785/other-origin' : null })
   }
   if (rest.endsWith('/media')) { res.writeHead(200, { 'Content-Type': 'image/png' }); return res.end(picture) }
   if (['logout', 'stop', 'start'].includes(rest)) { sessions.find(s => s.id === id).status = rest === 'start' ? 'ready' : 'disconnected'; return send(200, {}) }

@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="page.css">
 <body>
 <header>
+  <h1 id="heading"></h1>
   <nav id="tabs" role="tablist"></nav>
   <button id="gear" class="icon" type="button" aria-pressed="false"></button>
 </header>
@@ -18,13 +19,15 @@
   <section id="thread" hidden>
     <div id="head">
       <button id="back" class="icon" type="button">‹</button>
-      <h1 id="title"></h1>
+      <div id="who"><span id="face"></span><h2 id="title"></h2></div>
       <button id="read" class="text" type="button" hidden></button>
     </div>
     <div id="messages"></div>
     <form id="compose">
-      <textarea id="text" rows="1" maxlength="4096"></textarea>
-      <button id="send" type="submit"></button>
+      <div id="field">
+        <textarea id="text" rows="1" maxlength="4096"></textarea>
+        <button id="send" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      </div>
     </form>
   </section>
   <section id="empty"></section>

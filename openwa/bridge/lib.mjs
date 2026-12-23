@@ -109,6 +109,13 @@ export function chatAllowed(o, c) {
 /** Media types a browser may show inside the page; everything else is a download. */
 export const inlineMedia = type => /^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|3gpp)|audio\/(ogg|mpeg|mp4|aac|wav|amr))$/.test(type)
 
+/** Profile pictures come from WhatsApp's own servers only; "extra" is one more origin for the tests. */
+export function pictureAllowed(url, extra) {
+  let u
+  try { u = new URL(url) } catch { return false }
+  return (u.protocol === 'https:' && u.hostname.endsWith('.whatsapp.net')) || (!!extra && u.origin === extra)
+}
+
 /** One stored message or one live history message in the form the page uses. */
 export function viewMessage(m) {
   const media = m.metadata?.media ?? m.media

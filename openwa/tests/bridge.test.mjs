@@ -46,7 +46,7 @@ before(async () => {
   bridge = spawn(process.execPath, [path('../bridge/main.mjs')], {
     env: {
       ...process.env, NO_PROXY: '*', SUPERVISOR_TOKEN: 'secret-token', BRIDGE_DATA: dir, BRIDGE_GATEWAY_CMD: path('./fake-gateway.mjs'),
-      BRIDGE_CORE_API: 'http://127.0.0.1:9123', BRIDGE_SERVICES_API: 'http://127.0.0.1:9123/mqtt',
+      BRIDGE_PICTURE_ORIGIN: 'http://127.0.0.1:2786', BRIDGE_CORE_API: 'http://127.0.0.1:9123', BRIDGE_SERVICES_API: 'http://127.0.0.1:9123/mqtt',
     },
   })
   for (const s of [bridge.stdout, bridge.stderr]) s.on('data', d => { out += d })
@@ -60,7 +60,7 @@ test('every user gets only their own account', async () => {
   assert.deepEqual(await names(as('Robin')), ['Robin'])
   assert.deepEqual(await names(as('Both')), ['Alex', 'Robin'])
   assert.deepEqual(await names(as('Admin', 'system-admin')), [])
-  for (const action of ['chats', `messages?chat=${C}`, 'search?q=message', `media?chat=${C}&id=W131`]) {
+  for (const action of ['chats', `messages?chat=${C}`, 'search?q=message', `media?chat=${C}&id=W131`, `picture?chat=${C}`]) {
     assert.equal((await get(`accounts/Alex/${action}`, as('Alex'))).status, 200, action)
     assert.equal((await get(`accounts/Alex/${action}`, as('Robin'))).status, 404, action)
     assert.equal((await get(`accounts/Alex/${action}`, as('Nobody'))).status, 403, action)
@@ -83,6 +83,18 @@ test('page requests', async () => {
   assert.equal((await get('accounts/Alex/messages?chat=../../x', as('Alex'))).status, 400)
   assert.equal((await fetch(`${B}/accounts/Alex/send`, { method: 'POST', headers: as('Alex'), body: '{}' })).status, 403)
   assert.equal((await post('accounts/Alex/send', as('Alex'), { chat: C, text: ' ' })).status, 400)
+})
+
+test('profile pictures', async () => {
+  const pic = chat => get(`accounts/Alex/picture?chat=${chat}`, as('Alex'))
+  const lookups = () => out.split('PICTURE LOOKUP').length
+  const before = lookups()
+  const r = await pic(C)
+  assert.equal(r.headers.get('content-type'), 'image/png')
+  assert.match(r.headers.get('cache-control'), /^private/)
+  assert.equal(lookups(), before) // answered from memory
+  assert.equal((await pic('120363000000000000@g.us')).status, 204) // no picture
+  assert.equal((await pic('7777@lid')).status, 204) // address outside WhatsApp
 })
 
 test('entities, notify and events', async () => {

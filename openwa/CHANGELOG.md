@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.40.0-3
+
+- Neue Oberfläche im Stil einer Nachrichten-App: Sprechblasen, Zeitangaben nur bei Pausen (Antippen zeigt die genaue Uhrzeit), Status unter der letzten eigenen Nachricht, anklickbare Links, hell und dunkel.
+- Profilbilder in der Chatliste und im Chat. Ohne Bild erscheinen die Anfangsbuchstaben.
+- MCP-Schlüssel, ganzer Verlauf, Aufbewahrung, Medien und MQTT-Entitäten stehen jetzt direkt in der Konfiguration statt unter den optionalen Einstellungen.
+
 ## 0.40.0-2
 
 - Chat-Ansicht in der Seitenleiste: Chatliste, Verlauf, Suche, Bilder und Sprachnachrichten, Senden (wenn erlaubt), als gelesen markieren.

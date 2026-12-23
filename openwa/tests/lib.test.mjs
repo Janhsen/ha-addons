@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { allowedTools, chatAllowed, chatId, clientKey, gatewayEnv, discovery, messageEvent, parseCommand, readOptions, refuse, requestUser, rpcAnswer, sameSecret, slug, viewMessage, visibleAccounts } from '../bridge/lib.mjs'
+import { allowedTools, chatAllowed, chatId, clientKey, gatewayEnv, discovery, messageEvent, parseCommand, pictureAllowed, readOptions, refuse, requestUser, rpcAnswer, sameSecret, slug, viewMessage, visibleAccounts } from '../bridge/lib.mjs'
 
 test('chat ids', () => {
   assert.equal(chatId('+49 170 123-4567'), '491701234567@c.us')
@@ -84,4 +84,9 @@ test('messages and allowed chats', () => {
   const o = readOptions({ allowed_chats: ['+491701234567'] })
   assert.ok(chatAllowed(o, { id: '1@lid', phone: '491701234567' }))
   assert.ok(!chatAllowed(o, { id: '1@lid' }))
+})
+
+test('profile pictures only from WhatsApp', () => {
+  assert.ok(pictureAllowed('https://pps.whatsapp.net/v/x.jpg?a=1'))
+  for (const u of ['http://pps.whatsapp.net/x', 'https://whatsapp.net.example.com/x', 'https://evilwhatsapp.net/x', 'http://127.0.0.1/x', 'x', null]) assert.ok(!pictureAllowed(u), u)
 })
