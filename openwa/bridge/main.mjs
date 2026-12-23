@@ -1,13 +1,15 @@
 // Runs OpenWA unchanged and connects it to Home Assistant:
-// pairing page and MCP through ingress, events for received messages, sending through stdin.
+// chat page and MCP through ingress, entities over MQTT, events for received messages, sending through stdin.
 import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer, request as httpRequest } from 'node:http'
 import { createInterface } from 'node:readline'
 import {
-  allowedTools, clientKey, gatewayEnv, messageEvent, parseCommand, readOptions, refuse, rpcAnswer, sameSecret,
+  allowedTools, chatAllowed, chatId, clientKey, gatewayEnv, inlineMedia, messageEvent, parseCommand, readOptions,
+  refuse, requestUser, rpcAnswer, sameSecret, viewMessage, visibleAccounts,
 } from './lib.mjs'
+import { startMqtt } from './mqtt.mjs'
 
 const DATA = process.env.BRIDGE_DATA ?? '/app/data'
 const GATEWAY = process.env.BRIDGE_GATEWAY_CMD ?? '/app/dist/main'
@@ -19,8 +21,12 @@ const HOOK_PORT = 8097
 const BODY_LIMIT = 24 * 1024 * 1024
 
 const log = (level, text) => console.log(`[${level}] bridge: ${text}`)
-const page = readFileSync(new URL('./page.html', import.meta.url))
-const pageJs = readFileSync(new URL('./page.js', import.meta.url))
+const asset = (file, type) => [readFileSync(new URL(`./${file}`, import.meta.url)), `${type}; charset=utf-8`]
+const ASSETS = {
+  '/': asset('page.html', 'text/html'),
+  '/page.js': asset('page.js', 'text/javascript'),
+  '/page.css': asset('page.css', 'text/css'),
+}
 
 let options
 try {
@@ -37,7 +43,8 @@ const adminKey = readFileSync(keyFile, 'utf8').trim()
 const hookSecret = randomBytes(24).toString('hex')
 
 const sessions = new Map() // account name -> session id
-let clientSecret = ''
+let clientSecret = '' // all accounts
+const scopedSecrets = new Map() // set of accounts -> key limited to them
 let tools = new Set()
 let ready = false
 
@@ -72,6 +79,20 @@ async function fire(type, data) {
   }
 }
 
+/** A key that reaches only the given accounts. OpenWA itself enforces the limit. */
+async function scopedKey(accounts) {
+  const id = [...accounts].sort().join(',')
+  if (!scopedSecrets.has(id)) {
+    const pending = api('POST', '/auth/api-keys', clientKey(options, accounts.map(a => sessions.get(a)))).then(k => {
+      if (!k?.apiKey) throw new Error('OpenWA returned no client key')
+      return k.apiKey
+    })
+    pending.catch(() => scopedSecrets.delete(id))
+    scopedSecrets.set(id, pending)
+  }
+  return scopedSecrets.get(id)
+}
+
 async function setup() {
   for (let i = 0; ; i++) {
     try { await api('GET', '/health/ready'); break } catch (e) {
@@ -90,7 +111,7 @@ async function setup() {
     }
     await api('POST', `/sessions/${s.id}/webhooks`, {
       url: `http://127.0.0.1:${HOOK_PORT}/${encodeURIComponent(name)}`,
-      events: ['session.status', ...(options.messageEvents ? ['message.received'] : [])],
+      events: ['session.status', ...(options.messageEvents || options.mqttEntities ? ['message.received'] : [])],
       headers: { 'X-Bridge-Secret': hookSecret },
     })
   }
@@ -98,9 +119,7 @@ async function setup() {
   for (const k of await api('GET', '/auth/api-keys')) {
     if (k.name === 'ha-bridge-client') await api('DELETE', `/auth/api-keys/${k.id}`)
   }
-  const created = await api('POST', '/auth/api-keys', clientKey(options, [...sessions.values()]))
-  clientSecret = created.apiKey ?? created.key
-  if (!clientSecret) throw new Error('OpenWA returned no client key')
+  clientSecret = await scopedKey([...sessions.keys()])
   const list = await fetch(`http://${UP.host}:${UP.port}/mcp`, {
     method: 'POST',
     headers: { 'X-API-Key': clientSecret, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
@@ -118,8 +137,8 @@ function reply(res, status, body, type = 'application/json; charset=utf-8') {
   res.writeHead(status, {
     'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'no-referrer',
-    'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; " +
-      "img-src data:; connect-src 'self'; frame-ancestors 'self'",
+    'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; " +
+      "img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-ancestors 'self'",
   })
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body))
 }
@@ -136,7 +155,7 @@ async function readBody(req) {
 }
 
 /** Forwards POST /mcp with the restricted client key; the caller's own headers are not trusted. */
-async function mcp(req, res) {
+async function mcp(req, res, secret) {
   if (req.method !== 'POST') return reply(res, 405, { error: 'POST only' })
   if (!ready) return reply(res, 503, { error: 'starting' })
   if (!/^application\/json/i.test(req.headers['content-type'] ?? '')) return reply(res, 415, { error: 'JSON only' })
@@ -147,7 +166,7 @@ async function mcp(req, res) {
   if (reason) return reply(res, 200, { jsonrpc: '2.0', id: rpc?.id ?? null, error: { code: -32601, message: reason } })
   const headers = {
     'Content-Type': 'application/json', Accept: 'application/json, text/event-stream',
-    'Content-Length': body.length, 'X-API-Key': clientSecret,
+    'Content-Length': body.length, 'X-API-Key': secret,
   }
   const version = req.headers['mcp-protocol-version']
   if (version) headers['MCP-Protocol-Version'] = version
@@ -172,31 +191,97 @@ const guard = handler => (req, res) => handler(req, res).catch(e => {
   if (!res.headersSent) reply(res, e.status ?? 502, { error: e.message })
 })
 
-// Ingress: Home Assistant has already checked the login (administrators only).
-createServer(guard(async (req, res) => {
-  if (!INGRESS.has(req.socket.remoteAddress?.replace('::ffff:', ''))) return reply(res, 403, { error: 'ingress only' })
-  const path = new URL(req.url, 'http://x').pathname
-  if (path === '/mcp') return mcp(req, res)
-  if (req.method === 'GET' && path === '/') return reply(res, 200, page, 'text/html; charset=utf-8')
-  if (req.method === 'GET' && path === '/page.js') return reply(res, 200, pageJs, 'text/javascript; charset=utf-8')
-  if (req.method === 'GET' && path === '/status') {
-    const accounts = ready ? await Promise.all([...sessions].map(([n, id]) => accountStatus(n, id))) : []
-    return reply(res, 200, { ready, allow_send: options.allowSend, allowed_chats: options.allowedChats.length, accounts })
-  }
-  const m = /^\/accounts\/([A-Za-z0-9-]{3,50})\/(link|unlink)$/.exec(path)
-  if (req.method === 'POST' && m) {
+const chats = async account => (await api('GET', `/sessions/${sessions.get(account)}/chats?limit=1000`))
+  .filter(c => ['individual', 'group'].includes(c.kind) && chatAllowed(options, c))
+
+const chatParam = value => {
+  if (!/^[0-9A-Za-z._:-]{3,80}@(c\.us|g\.us|lid)$/.test(value ?? '')) throw Object.assign(new Error('invalid chat'), { status: 400 })
+  return value
+}
+
+/** Requests of the page for one account. The user's right to see it has been checked before. */
+async function accountRequest(req, res, account, action, query) {
+  const id = sessions.get(account)
+  const key = await scopedKey([account])
+  if (req.method === 'GET') {
+    if (action === 'chats') return reply(res, 200, await chats(account))
+    if (action === 'messages') {
+      const chat = chatParam(query.get('chat'))
+      const offset = Math.max(0, Number.parseInt(query.get('offset') ?? '0', 10) || 0)
+      const r = await api('GET', `/sessions/${id}/messages?limit=50&offset=${offset}&chatId=${encodeURIComponent(chat)}`, null, key)
+      let list = r.messages
+      // Nothing stored yet, e.g. right after linking: ask WhatsApp for the last messages.
+      if (!r.total) {
+        list = await api('GET', `/sessions/${id}/messages/${encodeURIComponent(chat)}/history?limit=50`, null, key).catch(() => [])
+        list.sort((a, b) => b.timestamp - a.timestamp)
+      }
+      return reply(res, 200, { total: r.total, messages: list.map(viewMessage) })
+    }
+    if (action === 'search') {
+      const q = new URLSearchParams({ q: String(query.get('q') ?? '').slice(0, 200), sessionId: id, limit: '50' })
+      if (query.get('chat')) q.set('chatId', chatParam(query.get('chat')))
+      const r = await api('GET', `/search?${q}`, null, key)
+      return reply(res, 200, r.hits.map(h => ({ chat: h.chatId, text: h.body, time: h.timestamp, out: h.direction === 'outgoing' })))
+    }
+    if (action === 'media') {
+      const path = `/sessions/${id}/messages/${encodeURIComponent(chatParam(query.get('chat')))}/${encodeURIComponent(query.get('id') ?? '')}/media`
+      const r = await fetch(`http://${UP.host}:${UP.port}/api${path}`, { headers: { 'X-API-Key': key }, signal: AbortSignal.timeout(60_000) })
+      if (!r.ok) return reply(res, r.status === 404 ? 404 : 502, { error: 'no media' })
+      const type = (r.headers.get('content-type') ?? '').split(';')[0].toLowerCase()
+      if (inlineMedia(type)) res.setHeader('Content-Disposition', 'inline')
+      else res.setHeader('Content-Disposition', r.headers.get('content-disposition') ?? 'attachment')
+      return reply(res, 200, Buffer.from(await r.arrayBuffer()), inlineMedia(type) ? type : 'application/octet-stream')
+    }
+  } else if (req.method === 'POST') {
     // The custom header cannot be sent by a foreign website.
     if (req.headers['x-requested-with'] !== 'openwa-page') return reply(res, 403, { error: 'forbidden' })
-    const id = sessions.get(m[1])
-    if (!id) return reply(res, 404, { error: 'unknown account' })
-    if (m[2] === 'unlink') await api('POST', `/sessions/${id}/logout`)
-    else {
+    if (action === 'unlink') await api('POST', `/sessions/${id}/logout`)
+    else if (action === 'link') {
       await api('POST', `/sessions/${id}/stop`).catch(() => {})
       await api('POST', `/sessions/${id}/start`)
-    }
+    } else if (action === 'send' || action === 'read') {
+      let body
+      try { body = JSON.parse(await readBody(req)) } catch { return reply(res, 400, { error: 'invalid JSON' }) }
+      const chat = action === 'send' && !String(body.chat).includes('@') ? chatId(body.chat) : chatParam(body.chat)
+      if (action === 'read') await api('POST', `/sessions/${id}/chats/read`, { chatId: chat }, key)
+      else {
+        if (!options.allowSend) return reply(res, 403, { error: 'sending is switched off' })
+        await sendText(account, chat, String(body.text ?? ''))
+      }
+    } else return reply(res, 404, { error: 'not found' })
     return reply(res, 200, { ok: true })
   }
   return reply(res, 404, { error: 'not found' })
+}
+
+async function sendText(account, chat, text) {
+  if (!options.allowSend) throw new Error('sending is switched off (option allow_send)')
+  if (!ready) throw new Error('not ready yet')
+  if (!text.trim() || text.length > 4096) throw Object.assign(new Error('the text must have 1 to 4096 characters'), { status: 400 })
+  await api('POST', `/sessions/${sessions.get(account)}/messages/send-text`, { chatId: chat, text }, await scopedKey([account]))
+  log('INFO', 'message sent')
+}
+
+// Ingress: Home Assistant has checked the login. The Supervisor names the user, the bridge decides what they see.
+createServer(guard(async (req, res) => {
+  if (!INGRESS.has(req.socket.remoteAddress?.replace('::ffff:', ''))) return reply(res, 403, { error: 'ingress only' })
+  const { pathname: path, searchParams: query } = new URL(req.url, 'http://x')
+  if (req.method === 'GET' && ASSETS[path]) return reply(res, 200, ...ASSETS[path])
+  const user = requestUser(req.headers)
+  const visible = visibleAccounts(options, user)
+  if (path === '/status' && req.method === 'GET') {
+    const accounts = ready ? await Promise.all(visible.map(n => accountStatus(n, sessions.get(n)))) : []
+    return reply(res, 200, {
+      ready, user: user.name || user.username || null, allow_send: options.allowSend,
+      allowed_chats: options.allowedChats.length, accounts,
+    })
+  }
+  if (!visible.length) return reply(res, 403, { error: 'no account is assigned to this Home Assistant user (option access)' })
+  if (!ready) return reply(res, 503, { error: 'starting' })
+  if (path === '/mcp') return mcp(req, res, await scopedKey(visible))
+  const m = /^\/accounts\/([A-Za-z0-9-]{3,50})\/([a-z]+)$/.exec(path)
+  if (!m || !visible.includes(m[1])) return reply(res, 404, { error: 'not found' })
+  return accountRequest(req, res, m[1], m[2], query)
 })).listen(8099, '0.0.0.0')
 
 // Optional MCP endpoint for clients that do not go through Home Assistant.
@@ -209,7 +294,7 @@ if (options.mcpToken) {
       res.setHeader('WWW-Authenticate', 'Bearer')
       return reply(res, 401, { error: 'unauthorized' })
     }
-    return mcp(req, res)
+    return mcp(req, res, clientSecret)
   })).listen(8098, '0.0.0.0')
 }
 
@@ -227,9 +312,13 @@ createServer(guard(async (req, res) => {
   }
   if (hook.event === 'session.status') {
     await fire('openwa_status', { account, status: hook.data?.status ?? null })
+    mqtt?.refresh(account)
+  } else if (hook.event === 'message.received' && !options.messageEvents) {
+    mqtt?.refresh(account)
   } else if (hook.event === 'message.received' && !hook.data?.fromMe && !hook.data?.isStatusBroadcast) {
+    mqtt?.refresh(account)
     const e = messageEvent(account, hook.data ?? {})
-    if (!options.allowedChats.length || options.allowedChats.includes(e.chat_id)) await fire('openwa_message', e)
+    if (!options.allowedChats.length || chatAllowed(options, { id: e.chat_id, phone: hook.data.senderPhone && !e.is_group ? hook.data.senderPhone : null })) await fire('openwa_message', e)
   }
 })).listen(HOOK_PORT, '127.0.0.1')
 
@@ -237,16 +326,15 @@ createServer(guard(async (req, res) => {
 createInterface({ input: process.stdin }).on('line', async line => {
   if (!line.trim()) return
   try {
-    if (!options.allowSend) throw new Error('sending is switched off (option allow_send)')
-    if (!ready) throw new Error('not ready yet')
     const c = parseCommand(line, options.accounts)
-    await api('POST', `/sessions/${sessions.get(c.account)}/messages/send-text`, { chatId: c.chatId, text: c.text }, clientSecret)
-    log('INFO', 'message sent')
+    await sendText(c.account, c.chatId, c.text)
   } catch (e) {
     log('WARN', `message not sent: ${e.message}`)
     await fire('openwa_send_failed', { reason: e.message })
   }
 })
+
+let mqtt = null
 
 const child = spawn(process.execPath, [GATEWAY], {
   env: gatewayEnv(process.env, options, adminKey), stdio: ['ignore', 'inherit', 'inherit'],
@@ -255,4 +343,22 @@ child.on('exit', code => { log('ERROR', `OpenWA stopped (code ${code})`); proces
 for (const s of ['SIGTERM', 'SIGINT']) {
   process.on(s, () => { child.removeAllListeners('exit'); child.on('exit', () => process.exit(0)); child.kill('SIGTERM') })
 }
-setup().catch(e => { log('ERROR', e.message); child.kill('SIGTERM') })
+setup().then(async () => {
+  if (!options.mqttEntities) return
+  mqtt = await startMqtt({
+    options, log, dataDir: DATA, token: TOKEN,
+    status: async account => {
+      const s = await api('GET', `/sessions/${sessions.get(account)}`)
+      const connected = s.status === 'ready'
+      // Without a connection the number of unread messages is not known.
+      const unread = connected ? (await chats(account)).filter(c => !c.archived).reduce((n, c) => n + (c.unreadCount > 0 ? c.unreadCount : 0), 0) : null
+      return { connected, unread }
+    },
+    send: async (target, text) => {
+      try { await sendText(target.account, target.chatId, text) } catch (e) {
+        log('WARN', `message not sent: ${e.message}`)
+        await fire('openwa_send_failed', { reason: e.message })
+      }
+    },
+  }).catch(e => { log('WARN', `MQTT: ${e.message}`); return null })
+}).catch(e => { log('ERROR', e.message); child.kill('SIGTERM') })

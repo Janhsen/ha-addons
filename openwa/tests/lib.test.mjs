@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { allowedTools, chatId, clientKey, gatewayEnv, messageEvent, parseCommand, readOptions, refuse, rpcAnswer, sameSecret } from '../bridge/lib.mjs'
+import { allowedTools, chatAllowed, chatId, clientKey, gatewayEnv, discovery, messageEvent, parseCommand, readOptions, refuse, requestUser, rpcAnswer, sameSecret, slug, viewMessage, visibleAccounts } from '../bridge/lib.mjs'
 
 test('chat ids', () => {
   assert.equal(chatId('+49 170 123-4567'), '491701234567@c.us')
@@ -51,4 +51,37 @@ test('only reading and, if switched on, sending', () => {
   assert.ok(refuse({ method: 'tools/call', params: { name: 'GroupCreate' } }, on))
   assert.ok(refuse([], on))
   assert.equal(rpcAnswer('event: message\ndata: {"a":1}\n').a, 1)
+})
+
+test('users see only their accounts', () => {
+  const user = (id, name, admin) => requestUser({ 'x-remote-user-id': id, 'x-remote-user-display-name': name, 'x-remote-user-groups': admin ? 'system-admin' : 'system-users' })
+  const open = readOptions({ accounts: ['Alex', 'Robin'] })
+  assert.deepEqual(visibleAccounts(open, user('1', 'Sam', true)), ['Alex', 'Robin'])
+  assert.deepEqual(visibleAccounts(open, user('1', 'Alex', false)), [])
+  assert.deepEqual(visibleAccounts(open, requestUser({})), [])
+  const o = readOptions({ accounts: ['Alex', 'Robin'], access: [{ user: 'ALEX', account: 'Alex' }, { user: 'id-2', account: 'Robin' }, { user: 'id-2', account: 'Alex' }] })
+  assert.deepEqual(visibleAccounts(o, user('1', 'Alex', false)), ['Alex'])
+  assert.deepEqual(visibleAccounts(o, user('id-2', 'x', false)), ['Alex', 'Robin'])
+  assert.deepEqual(visibleAccounts(o, user('3', 'Sam', true)), [])
+  assert.throws(() => readOptions({ accounts: ['Alex'], access: [{ user: 'a', account: 'Robin' }] }))
+})
+
+test('MQTT discovery', () => {
+  const o = readOptions({ accounts: ['Alex'], notify_targets: [{ name: 'Team Chat', to: '+491701234567' }] })
+  const d = discovery('Alex', o.notifyTargets, true)
+  assert.equal(Object.keys(d.cmps).length, 3)
+  assert.deepEqual(Object.keys(discovery('Alex', o.notifyTargets, false).cmps), ['connected', 'unread'])
+  assert.deepEqual(discovery('Alex', [], true, [['notify_old', 'notify']]).cmps.notify_old, { p: 'notify' })
+  assert.notEqual(slug('Alex'), slug('alex'))
+  assert.match(slug('Größe #1/+'), /^[a-z0-9_]+$/)
+  assert.throws(() => readOptions({ notify_targets: [{ name: 'x', to: '*' }] }))
+})
+
+test('messages and allowed chats', () => {
+  const m = viewMessage({ id: 'r', waMessageId: 'w', body: 'Hi', type: 'text', direction: 'outgoing', timestamp: 5 })
+  assert.equal(m.id, 'w')
+  assert.equal(m.out, true)
+  const o = readOptions({ allowed_chats: ['+491701234567'] })
+  assert.ok(chatAllowed(o, { id: '1@lid', phone: '491701234567' }))
+  assert.ok(!chatAllowed(o, { id: '1@lid' }))
 })

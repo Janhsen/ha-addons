@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.40.0-2
+
+- Chat-Ansicht in der Seitenleiste: Chatliste, Verlauf, Suche, Bilder und Sprachnachrichten, Senden (wenn erlaubt), als gelesen markieren.
+- Neue Option `access`: legt fest, welcher Home-Assistant-Benutzer welches Konto sieht. Mehrere Konten erscheinen als Reiter. Ohne Einträge sehen nur Administratoren etwas.
+- **Achtung:** Der Zugriff über MCP innerhalb von Home Assistant ist jetzt ebenfalls auf die Konten des angemeldeten Benutzers beschränkt.
+- Entitäten über MQTT: Verbindung und ungelesene Nachrichten je Konto. Mit `notify_targets` entstehen Benachrichtigungs-Entitäten für feste Empfänger.
+- Die Seite ist jetzt auch für Benutzer ohne Administratorrechte in der Seitenleiste sichtbar; ohne Zuordnung bleibt sie leer.
+
 ## 0.40.0-1
 
 - Erste Version: OpenWA 0.40.0 als Home-Assistant-App, Original-Image unverändert.
