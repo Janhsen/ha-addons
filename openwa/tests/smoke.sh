@@ -12,7 +12,7 @@ grep -q '"name":"default"' /tmp/status.json
 rpc() { "${C[@]}" -X POST "$1" -H 'Content-Type: application/json' "${@:3}" -d "$2"; }
 tools=$(rpc $B/mcp '{"jsonrpc":"2.0","id":1,"method":"tools/list"}')
 for t in MessageSearch MessageList SessionGetChats; do grep -q "\"name\":\"$t\"" <<<"$tools" || { echo "tool $t missing"; exit 1; }; done
-if [ "$1" = true ]; then grep -q '"name":"MessageSendText"' <<<"$tools"; else ! grep -q '"name":"MessageSend' <<<"$tools"; fi
+if [ "$1" = true ]; then grep -q '"name":"MessageSendText"' <<<"$tools"; elif grep -q '"name":"MessageSend' <<<"$tools"; then echo "send tools without allow_send"; exit 1; fi
 echo "tools ok"
 
 search=$(rpc $B/mcp '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"MessageSearch","arguments":{"q":"hello"}}}')
