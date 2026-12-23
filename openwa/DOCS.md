@@ -80,6 +80,8 @@ The app offers the MCP server of OpenWA at `/mcp` (Streamable HTTP): list chats,
 
 - **Through Home Assistant:** an assistant that already controls Home Assistant and can call an app through ingress
   uses `POST /mcp`. No key, port or tunnel is needed. `GET /status` lists the accounts with their session ids.
+  With [ha-mcp](https://github.com/homeassistant-ai/ha-mcp) running as an app, this needs its companion component
+  (HA-MCP Custom Component), because only the component can reach the ingress of another app.
 - **Directly:** set `mcp_token`, publish port 8098 and send `Authorization: Bearer <mcp_token>`. Use this in the local
   network only, or behind a reverse proxy with its own login.
 
