@@ -45,3 +45,11 @@ for p in accounts/default/chats accounts/default/search?q=hello mcp; do
   [ "$(code "${U[@]}" "$B/$p")" = 403 ]
 done
 echo "access checks ok"
+# A recording is converted by the real ffmpeg. Without a linked phone only the sending itself may fail.
+if [ "$1" = true ]; then
+  ffmpeg -loglevel error -y -f lavfi -i sine=duration=1 /tmp/voice.wav
+  { printf '{"chat":"491701234567@c.us","file":{"name":"voice","type":"audio/wav","voice":true,"data":"'; base64 -w0 /tmp/voice.wav; printf '"}}'; } > /tmp/voice.json
+  answer=$("${C[@]}" "${ADMIN[@]}" -X POST "$B/accounts/default/send" -H 'X-Requested-With: openwa-page' -H 'Content-Type: application/json' -d @/tmp/voice.json)
+  grep -q 'send-audio' <<<"$answer" || { echo "voice conversion failed: $answer"; exit 1; }
+  echo "voice conversion ok"
+fi

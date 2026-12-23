@@ -5,37 +5,45 @@
 <title>WhatsApp</title>
 <link rel="stylesheet" href="page.css">
 <body>
-<header>
-  <h1 id="heading"></h1>
-  <nav id="tabs" role="tablist"></nav>
-  <button id="gear" class="icon" type="button" aria-pressed="false"></button>
-</header>
 <p id="notice" role="status" hidden></p>
 <main id="app">
   <section id="list">
-    <input id="q" type="search" autocomplete="off">
+    <header>
+      <h1 id="heading"></h1>
+      <button id="new" class="ib" type="button"></button>
+      <button id="gear" class="ib" type="button" aria-pressed="false"></button>
+    </header>
+    <nav id="tabs" class="seg" role="tablist"></nav>
+    <div id="search"><input id="q" type="search" autocomplete="off"></div>
+    <div id="chips"></div>
     <div id="chats"></div>
   </section>
   <section id="thread" hidden>
     <div id="head">
-      <button id="back" class="icon" type="button">‹</button>
-      <div id="who"><span id="face"></span><h2 id="title"></h2></div>
-      <button id="read" class="text" type="button" hidden></button>
+      <button id="back" class="ib glass" type="button"></button>
+      <button id="who" class="glass" type="button"><span id="face"></span><span><span id="title"></span><span id="sub"></span></span></button>
+      <button id="read" class="glass" type="button" hidden></button>
     </div>
-    <div id="messages"></div>
+    <div id="log"><div id="messages" role="log"></div><button id="down" class="ib glass" type="button" hidden></button></div>
     <form id="compose">
       <div id="draft" hidden></div>
       <input id="file" type="file" hidden>
-      <button id="attach" class="icon" type="button">+</button>
-      <div id="field">
+      <button id="attach" class="ib glass" type="button"></button>
+      <div id="field" class="glass">
+        <button id="tpl" class="in" type="button"></button>
         <textarea id="text" rows="1" maxlength="4096"></textarea>
-        <button id="send" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+        <button id="mic" class="in" type="button" hidden></button>
+        <button id="send" type="submit"></button>
       </div>
+      <div id="recording" class="glass" hidden></div>
+      <input id="audio" type="file" accept="audio/*" capture hidden>
     </form>
   </section>
   <section id="empty"></section>
   <section id="account" hidden></section>
+  <section id="info" hidden></section>
 </main>
 <script src="page.js"></script>
+<script src="panels.js"></script>
 </body>
 </html>

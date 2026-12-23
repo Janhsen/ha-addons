@@ -100,6 +100,35 @@ export function discovery(account, targets, allowSend, removed = []) {
   }
 }
 
+/**
+ * WhatsApp can hold one person under two ids, the phone number and a privacy id (…@lid), and OpenWA lists both.
+ * They become one chat with the number as id; OpenWA finds the messages of both under either id.
+ */
+export function mergeChats(list) {
+  const digits = c => (c.isGroup ? '' : c.id.endsWith('@c.us') ? c.id.split('@')[0] : String(c.phone ?? '').replace(/\D/g, ''))
+  const people = new Map()
+  const out = []
+  for (const c of list) {
+    const phone = digits(c)
+    const same = phone && people.get(phone)
+    if (!same) {
+      const own = { ...c }
+      if (phone) people.set(phone, own)
+      out.push(own)
+      continue
+    }
+    const [newer, older] = c.timestamp > same.timestamp ? [c, same] : [same, c]
+    Object.assign(same, {
+      ...newer,
+      id: `${phone}@c.us`, phone, name: newer.name || older.name,
+      unreadCount: Math.max(newer.unreadCount ?? 0, older.unreadCount ?? 0),
+      pinned: !!(newer.pinned || older.pinned), muted: !!(newer.muted || older.muted), archived: !!(newer.archived && older.archived),
+      aliases: [...new Set([...(same.aliases ?? []), same.id, c.id])],
+    })
+  }
+  return out
+}
+
 /** True when a chat may be shown with the option allowed_chats. */
 export function chatAllowed(o, c) {
   return !o.allowedChats.length || o.allowedChats.includes(c.id) ||
@@ -130,6 +159,21 @@ export function outgoingFile(f) {
   return { route, body: { base64: data, mimetype: type, filename } }
 }
 
+/** Text templates of one account, as the page stores them. */
+export function readTemplates(list) {
+  if (!Array.isArray(list) || list.length > 30) throw Object.assign(new Error('at most 30 templates'), { status: 400 })
+  return list.map(t => ({ name: String(t?.name ?? '').trim().slice(0, 40), text: String(t?.text ?? '').trim().slice(0, 1000) })).filter(t => t.text)
+}
+
+/** What the page shows about a person or a group. */
+export function chatInfo(d) {
+  if (!d.participants) return { phone: String(d.number ?? '').replace(/\D/g, '') || null, push: d.pushName ?? null, saved: d.isMyContact === true, blocked: d.isBlocked === true }
+  return {
+    description: d.description ?? null,
+    members: d.participants.map(p => ({ id: p.id, name: p.name ?? null, phone: String(p.number ?? '').replace(/\D/g, '') || null, admin: p.isAdmin === true || p.isSuperAdmin === true })),
+  }
+}
+
 /** One stored message or one live history message in the form the page uses. */
 export function viewMessage(m) {
   const media = m.metadata?.media ?? m.media
@@ -141,6 +185,7 @@ export function viewMessage(m) {
     author: m.chatName ?? m.contact?.name ?? m.contact?.pushName ?? null,
     time: m.timestamp ?? (m.createdAt ? Math.floor(Date.parse(m.createdAt) / 1000) : 0),
     status: m.status ?? null,
+    edited: m.metadata?.edited === true,
     quote: m.metadata?.quotedMessage ? String(m.metadata.quotedMessage.body ?? '') : null,
     reactions: Object.values(m.metadata?.reactions ?? {}).filter(r => typeof r === 'string' && r),
     media: !!(m.mediaPath || media?.data),
@@ -169,6 +214,8 @@ export function gatewayEnv(base, o, adminKey) {
     UPDATE_CHECK_ENABLED: 'false',
     SSRF_ALLOWED_HOSTS: '127.0.0.1',
     MESSAGE_RETENTION_DAYS: String(o.retentionDays),
+    // Turns recordings of the page into voice messages.
+    MEDIA_CONVERSION_ENABLED: String(o.allowSend),
     MEDIA_DOWNLOAD_ENABLED: String(o.downloadMedia),
     LOG_LEVEL: o.logLevel,
   })

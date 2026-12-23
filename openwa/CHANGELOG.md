@@ -1,5 +1,18 @@
 # Änderungen
 
+## 0.40.0-5
+
+- **Fehler behoben:** Eine Person erschien doppelt in der Chatliste, wenn WhatsApp sie zugleich unter der Nummer und unter einer internen Kennung führt. Auch die Zahl der ungelesenen Nachrichten stimmt damit.
+- Oberfläche nach den Design-Regeln der App Garmin inReach Relay: schwebende Kopfzeile, Filter „Alle/Ungelesen“, Uhrzeit und Häkchen unter den Nachrichten, Linie „Neue Nachrichten“, Knopf zur neuesten Nachricht.
+- Antippen einer Nachricht öffnet ein Menü mit Reaktionen, Antworten und Kopieren.
+- Eigene Nachrichten erscheinen sofort. Abgelehnte lassen sich per Antippen wiederholen, unklare werden nie von selbst erneut gesendet.
+- Entwürfe bleiben je Chat erhalten, solange die Seite offen ist.
+- Wischen: Chat nach rechts anheften, nach links archivieren; Nachricht nach rechts antworten, nach links Uhrzeiten; vom linken Rand zurück. Langer Druck oder Rechtsklick auf einen Chat öffnet ein Menü.
+- Kontaktinfo mit Bild, Nummer, Bildern aus dem Chat und Gruppenmitgliedern; anheften, stumm schalten und archivieren gilt auch auf dem Handy.
+- Sprachnachrichten aufnehmen und Textvorlagen beim Schreiben.
+- Neuer Chat mit einer Nummer, Nachrichten weiterleiten (bis zu 5 Chats), eigene Texte kurz nach dem Senden bearbeiten, Kontakte blockieren.
+- Einstellungen: Kopplung, helle oder dunkle Farben, Schriftgröße, Textvorlagen.
+
 ## 0.40.0-4
 
 - Bilder und Dateien bis 10 MB senden, auch aus der Zwischenablage. Fotos werden vorher verkleinert, dabei entfällt der gespeicherte Aufnahmeort.
