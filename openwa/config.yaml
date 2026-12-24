@@ -1,5 +1,5 @@
 name: OpenWA
-version: "0.40.0-9"
+version: "0.40.0-10"
 slug: openwa
 description: WhatsApp for automations and AI assistants (OpenWA gateway with MCP, ingress and events)
 url: https://github.com/Janhsen/ha-addons/tree/main/openwa

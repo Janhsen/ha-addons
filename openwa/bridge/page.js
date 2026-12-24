@@ -127,22 +127,46 @@ function slide(node, from) {
   if (!calm() && phone()) node.animate([{ translate: `${from * 100}% 0` }, { translate: '0 0' }], { duration: 380, easing: 'cubic-bezier(.32,.72,0,1)' })
 }
 
-/* The keyboard covers the page instead of making it smaller, and the browser then pushes the header out of sight.
-   So the page takes exactly the part that is visible. Inside Home Assistant the outer window knows it. */
+/* With an open keyboard the page takes exactly the visible part. Browsers differ: some only cover the page and push it up,
+   the iPhone app of Home Assistant makes the frame smaller and still reports the keyboard once more. */
 {
   let outer = window
   try { if (parent !== window && parent.visualViewport) outer = parent } catch { /* other origin */ }
   const view = outer.visualViewport
-  const fit = () => {
-    const frame = outer === window ? { top: 0, height: innerHeight } : window.frameElement.getBoundingClientRect()
-    const top = Math.max(0, view.offsetTop - frame.top), end = Math.min(frame.height, view.offsetTop + view.height - frame.top)
-    // Zoomed in with two fingers it is not the keyboard.
-    const keys = view.scale < 1.05 && frame.height - (end - top) > 120
+  const style = document.body.style
+  let full = 0, across = 0, later = 0
+  const frame = () => (outer === window ? { top: 0, height: innerHeight, width: innerWidth } : window.frameElement.getBoundingClientRect())
+  const fit = settled => {
+    const f = frame()
+    if (f.width !== across) { across = f.width; full = 0 }
+    full = Math.max(full, f.height)
+    if (view.scale > 1.05) return
+    // Less than this never stays free above a keyboard: then its height has been taken off twice.
+    const twice = view.height < 240
+    const high = Math.round(Math.min(f.height, twice ? view.offsetTop + view.height : view.height))
+    const keys = full - high > 120
+    // Only if the browser insists on pushing the page up, the page follows.
+    const pushed = keys && settled && !twice ? Math.round(view.offsetTop - f.top) : 0
     document.body.classList.toggle('keys', keys)
-    document.body.style.setProperty('--from', keys ? `${top}px` : '0px')
-    document.body.style.setProperty('--high', keys ? `${end - top}px` : '100%')
+    style.setProperty('--from', pushed > 20 ? `${pushed}px` : '0px')
+    style.setProperty('--high', keys && high < f.height ? `${high}px` : '100%')
+    clearTimeout(later)
+    if (keys && !settled) {
+      if (view.offsetTop - f.top > 1) outer.scrollTo(0, 0)
+      later = setTimeout(() => fit(true), 350)
+    }
   }
-  if (view) { for (const name of ['resize', 'scroll']) view.addEventListener(name, fit); outer.addEventListener('scroll', fit) }
+  if (view) {
+    for (const name of ['resize', 'scroll']) view.addEventListener(name, () => fit(false))
+    addEventListener('resize', () => fit(false))
+    fit(false)
+  }
+}
+// Pulling the messages down closes the keyboard, as in other chat apps.
+{
+  let from = null
+  $('messages').addEventListener('touchstart', e => { from = document.activeElement === $('text') ? e.touches[0].clientY : null }, { passive: true })
+  $('messages').addEventListener('touchmove', e => { if (from != null && e.touches[0].clientY - from > 40) { from = null; $('text').blur() } }, { passive: true })
 }
 
 /* Inside Home Assistant (2026.10 or newer): on narrow screens its title bar goes away, the button "ha" opens its menu.

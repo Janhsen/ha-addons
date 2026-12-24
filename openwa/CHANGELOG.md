@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.40.0-10
+
+- **Fehler behoben:** In der iPhone-App von Home Assistant war der Chat bei offener Tastatur fast leer, weil deren Höhe doppelt abgezogen wurde.
+- **Fehler behoben:** Fenster und das Fach zum Senden lassen sich an jeder Stelle nach unten ziehen und schließen.
+- Das Fach zum Senden ersetzt die Tastatur. Die Nachrichten nach unten ziehen schließt die Tastatur.
+
 ## 0.40.0-9
 
 - **Fehler behoben:** Bei offener Tastatur verschwand die Kopfzeile des Chats, und unter der Eingabeleiste blieb eine Lücke. Der Chat nutzt jetzt genau den sichtbaren Bereich.

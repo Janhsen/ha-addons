@@ -130,7 +130,8 @@ actions:
 
 ## Location, contacts and polls
 
-The plus button in a chat sends photos, files, your current location, a contact card or a poll. The location comes from the
+The plus button in a chat sends photos, files, your current location, a contact card or a poll. Its tray takes the place of the
+keyboard; drag it down to close it. Dragging the messages down closes the keyboard. The location comes from the
 browser; if it gives none, the app uses the position of the person entity that belongs to the signed-in Home Assistant user and
 shows how old it is. Nothing is sent before you confirm. Votes are counted from the moment they arrive while the app is running;
 OpenWA cannot vote with its WhatsApp engine, so voting works only on the phone.
