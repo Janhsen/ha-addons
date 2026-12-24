@@ -131,8 +131,8 @@ function popup({ from, sharp, emojis = [], items, right, below, label }) {
   // Everything stays on the screen: a long message is cut, the parts move up or down together.
   const above = emojis.length ? bar.offsetHeight + 8 : 0
   const whole = sharp ? sharp.offsetHeight : 0
-  const height = Math.min(whole, innerHeight - above - menu.offsetHeight - 40)
-  const top = Math.max(16 + above, Math.min(sharp ? at.top : below ? at.bottom : at.top - menu.offsetHeight - 16, innerHeight - height - menu.offsetHeight - 24))
+  const height = Math.min(whole, document.body.clientHeight - above - menu.offsetHeight - 40)
+  const top = Math.max(16 + above, Math.min(sharp ? at.top : below ? at.bottom : at.top - menu.offsetHeight - 16, document.body.clientHeight - height - menu.offsetHeight - 24))
   const place = (node, y) => {
     const x = right ? at.right - node.offsetWidth : at.left
     Object.assign(node.style, { left: `${Math.max(8, Math.min(x, innerWidth - node.offsetWidth - 8))}px`, top: `${y}px` })
@@ -222,16 +222,33 @@ function sheet(title, ...content) {
   const grip = el('div', 'grip')
   const top = bar(title, close, 'close')
   box.append(grip, top, ...content)
-  // Pulling the upper part down closes it.
+  // Pulling it down closes it: anywhere, except in a list that is scrolled or in a text field.
   let from = null, dy = 0
-  for (const part of [grip, top]) part.addEventListener('touchstart', e => { from = e.touches[0].clientY; dy = 0 }, { passive: true })
+  box.addEventListener('touchstart', e => {
+    const list = e.target.closest('.pick, .answers')
+    from = e.touches.length > 1 || e.target.closest('input') || (list && list.scrollTop > 0) ? null : e.touches[0].clientY
+    dy = 0
+  }, { passive: true })
   box.addEventListener('touchmove', e => {
     if (from == null) return
-    dy = Math.max(0, e.touches[0].clientY - from)
+    dy = e.touches[0].clientY - from
+    // Upwards the list scrolls.
+    if (dy < -4 && e.target.closest('.pick, .answers')) { from = null; return }
+    if (dy <= 0) return
+    e.preventDefault()
     box.style.transition = 'none'
     box.style.transform = `translateY(${dy}px)`
-  }, { passive: true })
-  box.addEventListener('touchend', () => { if (from == null) return; from = null; box.style.transition = ''; if (dy > 90) close(); else box.style.transform = '' })
+  }, { passive: false })
+  const end = () => {
+    if (from == null) return
+    from = null
+    box.style.transition = ''
+    if (dy <= 70) { box.style.transform = ''; return }
+    box.style.transform = 'translateY(110%)'
+    setTimeout(close, calm() ? 0 : 200)
+  }
+  box.addEventListener('touchend', end)
+  box.addEventListener('touchcancel', end)
   wrap.append(box)
   wrap.onclick = e => { if (e.target === wrap) close() }
   document.addEventListener('keydown', keys, true)
@@ -498,6 +515,8 @@ function templateForm(redraw) {
 
 /** Everything that can be added, as a tray of tiles. */
 $('attach').onclick = () => {
+  // The tray takes the place of the keyboard.
+  $('text').blur()
   const grid = el('div', 'tiles')
   const tile = (text, name, colour, run) => {
     const b = el('button', 'tile')
