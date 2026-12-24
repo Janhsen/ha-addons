@@ -38,6 +38,7 @@ before(async () => {
     for await (const c of req) b += c
     if (req.url === '/mqtt') return res.end(JSON.stringify({ data: { host: '127.0.0.1', port: 1883, ssl: false } }))
     if (req.url === '/camera_proxy/camera.example' && req.headers.authorization === 'Bearer secret-token') { res.setHeader('Content-Type', 'image/jpeg'); return res.end('picture') }
+    if (req.url === '/states') return res.end(JSON.stringify([{ entity_id: 'person.alex', last_updated: '2026-01-01T10:00:00Z', attributes: { user_id: 'id-Alex', latitude: 3.5, longitude: 4.5, gps_accuracy: 20 } }]))
     if (req.url.includes('_proxy/')) { res.statusCode = 404; return res.end() }
     events.push([req.url, JSON.parse(b)])
     res.end('{}')
@@ -184,6 +185,22 @@ test('new chat, forward, edit and block', async () => {
   for (const on of [true, false]) { assert.equal(await p('block', { on }), 200); assert.equal(await isBlocked(), on) }
   assert.equal(await p('block', { chat: G, on: true }), 400)
   for (const x of ['forward', 'edit', 'block']) assert.equal((await post(`accounts/Alex/${x}`, as('Robin'), { chat: C, id: 'W119' })).status, 404)
+})
+
+test('location, contact and poll', async () => {
+  const a = as('Alex')
+  const p = (body, user = a) => post('accounts/Alex/extra', user, { chat: C, ...body }).then(r => r.status)
+  const list = async () => (await (await get(`accounts/Alex/messages?chat=${C}`, a)).json()).messages
+  assert.equal(await p({ kind: 'location', lat: 1.25, lon: 2.25 }), 200)
+  assert.ok((await list()).some(m => m.out && m.place?.lat === 1.25))
+  assert.equal(await p({ kind: 'contact', name: 'Kim', number: '+491701234599' }), 200)
+  await until(() => out.includes('"contactName":"Kim","contactNumber":"491701234599"'), 'contact')
+  assert.equal(await p({ kind: 'poll', question: 'When?', options: ['Sat', 'Sun', ' '], multiple: true }), 200)
+  await until(async () => (await list()).some(m => m.poll?.name === 'When?' && m.poll.options.length === 2 && m.poll.multiple && m.votes[0]?.[0] === 'Sat'), 'poll with a vote')
+  for (const bad of [{ kind: 'location', lat: 'x', lon: 1 }, { kind: 'contact', name: '', number: '491701234599' }, { kind: 'poll', question: 'x', options: ['a', 'a'] }, { kind: 'poll', question: 'x', options: ['a'] }, { kind: 'x' }]) assert.equal(await p(bad), 400)
+  assert.equal(await p({ kind: 'location', lat: 1, lon: 2 }, as('Robin')), 404)
+  assert.deepEqual(await (await get('accounts/Alex/position', a)).json(), { lat: 3.5, lon: 4.5, accuracy: 20, time: 1767261600 })
+  assert.equal((await get('accounts/Robin/position', as('Robin'))).status, 404)
 })
 
 test('delete a message', async () => {

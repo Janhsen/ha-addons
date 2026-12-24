@@ -87,8 +87,11 @@ test('every icon of the page exists', () => {
   const names = new Set([...page.slice(page.indexOf('const ICONS'), page.indexOf('const icon =')).matchAll(/(\w+): '</g)].map(m => m[1]))
   const used = [...all.matchAll(/icon\(([^()]*)\)/g)].flatMap(m => [...m[1].matchAll(/'(\w+)'/g)].map(x => x[1]))
   const menus = [...all.matchAll(/, '(\w+)', (?:async )?\(?\w*\)? ?=>/g)].map(m => m[1])
+  const tiles = [...all.matchAll(/tile\(T\.\w+, '(\w+)', '(\w+)'/g)]
+  const colours = tiles.map(m => m[2])
+  menus.push(...tiles.map(m => m[1]))
   assert.ok(used.length > 5 && menus.length > 5)
-  for (const n of [...used, ...menus]) assert.ok(names.has(n) || ['pause', 'click'].includes(n), n)
+  for (const n of [...used, ...menus]) assert.ok(names.has(n) || ['pause', 'click', ...colours].includes(n), n)
 })
 
 test('last writer and shared locations', () => {

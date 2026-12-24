@@ -157,6 +157,7 @@ function messageMenu(m, row) {
   }
   const sharp = row.cloneNode(true)
   sharp.querySelector(':scope > .meta:not(.over)')?.remove()
+  sharp.querySelector('.pass')?.remove()
   popup({
     from: row, sharp, right: m.out, label: T.menu,
     emojis: can ? ['👍', '❤️', '😂', '😮', '😢', '🙏'].map(e => [e, react(e)]) : [],
@@ -420,7 +421,8 @@ const local = {
   set: (k, v) => { try { localStorage.setItem(`openwa-${k}`, JSON.stringify(v)) } catch { /* not available */ } },
 }
 function applyLook() {
-  document.body.dataset.wall = ['', 'blue', 'green', 'sand'][local.get('wall', 3)] ?? ''
+  document.body.dataset.bubble = ['blue', 'green'][local.get('bubble', 0)] ?? 'blue'
+  document.body.dataset.wall = ['', 'blue', 'green', 'sand'][local.get('wall', 0)] ?? ''
   document.documentElement.style.colorScheme = ['', 'light', 'dark'][local.get('theme', 0)] ?? ''
   document.documentElement.style.fontSize = ['', '112.5%', '125%'][local.get('size', 0)] ?? ''
 }
@@ -429,7 +431,7 @@ function drawSettings() {
   const a = current()
   if (!a) return
   // Only when something changed, so that typed text and the focus stay.
-  const key = JSON.stringify([a, S.armed, S.templates, editing?.index, ['theme', 'size', 'wall'].map(k => local.get(k)), S.status.allow_send])
+  const key = JSON.stringify([a, S.armed, S.templates, editing?.index, ['theme', 'size', 'wall', 'bubble'].map(k => local.get(k)), S.status.allow_send])
   if (key === settingsKey && $('account').children.length) return
   settingsKey = key
   const redraw = () => { settingsKey = ''; drawSettings() }
@@ -458,7 +460,7 @@ function drawSettings() {
   }, a.connected ? 'bad' : 'act'))
   parts.push(group(T.account, rows))
   const pick = k => i => { local.set(k, i); applyLook(); redraw() }
-  parts.push(group(T.look, [choice(T.theme, [T.auto, T.light, T.dark], local.get('theme', 0), pick('theme')), choice(T.size, T.sizes, local.get('size', 0), pick('size')), choice(T.wallpaper, T.wallpapers, local.get('wall', 3), pick('wall'))]))
+  parts.push(group(T.look, [choice(T.theme, [T.auto, T.light, T.dark], local.get('theme', 0), pick('theme')), choice(T.size, T.sizes, local.get('size', 0), pick('size')), choice(T.bubble, T.bubbles, local.get('bubble', 0), pick('bubble')), choice(T.wallpaper, T.wallpapers, local.get('wall', 0), pick('wall'))]))
   if (S.status.allow_send) parts.push(group(T.templates, [
     ...S.templates.map((t, index) => lead('list', action(t.name || t.text, () => { editing = { ...t, index }; redraw() }, '', 'chevron'))),
     lead('plus', action(T.newTemplate, () => { editing = { name: '', text: '', index: null }; redraw() }, 'act')),
@@ -494,22 +496,114 @@ function templateForm(redraw) {
   return form
 }
 
-$('attach').onclick = () => popup({
-  from: $('attach'), label: T.attach,
-  items: [
-    [T.photos, 'photo', () => $('photo').click()],
-    [T.document, 'file', () => $('file').click()],
-    [T.templates, 'list', () => popup({
-      from: $('attach'), label: T.templates,
-      items: [
-        ...S.templates.map(t => [t.name || t.text, 'up', () => { $('text').value = t.text; $('text').oninput(); $('text').focus() }]),
-        [T.edit, 'edit', () => openTab('settings'), 'act'],
-      ],
-    })],
-  ],
-})
+/** Everything that can be added, as a tray of tiles. */
+$('attach').onclick = () => {
+  const grid = el('div', 'tiles')
+  const tile = (text, name, colour, run) => {
+    const b = el('button', 'tile')
+    b.type = 'button'
+    const sign = el('span')
+    sign.dataset.colour = colour
+    sign.append(icon(name))
+    b.append(sign, text)
+    b.onclick = () => { close(); run() }
+    grid.append(b)
+  }
+  tile(T.photos, 'photo', 'blue', () => $('photo').click())
+  if (matchMedia('(pointer: coarse)').matches) tile(T.camera, 'camera', 'grey', () => $('shot').click())
+  tile(T.place, 'map', 'green', sendPlace)
+  tile(T.contact, 'user', 'grey', sendContact)
+  tile(T.document, 'file', 'sky', () => $('file').click())
+  tile(T.poll, 'bars', 'amber', sendPoll)
+  tile(T.tplShort, 'list', 'violet', () => popup({
+    from: $('attach'), label: T.templates,
+    items: [
+      ...S.templates.map(t => [t.name || t.text, 'up', () => { $('text').value = t.text; $('text').oninput(); $('text').focus() }]),
+      [T.edit, 'edit', () => openTab('settings'), 'act'],
+    ],
+  }))
+  const close = sheet(T.attach, grid)
+  $('sheet').classList.add('tray')
+}
+
+/** Sends one of the extras to the chat it was opened for. Nothing is sent twice. */
+async function sendExtra(account, chat, body, button, close) {
+  button.disabled = true
+  try {
+    await post(`accounts/${account}/extra`, { chat: chat.id, ...body })
+    close()
+    setTimeout(() => { if (S.chat?.id === chat.id) loadMessages(0, true) }, 700)
+  } catch (e) { close(); notice(e.refused === false ? T.unsure : T.failed + e.message) }
+}
+const mainButton = text => Object.assign(el('button', 'main', text), { type: 'button', disabled: true })
+
+async function sendPlace() {
+  const { account, chat } = S
+  const say = el('p', '', T.locating)
+  say.role = 'status'
+  const go = mainButton(T.sendPlace)
+  const close = sheet(T.place, say, go)
+  let at = null, note = ''
+  try {
+    const p = await new Promise((done, fail) => navigator.geolocation.getCurrentPosition(done, fail, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }))
+    at = { lat: p.coords.latitude, lon: p.coords.longitude }
+    note = T.exact(Math.round(p.coords.accuracy))
+  } catch {
+    const p = await get(`accounts/${account}/position`).catch(() => null)
+    if (p) { at = { lat: p.lat, lon: p.lon }; note = [T.fromHa(`${shortTime(p.time)}`), p.accuracy && T.exact(Math.round(p.accuracy))].filter(Boolean).join(', ') }
+  }
+  if (!at) { say.textContent = T.noPlace; return }
+  const link = Object.assign(el('a', '', T.openMap), { href: `https://maps.apple.com/?ll=${at.lat},${at.lon}&q=${encodeURIComponent(T.here)}`, target: '_blank', rel: 'noopener noreferrer' })
+  say.replaceChildren(`${T.here}, ${note}. `, link)
+  go.disabled = false
+  go.onclick = () => sendExtra(account, chat, { kind: 'location', ...at }, go, close)
+}
+
+function sendContact() {
+  const { account, chat } = S
+  const input = Object.assign(el('input'), { type: 'search', placeholder: T.search, ariaLabel: T.search, autocomplete: 'off' })
+  const list = el('div', 'pick')
+  const go = mainButton(T.sendContact())
+  let picked = null
+  const people = S.chats.filter(c => !c.isGroup && c.name && phoneOf(c)).sort((a, b) => a.name.localeCompare(b.name))
+  const draw = () => {
+    const q = input.value.trim().toLowerCase()
+    list.replaceChildren(...people.filter(c => c.name.toLowerCase().includes(q)).map(c => {
+      const b = action(c.name, () => { picked = c; go.disabled = false; go.textContent = T.sendContact(c.name); draw() }, '', picked === c ? 'check' : null)
+      b.ariaPressed = String(picked === c)
+      b.prepend(face(c, 'contact'))
+      return b
+    }))
+  }
+  input.oninput = draw
+  draw()
+  const close = sheet(T.contact, input, list, go)
+  go.onclick = () => sendExtra(account, chat, { kind: 'contact', name: picked.name, number: phoneOf(picked) }, go, close)
+}
+
+function sendPoll() {
+  const { account, chat } = S
+  const question = Object.assign(el('input'), { type: 'text', maxLength: 255, placeholder: T.question, ariaLabel: T.question })
+  const list = el('div', 'answers')
+  const go = mainButton(T.sendPoll)
+  let multiple = false
+  const answers = () => [...list.children].map(i => i.value.trim()).filter(Boolean)
+  const check = () => {
+    // One more empty line as soon as the last one is used.
+    if (list.lastChild?.value.trim() && list.children.length < 12) add()
+    const a = answers()
+    go.disabled = !question.value.trim() || a.length < 2 || new Set(a).size < a.length
+  }
+  const add = () => { const n = list.children.length + 1; list.append(Object.assign(el('input'), { type: 'text', maxLength: 100, placeholder: T.option(n), ariaLabel: T.option(n), oninput: check })) }
+  add(); add()
+  question.oninput = check
+  const close = sheet(T.poll, question, list, toggle(T.multiple, false, on => { multiple = on }), go)
+  question.focus()
+  go.onclick = () => sendExtra(account, chat, { kind: 'poll', question: question.value, options: answers(), multiple }, go, close)
+}
 
 /* ---------- menu of the chat, search ---------- */
+const phoneOf = c => String(c.phone || (c.id.endsWith('@c.us') ? c.id.split('@')[0] : '')).replace(/\D/g, '')
 const showInfo = () => { S.info = true; drawPanels(); slide($('info'), 1) }
 $('who').onclick = () => {
   const c = S.chat
@@ -696,7 +790,8 @@ function viewPicture(src) {
 let rec = null
 function drawRecording() {
   $('recording').hidden = !rec
-  $('field').hidden = !!rec
+  for (const id of ['field', 'attach']) $(id).hidden = !!rec
+  if (rec) $('camera').hidden = $('mic').hidden = $('send').hidden = true; else sendState()
   if (!rec) return
   const time = el('span', 'time')
   const show = () => { const s = Math.floor((Date.now() - rec.start) / 1000); time.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (s >= 300) stopRecording(true) }

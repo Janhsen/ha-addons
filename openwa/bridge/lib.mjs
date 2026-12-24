@@ -191,6 +191,7 @@ export function viewMessage(m) {
     media: !!(m.mediaPath || media?.data),
     mime: String(m.mediaMimetype ?? media?.mimetype ?? '').split(';')[0].trim().toLowerCase() || null,
     file: media?.filename ?? null,
+    poll: m.metadata?.poll ? { name: String(m.metadata.poll.name ?? ''), options: (m.metadata.poll.options ?? []).map(String), multiple: m.metadata.poll.allowMultipleAnswers === true } : null,
   }
 }
 
@@ -253,6 +254,32 @@ export function clientKey(o, sessionIds) {
     allowedSessions: sessionIds,
     ...(o.allowedChats.length ? { allowedChats: o.allowedChats } : {}),
   }
+}
+
+const bad = text => Object.assign(new Error(text), { status: 400 })
+/** Route and body for a location, a contact card or a poll. */
+export function outgoingExtra(kind, b = {}) {
+  const text = (value, max, name) => {
+    const t = String(value ?? '').trim()
+    if (!t || t.length > max) throw bad(`${name} must have 1 to ${max} characters`)
+    return t
+  }
+  if (kind === 'location') {
+    const place = placeOf({ location: { latitude: b.lat, longitude: b.lon } })
+    if (!place) throw bad('invalid position')
+    return { route: 'send-location', body: { latitude: place.lat, longitude: place.lon } }
+  }
+  if (kind === 'contact') {
+    const number = String(b.number ?? '').replace(/\D/g, '')
+    if (!/^[1-9]\d{6,14}$/.test(number)) throw bad('invalid number')
+    return { route: 'send-contact', body: { contactName: text(b.name, 100, 'the name'), contactNumber: number } }
+  }
+  if (kind === 'poll') {
+    const options = (Array.isArray(b.options) ? b.options : []).map(o => String(o ?? '').trim()).filter(Boolean)
+    if (options.length < 2 || options.length > 12 || options.some(o => o.length > 100) || new Set(options).size < options.length) throw bad('a poll needs 2 to 12 different answers with at most 100 characters')
+    return { route: 'send-poll', body: { name: text(b.question, 255, 'the question'), options, allowMultipleAnswers: b.multiple === true } }
+  }
+  throw bad('unknown kind')
 }
 
 /** Who wrote the last message of a chat, and how far it got. */

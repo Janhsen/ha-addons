@@ -3,8 +3,9 @@ document.documentElement.lang = de ? 'de' : 'en'
 const T = de ? {
   haMenu: 'Home', chats: 'Chats', tabSettings: 'Du', more: 'Mehr', allRead: n => `Alle als gelesen markieren (${n})`, archivedRow: 'Archiviert', photoTo: 'Foto aufnehmen für', openMap: 'In Karten öffnen', groups: 'Gruppen', drafts: 'Entwürfe',
   searchChat: 'Im Chat suchen', media: 'Bilder',
-  photos: 'Foto oder Video', document: 'Datei', camera: 'Kamera', deleteMessage: 'Löschen', forAll: 'Für alle löschen', forMe: 'Für mich löschen', deleteHint: 'Das lässt sich nicht rückgängig machen.', play: 'Abspielen', pause: 'Pause', speed: 'Geschwindigkeit', position: 'Position',
-  wallpaper: 'Chat-Hintergrund', wallpapers: ['Ohne', 'Blau', 'Grün', 'Sand'],
+  photos: 'Fotos', document: 'Dokument', camera: 'Kamera', deleteMessage: 'Löschen', forAll: 'Für alle löschen', forMe: 'Für mich löschen', deleteHint: 'Das lässt sich nicht rückgängig machen.', play: 'Abspielen', pause: 'Pause', speed: 'Geschwindigkeit', position: 'Position',
+  place: 'Standort', contact: 'Kontakt', poll: 'Abstimmung', tplShort: 'Vorlagen', locating: 'Standort wird gesucht …', noPlace: 'Der Standort ist hier nicht verfügbar. Bitte in den iPhone-Einstellungen für Home Assistant erlauben.', exact: m => `auf etwa ${m} m genau`, fromHa: t => `aus Home Assistant, Stand ${t}`, sendPlace: 'Diesen Standort senden', sendContact: n => (n ? `„${n}“ senden` : 'Kontakt auswählen'), question: 'Frage', option: n => `Antwort ${n}`, multiple: 'Mehrere Antworten erlauben', sendPoll: 'Abstimmung senden', voted: n => `${n} ${n === 1 ? 'Stimme' : 'Stimmen'}`, voteHint: 'Abstimmen geht nur am Handy.', here: 'Aktueller Standort',
+  bubble: 'Eigene Sprechblasen', bubbles: ['Blau', 'Grün'], wallpaper: 'Chat-Hintergrund', wallpapers: ['Ohne', 'Blau', 'Grün', 'Sand'],
   newChat: 'Neuer Chat', number: 'Nummer mit Ländervorwahl, z. B. +49 …', open: 'Chat öffnen', notFound: 'Diese Nummer ist nicht bei WhatsApp.', badNumber: 'Bitte eine Nummer mit Ländervorwahl eingeben.', numberHint: 'WhatsApp wird erst beim Tippen auf „Chat öffnen“ gefragt.',
   forward: 'Weiterleiten', forwardTo: n => (n ? `An ${n} ${n === 1 ? 'Chat' : 'Chats'} senden` : 'Chats auswählen'), forwarded: 'Weitergeleitet.', forwardMax: 'Höchstens 5 Chats auf einmal.', forwardFailed: names => `Nicht weitergeleitet an: ${names}`,
   editMessage: 'Bearbeiten', editing: 'Bearbeiten: ', edited: 'bearbeitet', block: 'Kontakt blockieren', unblock: 'Blockierung aufheben', blockSure: 'Noch einmal tippen zum Blockieren',
@@ -31,8 +32,9 @@ const T = de ? {
 } : {
   haMenu: 'Home', chats: 'Chats', tabSettings: 'You', more: 'More', allRead: n => `Mark all as read (${n})`, archivedRow: 'Archived', photoTo: 'Take a photo for', openMap: 'Open in maps', groups: 'Groups', drafts: 'Drafts',
   searchChat: 'Search in chat', media: 'Pictures',
-  photos: 'Photo or video', document: 'File', camera: 'Camera', deleteMessage: 'Delete', forAll: 'Delete for everyone', forMe: 'Delete for me', deleteHint: 'This cannot be undone.', play: 'Play', pause: 'Pause', speed: 'Speed', position: 'Position',
-  wallpaper: 'Chat background', wallpapers: ['None', 'Blue', 'Green', 'Sand'],
+  photos: 'Photos', document: 'Document', camera: 'Camera', deleteMessage: 'Delete', forAll: 'Delete for everyone', forMe: 'Delete for me', deleteHint: 'This cannot be undone.', play: 'Play', pause: 'Pause', speed: 'Speed', position: 'Position',
+  place: 'Location', contact: 'Contact', poll: 'Poll', tplShort: 'Templates', locating: 'Looking for the position …', noPlace: 'The position is not available here. Please allow it for Home Assistant in the settings of the phone.', exact: m => `accurate to about ${m} m`, fromHa: t => `from Home Assistant, as of ${t}`, sendPlace: 'Send this location', sendContact: n => (n ? `Send "${n}"` : 'Select a contact'), question: 'Question', option: n => `Answer ${n}`, multiple: 'Allow several answers', sendPoll: 'Send poll', voted: n => `${n} ${n === 1 ? 'vote' : 'votes'}`, voteHint: 'Voting only works on the phone.', here: 'Current location',
+  bubble: 'Own bubbles', bubbles: ['Blue', 'Green'], wallpaper: 'Chat background', wallpapers: ['None', 'Blue', 'Green', 'Sand'],
   newChat: 'New chat', number: 'Number with country code, e.g. +49 …', open: 'Open chat', notFound: 'This number is not on WhatsApp.', badNumber: 'Please enter a number with country code.', numberHint: 'WhatsApp is only asked when you tap "Open chat".',
   forward: 'Forward', forwardTo: n => (n ? `Send to ${n} ${n === 1 ? 'chat' : 'chats'}` : 'Select chats'), forwarded: 'Forwarded.', forwardMax: 'At most 5 chats at once.', forwardFailed: names => `Not forwarded to: ${names}`,
   editMessage: 'Edit', editing: 'Edit: ', edited: 'edited', block: 'Block contact', unblock: 'Unblock', blockSure: 'Tap again to block',
@@ -64,6 +66,7 @@ const S = { status: null, account: null, chats: [], chat: null, msgs: [], total:
 
 // Line icons, 24 px grid.
 const ICONS = {
+  bars: '<path stroke-width="4" d="M5 6.500h9M5 12h14M5 17.500h7"/>',
   dots: '<path stroke-width="2.800" d="M6 12h.01M12 12h.01M18 12h.01"/>', map: '<path d="M12 20.500s6.500-5.700 6.500-10.500a6.500 6.500 0 00-13 0c0 4.800 6.500 10.500 6.500 10.500z"/><circle cx="12" cy="10" r="2.300"/>',
   palette: '<circle cx="12" cy="12" r="8.300"/><path d="M12 3.700a8.300 8.300 0 010 16.600z" fill="currentColor"/>', letters: '<path d="M4 18L8.500 6.500 13 18M5.500 14.200h6M15 18l2.500-6.500L20 18M15.900 16h3.200"/>',
   video: '<rect x="3.500" y="7" width="11.500" height="10" rx="2.800"/><path d="M15 11l5.500-3v8L15 13"/>',
@@ -107,7 +110,7 @@ $('camera').ariaLabel = $('camera').title = T.camera
 $('down').ariaLabel = $('down').title = T.down
 
 $('q').placeholder = $('q').ariaLabel = T.search
-$('text').placeholder = $('text').ariaLabel = T.write
+$('text').ariaLabel = T.write
 $('send').ariaLabel = $('send').title = T.send
 $('heading').textContent = T.heading
 $('read').ariaLabel = $('read').title = T.readLong
@@ -122,6 +125,24 @@ const phone = () => matchMedia('(max-width: 700px)').matches
 /** A page comes in from the side, as in iOS. */
 function slide(node, from) {
   if (!calm() && phone()) node.animate([{ translate: `${from * 100}% 0` }, { translate: '0 0' }], { duration: 380, easing: 'cubic-bezier(.32,.72,0,1)' })
+}
+
+/* The keyboard covers the page instead of making it smaller, and the browser then pushes the header out of sight.
+   So the page takes exactly the part that is visible. Inside Home Assistant the outer window knows it. */
+{
+  let outer = window
+  try { if (parent !== window && parent.visualViewport) outer = parent } catch { /* other origin */ }
+  const view = outer.visualViewport
+  const fit = () => {
+    const frame = outer === window ? { top: 0, height: innerHeight } : window.frameElement.getBoundingClientRect()
+    const top = Math.max(0, view.offsetTop - frame.top), end = Math.min(frame.height, view.offsetTop + view.height - frame.top)
+    // Zoomed in with two fingers it is not the keyboard.
+    const keys = view.scale < 1.05 && frame.height - (end - top) > 120
+    document.body.classList.toggle('keys', keys)
+    document.body.style.setProperty('--from', keys ? `${top}px` : '0px')
+    document.body.style.setProperty('--high', keys ? `${end - top}px` : '100%')
+  }
+  if (view) { for (const name of ['resize', 'scroll']) view.addEventListener(name, fit); outer.addEventListener('scroll', fit) }
 }
 
 /* Inside Home Assistant (2026.10 or newer): on narrow screens its title bar goes away, the button "ha" opens its menu.
@@ -401,6 +422,22 @@ function placeCard(m) {
   return a
 }
 
+/** A poll with the votes that arrived while the app was running. */
+function pollCard(m, above) {
+  const box = el('div', 'bubble poll')
+  box.append(...above, el('div', 'ask', m.poll.name))
+  const all = m.votes?.length ?? 0
+  for (const o of m.poll.options) {
+    const n = m.votes?.filter(v => v.includes(o)).length ?? 0
+    const line = el('div', 'answer', o)
+    line.append(el('span', '', n || ''))
+    line.style.setProperty('--part', `${all ? n / all * 100 : 0}%`)
+    box.append(line)
+  }
+  box.append(el('div', 'small', `${all ? T.voted(all) + ' · ' : ''}${T.voteHint}`), meta(m))
+  return box
+}
+
 /** Time and state, inside the bubble. */
 function meta(m) {
   const box = el('div', 'meta', (m.edited ? `${T.edited} · ` : '') + clock(m.time))
@@ -455,7 +492,7 @@ function drawMessages(stick) {
     if (m.quote != null) above.push(el('div', 'quote', m.quote || T.other))
     const file = media(m)
     if (file) { file.classList.add('file'); row.append(file) }
-    if (m.text) {
+    if (m.text && !m.poll) {
       const big = !file && emoji.test(m.text)
       const bubble = el('div', big ? 'big' : 'bubble')
       if (!big && !file) bubble.append(...above)
@@ -465,6 +502,7 @@ function drawMessages(stick) {
       row.append(bubble)
       if (big) row.append(meta(m))
     } else if (m.place) row.append(placeCard(m))
+    else if (m.poll) row.append(pollCard(m, above))
     else if (!file) {
       const bubble = el('div', 'bubble')
       bubble.append(...above, el('span', 'note', T.types[m.type] ?? T.other), meta(m))
@@ -482,6 +520,14 @@ function drawMessages(stick) {
     }
     row.tabIndex = 0
     row.dataset.id = m.id
+    if (file?.matches('img, video') && S.status.allow_send) {
+      const f = el('button', 'pass')
+      f.type = 'button'
+      f.ariaLabel = f.title = T.forward
+      f.append(icon('forward'))
+      f.onclick = e => { e.stopPropagation(); forwardMessage(m) }
+      row.append(f)
+    }
     if (S.status.allow_send) swipeable(row, { right: () => reply(m), max: 64 })
     row.onclick = e => { if (!e.target.closest('a, video, audio, .player') && !getSelection().toString()) messageMenu(m, row) }
     row.onkeydown = e => { if (e.key === 'Enter' && e.target === row) messageMenu(m, row) }
@@ -535,13 +581,13 @@ function openChat(c) {
   $('text').oninput()
   if (!c) return drawChats()
   $('title').textContent = nameOf(c)
-  $('sub').textContent = c.isGroup ? T.group : c.phone && c.name ? phoneText(c.phone) : ''
+  $('sub').textContent = c.isGroup ? T.group : ''
   $('sub').hidden = !$('sub').textContent
   $('face').replaceChildren(face(c, 'head'))
   $('read').hidden = !(c.unreadCount > 0)
   $('messages').replaceChildren()
   $('text').disabled = $('attach').disabled = $('camera').disabled = !S.status.allow_send
-  $('text').placeholder = S.status.allow_send ? T.write : T.sendOff
+  $('text').placeholder = S.status.allow_send ? '' : T.sendOff
   drawChats()
   loadMessages(0, true)
 }
@@ -604,28 +650,27 @@ function sendState() {
   $('mic').hidden = !can || full || !!S.edit
   $('send').hidden = !$('mic').hidden
   $('camera').hidden = !can || full || !!S.edit || !matchMedia('(pointer: coarse)').matches
-  const before = $('field').className
-  $('field').classList.toggle('typing', full || !!S.edit || !!S.quote || document.activeElement === $('text'))
-  if (before !== $('field').className) grow()
 }
 const openTab = name => { S.settings = name === 'settings'; S.info = false; drawPanels(); tick() }
 $('gear').onclick = () => openTab('settings')
 $('tab-chats').onclick = () => { if (!S.settings) $('scroll').scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); openTab('chats') }
-$('text').onfocus = $('text').onblur = () => sendState()
 // The keyboard stays open when a button of the bar is tapped.
-$('field').onmousedown = e => { if (e.target.closest('button')) e.preventDefault() }
+$('compose').onmousedown = e => { if (e.target.closest('button')) e.preventDefault() }
 // The messages run under the glass bar, so their lower space follows its height.
-let width = 0
+let width = 0, atEnd = true
 const grow = () => { $('text').style.height = 'auto'; $('text').style.height = $('text').scrollHeight + 'px' }
-new ResizeObserver(() => {
-  const m = $('messages'), end = m.scrollHeight - m.scrollTop - m.clientHeight < 80
+const sized = new ResizeObserver(() => {
+  const m = $('messages')
   if (width !== $('compose').clientWidth) { width = $('compose').clientWidth; grow() }
   $('thread').style.setProperty('--foot', `${$('compose').offsetHeight}px`)
-  if (end) m.scrollTop = m.scrollHeight
-}).observe($('compose'))
+  // Also when the keyboard opens the last message stays in view.
+  if (atEnd) m.scrollTop = m.scrollHeight
+})
+sized.observe($('compose'))
+sized.observe($('messages'))
 $('scroll').onscroll = () => $('list').classList.toggle('scrolled', $('scroll').scrollTop > 40)
 $('down').onclick = () => $('messages').scrollTo({ top: $('messages').scrollHeight, behavior: calm() ? 'auto' : 'smooth' })
-$('messages').onscroll = () => { const m = $('messages'); $('down').hidden = m.scrollHeight - m.scrollTop - m.clientHeight < 240 }
+$('messages').onscroll = () => { const m = $('messages'), rest = m.scrollHeight - m.scrollTop - m.clientHeight; atEnd = rest < 80; $('down').hidden = rest < 240 }
 $('back').onclick = () => openChat(null)
 $('read').onclick = async () => {
   $('read').hidden = true

@@ -89,6 +89,14 @@ createServer(async (req, res) => {
     m.metadata = { ...m.metadata, edited: true }
     return send(200, {})
   }
+  const extra = /^messages\/send-(location|contact|poll)$/.exec(rest)?.[1]
+  if (extra) {
+    const m = msg(body.chatId, messages[id].length + 700, body.name ?? '', { type: extra, direction: 'outgoing', status: 'sent', timestamp: Math.floor(Date.now() / 1000), metadata: extra === 'poll' ? { poll: body } : null })
+    messages[id].push(m)
+    console.log(`SENT ${extra.toUpperCase()} ${JSON.stringify(body)}`)
+    if (extra === 'poll') for (const h of hooks[id]) await fetch(h.url, { method: 'POST', headers: h.headers, body: JSON.stringify({ event: 'poll.vote', idempotencyKey: String(Math.random()), data: { pollMessageId: m.waMessageId, voterId: body.chatId, selectedOptions: [body.options[0]] } }) })
+    return send(201, { messageId: m.waMessageId })
+  }
   if (rest === 'messages/delete') {
     const i = messages[id].findIndex(m => m.waMessageId === body.messageId && m.chatId === body.chatId)
     if (i < 0) return send(404, {})
