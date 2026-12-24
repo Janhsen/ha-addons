@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { allowedTools, chatAllowed, chatId, clientKey, gatewayEnv, discovery, mergeChats, messageEvent, parseCommand, pictureAllowed, readOptions, refuse, requestUser, rpcAnswer, sameSecret, slug, viewMessage, visibleAccounts } from '../bridge/lib.mjs'
 
@@ -71,18 +72,22 @@ test('users see only their accounts', () => {
 test('MQTT discovery', () => {
   const o = readOptions({ accounts: ['Alex'], notify_targets: [{ name: 'Team Chat', to: '+491701234567' }] })
   const d = discovery('Alex', o.notifyTargets, true)
-  assert.equal(Object.keys(d.cmps).length, 4)
-  assert.deepEqual(Object.keys(discovery('Alex', o.notifyTargets, false).cmps), ['connected', 'unread', 'call'])
+  assert.equal(Object.keys(d.cmps).length, 3)
+  assert.deepEqual(Object.keys(discovery('Alex', o.notifyTargets, false).cmps), ['connected', 'unread'])
   assert.deepEqual(discovery('Alex', [], true, [['notify_old', 'notify']]).cmps.notify_old, { p: 'notify' })
   assert.notEqual(slug('Alex'), slug('alex'))
   assert.match(slug('Größe #1/+'), /^[a-z0-9_]+$/)
   assert.throws(() => readOptions({ notify_targets: [{ name: 'x', to: '*' }] }))
 })
 
-test('reject a call from an automation', () => {
-  assert.deepEqual(parseCommand('{"reject_call":true}', ['Alex', 'Robin']), { account: 'Alex', rejectCall: true })
-  assert.deepEqual(parseCommand('{"reject_call":true,"account":"Robin"}', ['Alex', 'Robin']), { account: 'Robin', rejectCall: true })
-  assert.throws(() => parseCommand('{"reject_call":true,"account":"Kim"}', ['Alex']))
+test('every icon of the page exists', () => {
+  const read = f => readFileSync(new URL(`../bridge/${f}`, import.meta.url), 'utf8')
+  const page = read('page.js'), all = page + read('panels.js')
+  const names = new Set([...page.slice(page.indexOf('const ICONS'), page.indexOf('const icon =')).matchAll(/(\w+): '</g)].map(m => m[1]))
+  const used = [...all.matchAll(/icon\(([^()]*)\)/g)].flatMap(m => [...m[1].matchAll(/'(\w+)'/g)].map(x => x[1]))
+  const menus = [...all.matchAll(/, '(\w+)', (?:async )?\(?\w*\)? ?=>/g)].map(m => m[1])
+  assert.ok(used.length > 5 && menus.length > 5)
+  for (const n of [...used, ...menus]) assert.ok(names.has(n) || ['pause', 'click'].includes(n), n)
 })
 
 test('messages and allowed chats', () => {

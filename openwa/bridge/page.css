@@ -100,24 +100,12 @@ header::before { --plane: var(--side); opacity: 0; transition: opacity .2s; }
 #dock > * { pointer-events: auto; }
 #ha { width: 58px; height: 58px; }
 #ha svg { width: 24px; height: 24px; }
-#bar { display: flex; flex: 0 1 280px; height: 58px; padding: 4px; border-radius: 29px; }
+#bar { display: flex; flex: 0 1 210px; height: 58px; padding: 4px; border-radius: 29px; }
 #bar button { position: relative; flex: 1; min-width: 0; display: grid; place-items: center; align-content: center; gap: 1px; border-radius: 25px; color: var(--ink); font-size: .6875rem; font-weight: 600; transition: scale .35s var(--spring), background-color .25s; }
 #bar button:active { scale: 1.08; background: var(--press); }
 #bar svg { width: 24px; height: 24px; }
 #bar [aria-current] { background: var(--press); color: var(--accent); }
 .badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--fill); color: #fff; font-size: .6875rem; line-height: 18px; text-align: center; }
-/* A ringing call, above everything. */
-#call { position: fixed; z-index: 50; top: calc(10px + var(--sat)); left: 0; right: 0; display: grid; justify-items: center; padding: 0 12px; pointer-events: none; }
-#call > .glass { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 440px; padding: 12px 12px 12px 14px; border-radius: 34px; background: var(--glass-2); pointer-events: auto; animation: drop .5s var(--spring); }
-@keyframes drop { from { translate: 0 -120%; } }
-.label > .soft { display: flex; align-items: center; gap: 4px; font-size: .8125rem; font-weight: 400; }
-.label > .soft svg { width: 15px; height: 15px; }
-#call .label { flex: 1; min-width: 0; font-weight: 600; }
-#call .label > .soft { color: var(--on-glass); }
-.hang { background: light-dark(#d70015, #d9001b); color: #fff; }
-.missed .label { color: var(--bad); }
-.call .label { font-weight: 600; }
-
 /* conversation: the header floats as single glass pieces over the messages */
 #thread { position: relative; background: var(--bg); overflow: hidden; }
 /* Backgrounds of the own app, soft enough for bubbles and day marks. */
@@ -357,6 +345,6 @@ input[type=checkbox].tick:checked::after { left: 9px; top: 4px; right: auto; bot
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .glass, .menu.glass, .box.glass, #call > .glass, #lift::before, header::before, #head::before, #compose::before, .bar::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .glass, .menu.glass, .box.glass, #call > .glass { background: var(--elevated); }
+  .glass, .menu.glass, .box.glass, #lift::before, header::before, #head::before, #compose::before, .bar::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass, .menu.glass, .box.glass { background: var(--elevated); }
 }

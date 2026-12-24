@@ -62,8 +62,8 @@ and kept in memory only; chats without a visible picture show initials.
 
 ## Entities
 
-With an MQTT broker, one device per account appears: connection (binary sensor), incoming call (binary sensor), unread
-messages without archived chats (sensor) and, with `allow_send`, one notify entity per entry in `notify_targets`:
+With an MQTT broker, one device per account appears: connection (binary sensor), unread messages without archived chats
+(sensor) and, with `allow_send`, one notify entity per entry in `notify_targets`:
 
 ```yaml
 actions:
@@ -125,24 +125,6 @@ actions:
 ```
 
 `account` is optional and defaults to the first account. If sending fails, `openwa_send_failed` is fired with the reason.
-
-## Calls
-
-OpenWA can report and decline a ringing call, but not answer or place one. Every incoming call fires `openwa_call` (with
-`message_events`) with `account`, `state` (`ringing`, `accepted`, `rejected`, `missed`), `name`, `phone`, `chat_id`, `call_id`,
-`is_video` and `is_group`. WhatsApp does not always report how a call ended, so the entity turns off after 45 seconds at the
-latest. To decline the ringing call (needs `allow_send`):
-
-```yaml
-actions:
-  - action: hassio.app_stdin
-    data:
-      app: xxxxxxxx_openwa
-      input:
-        reject_call: true
-```
-
-The page keeps a list of the last 200 incoming calls. A call link is only put into the text field; you send it yourself.
 
 ## Home Assistant's title bar
 
