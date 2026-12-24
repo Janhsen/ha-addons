@@ -2,21 +2,27 @@
 
 /* ---------- which part of the page is visible ---------- */
 function drawPanels() {
-  const { settings, info, chat } = S
-  $('gear').ariaPressed = String(settings)
+  const { settings, calls, info, chat } = S
+  const side = settings || calls
+  for (const [id, on] of [['gear', settings], ['tab-calls', calls], ['tab-chats', !side]]) { if (on) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current') }
   $('account').hidden = !settings
-  $('info').hidden = settings || !info || !chat
-  $('thread').hidden = settings || !chat
-  $('empty').hidden = settings || !!chat
-  document.body.classList.toggle('open', settings || !!chat)
+  $('calls').hidden = !calls
+  $('info').hidden = side || !info || !chat
+  $('thread').hidden = side || !chat
+  $('empty').hidden = side || !!chat
+  document.body.classList.toggle('open', side || !!chat)
+  document.body.classList.toggle('chatting', !side && !!chat)
   document.body.classList.toggle('info', !$('info').hidden)
   if (settings) drawSettings()
+  if (calls) drawCalls()
   if (!$('info').hidden) drawInfo()
 }
 function goBack() {
-  if (S.info && !S.settings) S.info = false
-  else if (S.settings) S.settings = false
+  if (S.settings && editing) { editing = null; settingsKey = '' }
+  else if (S.info && !S.settings) S.info = false
+  else if (S.settings || S.calls) return openTab('chats')
   else if (S.chat) return openChat(null)
+  else return $('ha').hidden || $('ha').click()
   drawPanels()
 }
 
@@ -89,10 +95,11 @@ function swipeable(node, { right, left, hold, max = 110 }) {
 
 /* ---------- menus ---------- */
 /** One item stays sharp in front of the blurred page, reactions above and actions below. */
-function popup({ from, sharp, emojis = [], items, right, label }) {
+function popup({ from, sharp, emojis = [], items, right, below, label }) {
   const at = from.getBoundingClientRect()
   const lift = el('div')
   lift.id = 'lift'
+  if (!sharp) lift.className = 'plain'
   lift.role = 'dialog'
   lift.ariaModal = 'true'
   lift.ariaLabel = label
@@ -105,10 +112,10 @@ function popup({ from, sharp, emojis = [], items, right, label }) {
     b.onclick = () => { close(); run() }
     return b
   }
-  const bar = el('div', 'emojis')
+  const bar = el('div', 'emojis glass')
   bar.append(...emojis.map(([e, run]) => button(`${T.react} ${e}`, [e], run)))
-  const menu = el('div', 'menu')
-  menu.append(...items.filter(Boolean).map(([text, name, run, cls]) => button(text, [el('span', '', text), icon(name)], run, cls)))
+  const menu = el('div', 'menu glass')
+  menu.append(...items.filter(Boolean).map(([text, name, run, cls]) => button(text, [icon(name), el('span', '', text)], run, cls)))
   if (!menu.children.length) return
   if (sharp) { sharp.inert = true; sharp.style.width = `${at.width}px`; lift.append(sharp) }
   if (emojis.length) lift.append(bar)
@@ -130,10 +137,12 @@ function popup({ from, sharp, emojis = [], items, right, label }) {
   const above = emojis.length ? bar.offsetHeight + 8 : 0
   const whole = sharp ? sharp.offsetHeight : 0
   const height = Math.min(whole, innerHeight - above - menu.offsetHeight - 40)
-  const top = Math.max(16 + above, Math.min(sharp ? at.top : at.top - menu.offsetHeight - 16, innerHeight - height - menu.offsetHeight - 24))
+  const top = Math.max(16 + above, Math.min(sharp ? at.top : below ? at.bottom : at.top - menu.offsetHeight - 16, innerHeight - height - menu.offsetHeight - 24))
   const place = (node, y) => {
     const x = right ? at.right - node.offsetWidth : at.left
     Object.assign(node.style, { left: `${Math.max(8, Math.min(x, innerWidth - node.offsetWidth - 8))}px`, top: `${y}px` })
+    // It grows out of the thing that was touched.
+    node.style.transformOrigin = `${right ? '100%' : '0'} ${node === bar || !(sharp || below) ? '100%' : '0'}`
   }
   if (sharp) Object.assign(sharp.style, { left: `${at.left}px`, top: `${top}px`, maxHeight: `${height}px`, overflow: height < whole ? 'hidden' : '' })
   place(menu, top + height + 8)
@@ -156,8 +165,19 @@ function messageMenu(m, row) {
   popup({
     from: row, sharp, right: m.out, label: T.menu,
     emojis: can ? ['👍', '❤️', '😂', '😮', '😢', '🙏'].map(e => [e, react(e)]) : [],
-    items: [can && [T.reply, 'reply', () => reply(m)], m.text && [T.copy, 'copy', () => copyText(m.text)], can && [T.forward, 'forward', () => forwardMessage(m)], can && editable(m) && [T.editMessage, 'edit', () => startEdit(m)], can && m.reactions.length && [T.unreact, 'close', react('')]],
+    items: [can && [T.reply, 'reply', () => reply(m)], m.text && [T.copy, 'copy', () => copyText(m.text)], can && [T.forward, 'forward', () => forwardMessage(m)], can && editable(m) && [T.editMessage, 'edit', () => startEdit(m)], can && m.reactions.length && [T.unreact, 'close', react('')], can && [T.deleteMessage, 'trash', () => deleteMessage(m), 'bad']],
   })
+}
+
+function deleteMessage(m) {
+  const { chat } = S
+  const run = everyone => async () => {
+    close()
+    try { await post(url('delete'), { chat: chat.id, id: m.id, everyone }) } catch (e) { notice(e.message) }
+    setTimeout(() => loadMessages(), 600)
+  }
+  const button = (text, everyone) => { const b = Object.assign(el('button', 'danger', text), { type: 'button' }); b.onclick = run(everyone); return b }
+  const close = sheet(T.deleteMessage, el('p', 'soft', T.deleteHint), ...(m.out ? [button(T.forAll, true)] : []), button(T.forMe, false))
 }
 
 // WhatsApp accepts changes of the text for 15 minutes.
@@ -187,9 +207,10 @@ async function changeText(m, text) {
 
 /** A dialog: from below on the phone, in the middle on wide screens. */
 function sheet(title, ...content) {
+  $('toast')?.remove()
   const wrap = el('div')
   wrap.id = 'sheet'
-  const box = el('div', 'box')
+  const box = el('div', 'box glass')
   box.role = 'dialog'
   box.ariaModal = 'true'
   box.ariaLabel = title
@@ -202,7 +223,19 @@ function sheet(title, ...content) {
     const at = all.indexOf(document.activeElement)
     if (e.shiftKey ? at <= 0 : at === all.length - 1) { e.preventDefault(); all.at(e.shiftKey ? -1 : 0).focus() }
   }
-  box.append(bar(title, close, 'close'), ...content)
+  const grip = el('div', 'grip')
+  const top = bar(title, close, 'close')
+  box.append(grip, top, ...content)
+  // Pulling the upper part down closes it.
+  let from = null, dy = 0
+  for (const part of [grip, top]) part.addEventListener('touchstart', e => { from = e.touches[0].clientY; dy = 0 }, { passive: true })
+  box.addEventListener('touchmove', e => {
+    if (from == null) return
+    dy = Math.max(0, e.touches[0].clientY - from)
+    box.style.transition = 'none'
+    box.style.transform = `translateY(${dy}px)`
+  }, { passive: true })
+  box.addEventListener('touchend', () => { if (from == null) return; from = null; box.style.transition = ''; if (dy > 90) close(); else box.style.transform = '' })
   wrap.append(box)
   wrap.onclick = e => { if (e.target === wrap) close() }
   document.addEventListener('keydown', keys, true)
@@ -284,7 +317,7 @@ function toast(text) {
   t.id = 'toast'
   t.role = 'status'
   document.body.append(t)
-  setTimeout(() => t.remove(), 6000)
+  setTimeout(() => t.remove(), 4000)
 }
 
 /** Changes a chat in WhatsApp. The list shows it at once and corrects itself with the next answer. */
@@ -307,7 +340,7 @@ function chatMenu(c, row) {
       c.unreadCount > 0 ? [T.readLong, 'check', () => changeChat(c, 'read')] : [T.markUnread, 'dot', () => changeChat(c, 'unread')],
       [c.muted ? T.unmute : T.mute, 'mute', () => changeChat(c, 'mute', !c.muted)],
       [c.archived ? T.unarchive : T.archive, 'box', () => changeChat(c, 'archive', !c.archived)],
-      [T.info, 'info', () => { openChat(c); S.info = true; drawPanels() }],
+      [T.info, 'info', () => { openChat(c); showInfo() }],
     ],
   })
 }
@@ -342,12 +375,13 @@ const choice = (label, names, index, run) => {
   return c
 }
 const bar = (title, run, name = 'back') => {
-  const b = el('button', 'ib')
+  const top = el('div', 'bar')
+  if (!run) { top.append(el('h1', 'large', title)); return top }
+  const b = el('button', 'ib glass')
   b.type = 'button'
   b.ariaLabel = name === 'back' ? T.back : T.close
   b.append(icon(name))
   b.onclick = run
-  const top = el('div', 'bar')
   top.append(b, el('h1', '', title))
   return top
 }
@@ -358,6 +392,7 @@ const local = {
   set: (k, v) => { try { localStorage.setItem(`openwa-${k}`, JSON.stringify(v)) } catch { /* not available */ } },
 }
 function applyLook() {
+  document.body.dataset.wall = ['', 'blue', 'green', 'sand'][local.get('wall', 0)] ?? ''
   document.documentElement.style.colorScheme = ['', 'light', 'dark'][local.get('theme', 0)] ?? ''
   document.documentElement.style.fontSize = ['', '112.5%', '125%'][local.get('size', 0)] ?? ''
 }
@@ -366,11 +401,11 @@ function drawSettings() {
   const a = current()
   if (!a) return
   // Only when something changed, so that typed text and the focus stay.
-  const key = JSON.stringify([a, S.armed, S.templates, editing?.index, local.get('theme', 0), local.get('size', 0), S.status.allow_send])
+  const key = JSON.stringify([a, S.armed, S.templates, editing?.index, local.get('theme', 0), local.get('size', 0), local.get('wall', 0), S.status.allow_send])
   if (key === settingsKey && $('account').children.length) return
   settingsKey = key
   const redraw = () => { settingsKey = ''; drawSettings() }
-  const parts = [bar(T.settings, goBack)]
+  const parts = [bar(T.settings)]
   if (editing) return $('account').replaceChildren(bar(editing.index == null ? T.newTemplate : T.templates, () => { editing = null; redraw() }), templateForm(redraw))
 
   const busy = ['initializing', 'authenticating'].includes(a.status)
@@ -393,7 +428,7 @@ function drawSettings() {
   }, a.connected ? 'bad' : 'act'))
   parts.push(group(T.account, rows))
   const pick = k => i => { local.set(k, i); applyLook(); redraw() }
-  parts.push(group(T.look, [choice(T.theme, [T.auto, T.light, T.dark], local.get('theme', 0), pick('theme')), choice(T.size, T.sizes, local.get('size', 0), pick('size'))]))
+  parts.push(group(T.look, [choice(T.theme, [T.auto, T.light, T.dark], local.get('theme', 0), pick('theme')), choice(T.size, T.sizes, local.get('size', 0), pick('size')), choice(T.wallpaper, T.wallpapers, local.get('wall', 0), pick('wall'))]))
   if (S.status.allow_send) parts.push(group(T.templates, [
     ...S.templates.map((t, index) => action(t.name || t.text, () => { editing = { ...t, index }; redraw() }, '', 'chevron')),
     action(T.newTemplate, () => { editing = { name: '', text: '', index: null }; redraw() }, 'act'),
@@ -429,13 +464,172 @@ function templateForm(redraw) {
   return form
 }
 
-$('tpl').onclick = () => popup({
-  from: $('tpl'), label: T.templates,
+$('attach').onclick = () => popup({
+  from: $('attach'), label: T.attach,
   items: [
-    ...S.templates.map(t => [t.name || t.text, 'up', () => { $('text').value = t.text; $('text').oninput(); $('text').focus() }]),
-    [T.edit, 'edit', () => { S.settings = true; drawPanels() }, 'act'],
+    [T.photos, 'photo', () => $('photo').click()],
+    [T.document, 'file', () => $('file').click()],
+    [T.voiceLink, 'phone', () => callLink('audio')],
+    [T.videoLink, 'video', () => callLink('video')],
+    [T.templates, 'list', () => popup({
+      from: $('attach'), label: T.templates,
+      items: [
+        ...S.templates.map(t => [t.name || t.text, 'up', () => { $('text').value = t.text; $('text').oninput(); $('text').focus() }]),
+        [T.edit, 'edit', () => openTab('settings'), 'act'],
+      ],
+    })],
   ],
 })
+
+/* ---------- menu of the chat, search, calls ---------- */
+const showInfo = () => { S.info = true; drawPanels(); slide($('info'), 1) }
+$('who').onclick = () => {
+  const c = S.chat
+  popup({
+    from: $('who'), below: true, label: nameOf(c),
+    items: [
+      [T.info, 'info', showInfo],
+      [T.searchChat, 'search', searchChat],
+      [c.muted ? T.unmute : T.mute, 'mute', () => changeChat(c, 'mute', !c.muted)],
+      [c.pinned ? T.unpin : T.pin, 'pin', () => changeChat(c, 'pin', !c.pinned)],
+      [c.archived ? T.unarchive : T.archive, 'box', () => changeChat(c, 'archive', !c.archived)],
+    ],
+  })
+}
+/** Puts a new call link into the text field. It is sent only with the send button. */
+async function callLink(type) {
+  const { chat } = S
+  try {
+    const { link } = await post(url('calllink'), { type })
+    if (S.chat?.id !== chat.id) return
+    $('text').value = [$('text').value.trim(), link].filter(Boolean).join(' ')
+    $('text').oninput()
+    toast(T.linkReady)
+  } catch (e) { notice(e.message) }
+}
+
+function searchChat() {
+  const { chat, account } = S
+  const input = Object.assign(el('input'), { type: 'search', placeholder: T.searchChat, ariaLabel: T.searchChat, autocomplete: 'off' })
+  const list = el('div', 'pick')
+  const close = sheet(T.searchChat, input, list)
+  let wait
+  input.oninput = () => {
+    clearTimeout(wait)
+    const q = input.value.trim()
+    if (q.length < 2) return list.replaceChildren()
+    wait = setTimeout(async () => {
+      const hits = await get(`accounts/${account}/search?${new URLSearchParams({ q, chat: chat.id })}`).catch(() => [])
+      if (input.value.trim() !== q) return
+      list.replaceChildren(...hits.map(h => {
+        const b = el('button', 'cell found')
+        b.type = 'button'
+        b.append(el('span', 'label', h.text), el('span', 'value', shortTime(h.time)))
+        b.onclick = () => { close(); jumpTo(h) }
+        return b
+      }))
+      if (!hits.length) list.append(el('p', 'hint', T.noHits))
+    }, 300)
+  }
+  input.focus()
+}
+/** Loads older messages until the found one is there. */
+async function jumpTo(hit) {
+  const { chat } = S
+  const find = () => S.msgs.find(m => m.time === hit.time && m.text === hit.text)
+  for (let i = 0; i < 20 && !find() && S.msgs.length < S.total; i++) {
+    const n = S.msgs.length
+    await loadMessages(n)
+    if (S.chat !== chat && S.chat?.id !== chat.id || S.msgs.length === n) break
+  }
+  const m = find()
+  const row = m && [...$('messages').querySelectorAll('.row')].find(r => r.dataset.id === m.id)
+  if (!row) return toast(T.noHits)
+  row.scrollIntoView({ block: 'center' })
+  row.classList.add('hit')
+  setTimeout(() => row.classList.remove('hit'), 1800)
+}
+
+let callList = [], callKey = ''
+async function loadCalls() { callList = await get(url('calls')).catch(() => []); if (S.calls) drawCalls() }
+const callChat = c => S.chats.find(x => sameChat(x, c.chat)) ?? { id: c.chat || 'unknown@lid', name: c.chat ? '' : T.unknown, phone: c.phone, isGroup: c.group, unreadCount: 0 }
+function drawCalls() {
+  const key = JSON.stringify([S.account, callList, S.chats.length])
+  if (key === callKey && $('calls').children.length) return
+  callKey = key
+  const rows = callList.map(c => {
+    const who = callChat(c)
+    const b = el('button', `cell call ${c.state === 'missed' ? 'missed' : ''}`)
+    b.type = 'button'
+    const text = el('span', 'label', nameOf(who))
+    const kind = el('span', 'soft')
+    kind.append(icon(c.video ? 'video' : 'incoming'), T.callStates[c.state] ?? c.state)
+    text.append(kind)
+    b.append(face(who, `call${c.id}`), text, el('span', 'value', shortTime(c.time)))
+    b.disabled = !c.chat
+    b.onclick = () => openChat(who)
+    return b
+  })
+  $('calls').replaceChildren(bar(T.calls), rows.length ? group('', rows) : el('p', 'hint', T.noCalls))
+}
+
+let ringKey = ''
+/** A call that rings now, whatever part of the page is open. */
+function drawCall() {
+  const a = S.status.accounts.find(x => x.call)
+  const key = a ? a.call.id : ''
+  $('call').hidden = !a
+  if (key === ringKey) return
+  ringKey = key
+  if (!a) return
+  const who = a.name === S.account ? callChat(a.call) : { id: a.call.chat || 'unknown@lid', name: '', phone: a.call.phone }
+  const text = el('span', 'label', nameOf(who))
+  text.append(el('span', 'soft', T.ringing(a.call.video)), el('span', 'soft', T.answer))
+  const box = el('div', 'glass')
+  box.append(face(who, 'ring'), text)
+  if (S.status.allow_send) {
+    const no = el('button', 'ib hang')
+    no.type = 'button'
+    no.ariaLabel = no.title = T.decline
+    no.append(icon('phoneDown'))
+    no.onclick = async () => { no.disabled = true; try { await post(`accounts/${a.name}/rejectcall`); $('call').hidden = true } catch (e) { notice(e.message) } tick() }
+    box.append(no)
+  }
+  $('call').replaceChildren(box)
+}
+
+/* ---------- player for voice messages ---------- */
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+function player(src) {
+  const box = el('div', 'player')
+  const audio = Object.assign(new Audio(), { preload: 'metadata', src })
+  const button = el('button', 'ib')
+  button.type = 'button'
+  const range = Object.assign(el('input'), { type: 'range', min: 0, max: 1000, value: 0, ariaLabel: T.position })
+  const time = el('span', 'time', '0:00')
+  const speed = el('button', 'speed', '1×')
+  speed.type = 'button'
+  speed.ariaLabel = T.speed
+  const draw = () => {
+    const long = Number.isFinite(audio.duration) ? audio.duration : 0
+    button.replaceChildren(icon(audio.paused ? 'play' : 'pause'))
+    button.ariaLabel = audio.paused ? T.play : T.pause
+    box.classList.toggle('on', !audio.paused)
+    if (long) { range.value = audio.currentTime / long * 1000; range.style.setProperty('--at', `${audio.currentTime / long * 100}%`) }
+    time.textContent = mmss(audio.currentTime || long)
+  }
+  for (const e of ['play', 'pause', 'timeupdate', 'loadedmetadata', 'ended']) audio.addEventListener(e, draw)
+  button.onclick = () => {
+    if (!audio.paused) return audio.pause()
+    for (const other of document.querySelectorAll('.player.on')) other.querySelector('button').click()
+    audio.play().catch(e => notice(e.message))
+  }
+  range.oninput = () => { if (Number.isFinite(audio.duration)) audio.currentTime = range.value / 1000 * audio.duration }
+  speed.onclick = () => { audio.playbackRate = { 1: 1.5, 1.5: 2, 2: 1 }[audio.playbackRate] ?? 1; speed.textContent = `${String(audio.playbackRate).replace('.', de ? ',' : '.')}×` }
+  box.append(button, range, time, speed)
+  draw()
+  return box
+}
 
 /* ---------- contact info ---------- */
 const infos = new Map()
@@ -461,10 +655,14 @@ function drawInfo() {
   const hero = el('div', 'hero')
   hero.append(face(c, 'info'), el('h2', '', nameOf(c)), el('div', 'soft', c.isGroup ? (i?.members ? T.members(i.members.length) : T.group) : phone ? `+${phone}` : ''))
   const parts = [bar(T.info, () => { S.info = false; drawPanels() }, matchMedia('(max-width: 1099px)').matches ? 'back' : 'close'), hero]
+  const quick = el('div', 'quick')
+  const tile = (text, name, run) => { const b = el('button', 'glass'); b.type = 'button'; b.append(icon(name), el('span', '', text)); b.onclick = run; quick.append(b) }
+  tile(T.search, 'search', () => { S.info = false; drawPanels(); searchChat() })
+  tile(c.muted ? T.unmute : T.mute, 'mute', () => changeChat(c, 'mute', !c.muted))
+  parts.push(quick)
   if (i?.description) parts.push(group(T.description, [cell(i.description)]))
   parts.push(group(T.chat, [
     toggle(T.pinned, c.pinned === true, on => changeChat(c, 'pin', on)),
-    toggle(T.mute, c.muted === true, on => changeChat(c, 'mute', on)),
     toggle(T.archivedOn, c.archived === true, on => changeChat(c, 'archive', on)),
   ], T.syncHint))
   if (!c.isGroup) {
@@ -530,7 +728,7 @@ function viewPicture(src) {
 let rec = null
 function drawRecording() {
   $('recording').hidden = !rec
-  $('field').hidden = $('attach').hidden = !!rec
+  $('field').hidden = !!rec
   if (!rec) return
   const time = el('span', 'time')
   const show = () => { const s = Math.floor((Date.now() - rec.start) / 1000); time.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (s >= 300) stopRecording(true) }

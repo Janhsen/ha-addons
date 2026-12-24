@@ -112,7 +112,7 @@ async function setup() {
     }
     await api('POST', `/sessions/${s.id}/webhooks`, {
       url: `http://127.0.0.1:${HOOK_PORT}/${encodeURIComponent(name)}`,
-      events: ['session.status', ...(options.messageEvents || options.mqttEntities ? ['message.received'] : [])],
+      events: ['session.status', 'call.received', 'call.accepted', 'call.rejected', 'call.missed', ...(options.messageEvents || options.mqttEntities ? ['message.received'] : [])],
       headers: { 'X-Bridge-Secret': hookSecret },
     })
   }
@@ -184,7 +184,49 @@ async function accountStatus(name, id) {
   const s = await api('GET', `/sessions/${id}`)
   let qr = null
   if (s.status === 'qr_ready') qr = (await api('GET', `/sessions/${id}/qr`).catch(() => null))?.qrCode ?? null
-  return { name, id, status: s.status, connected: s.status === 'ready', qr, error: s.lastError ?? null }
+  return { name, id, status: s.status, connected: s.status === 'ready', qr, error: s.lastError ?? null, call: ringing(name) }
+}
+
+// Incoming calls. OpenWA neither stores them nor can it answer or place one.
+const callFile = `${DATA}/.bridge-calls.json`
+let callLog = {}
+try { callLog = JSON.parse(readFileSync(callFile, 'utf8')) } catch { /* none yet */ }
+const RING_S = 45
+/** The call that rings now. WhatsApp does not always report the end, so it stops by itself after a while. */
+const ringing = account => {
+  const c = callLog[account]?.[0]
+  return c?.state === 'ringing' && Date.now() / 1000 - c.time < RING_S ? c : null
+}
+
+async function callEvent(account, state, data) {
+  const list = (callLog[account] ??= [])
+  let call = list.find(c => c.id === data.callId)
+  if (!call) {
+    const chat = String(data.from ?? '')
+    const phone = chat.endsWith('@c.us') ? chat.split('@')[0] : chat ? await phoneOf(account, chat) : null
+    if (!chatAllowed(options, { id: chat, phone })) return
+    call = { id: String(data.callId), chat, phone, video: data.isVideo === true, group: data.isGroup === true, time: Math.floor(Date.now() / 1000), state }
+    list.unshift(call)
+  } else call.state = state
+  const oldest = options.retentionDays ? Date.now() / 1000 - options.retentionDays * 86400 : 0
+  callLog[account] = list.filter(c => c.time > oldest).slice(0, 200)
+  writeFileSync(callFile, JSON.stringify(callLog), { mode: 0o600 })
+  mqtt?.refresh(account)
+  if (state === 'ringing') setTimeout(() => mqtt?.refresh(account), RING_S * 1000).unref()
+  if (!options.messageEvents) return
+  const known = (await chats(account).catch(() => [])).find(c => c.id === call.chat || c.aliases?.includes(call.chat))
+  await fire('openwa_call', { account, state, name: known?.name || null, phone: call.phone, chat_id: call.chat, call_id: call.id, is_video: call.video, is_group: call.group })
+}
+
+async function rejectCall(account) {
+  if (!options.allowSend) throw Object.assign(new Error('sending is switched off'), { status: 403 })
+  const call = ringing(account)
+  if (!call) throw Object.assign(new Error('no call is ringing'), { status: 409 })
+  await api('POST', `/sessions/${sessions.get(account)}/calls/${encodeURIComponent(call.id)}/reject`, {}, await scopedKey([account]))
+  call.state = 'rejected'
+  writeFileSync(callFile, JSON.stringify(callLog), { mode: 0o600 })
+  mqtt?.refresh(account)
+  log('INFO', 'call rejected')
 }
 
 const guard = handler => (req, res) => handler(req, res).catch(e => {
@@ -285,6 +327,7 @@ async function accountRequest(req, res, account, action, query) {
       const r = await api('GET', `/search?${q}`, null, key)
       return reply(res, 200, r.hits.map(h => ({ chat: h.chatId, text: h.body, time: h.timestamp, out: h.direction === 'outgoing' })))
     }
+    if (action === 'calls') return reply(res, 200, callLog[account] ?? [])
     if (action === 'templates') return reply(res, 200, templates[account] ?? [])
     if (action === 'info') {
       const chat = chatParam(query.get('chat'))
@@ -310,11 +353,18 @@ async function accountRequest(req, res, account, action, query) {
   } else if (req.method === 'POST') {
     // The custom header cannot be sent by a foreign website.
     if (req.headers['x-requested-with'] !== 'openwa-page') return reply(res, 403, { error: 'forbidden' })
-    if (action === 'unlink') await api('POST', `/sessions/${id}/logout`)
+    if (action === 'rejectcall') await rejectCall(account)
+    else if (action === 'calllink') {
+      if (!options.allowSend) return reply(res, 403, { error: 'sending is switched off' })
+      const { type } = JSON.parse(await readBody(req))
+      if (!['audio', 'video'].includes(type)) return reply(res, 400, { error: 'invalid type' })
+      // Only creates the link; the page puts it into the text field.
+      return reply(res, 200, { link: (await api('POST', `/sessions/${id}/calls/link`, { type, startTime: Date.now() }, key)).link })
+    } else if (action === 'unlink') await api('POST', `/sessions/${id}/logout`)
     else if (action === 'link') {
       await api('POST', `/sessions/${id}/stop`).catch(() => {})
       await api('POST', `/sessions/${id}/start`)
-    } else if (['send', 'read', 'react', 'edit', 'forward', 'block', 'templates'].includes(action) || Object.hasOwn(CHAT_CHANGES, action)) {
+    } else if (['send', 'read', 'react', 'edit', 'delete', 'forward', 'block', 'templates'].includes(action) || Object.hasOwn(CHAT_CHANGES, action)) {
       let body
       try { body = JSON.parse(await readBody(req)) } catch { return reply(res, 400, { error: 'invalid JSON' }) }
       if (action === 'templates') {
@@ -345,6 +395,8 @@ async function accountRequest(req, res, account, action, query) {
           const text = String(body.text ?? '')
           if (!text.trim() || text.length > 4096) return reply(res, 400, { error: 'the text must have 1 to 4096 characters' })
           await api('POST', `/sessions/${id}/messages/edit`, { chatId: chat, messageId: messageId(String(body.id ?? '')), body: text }, key)
+        } else if (action === 'delete') {
+          await api('POST', `/sessions/${id}/messages/delete`, { chatId: chat, messageId: messageId(String(body.id ?? '')), forEveryone: body.everyone === true }, key)
         } else if (action === 'forward') {
           await api('POST', `/sessions/${id}/messages/forward`, { fromChatId: chat, toChatId: chatParam(body.to), messageId: messageId(String(body.id ?? '')) }, key)
         } else await send(account, chat, String(body.text ?? ''), { file: body.file, quote: body.quote ? messageId(String(body.quote)) : null })
@@ -432,6 +484,8 @@ createServer(guard(async (req, res) => {
   if (hook.event === 'session.status') {
     await fire('openwa_status', { account, status: hook.data?.status ?? null })
     mqtt?.refresh(account)
+  } else if (hook.event.startsWith('call.')) {
+    await callEvent(account, hook.event === 'call.received' ? 'ringing' : hook.event.slice(5), hook.data ?? {})
   } else if (hook.event === 'message.received' && !options.messageEvents) {
     mqtt?.refresh(account)
   } else if (hook.event === 'message.received' && !hook.data?.fromMe && !hook.data?.isStatusBroadcast) {
@@ -446,6 +500,7 @@ createInterface({ input: process.stdin }).on('line', async line => {
   if (!line.trim()) return
   try {
     const c = parseCommand(line, options.accounts)
+    if (c.rejectCall) return await rejectCall(c.account)
     await send(c.account, c.chatId, c.text, { file: c.image ? await entityPicture(c.image) : null })
   } catch (e) {
     log('WARN', `message not sent: ${e.message}`)
@@ -471,7 +526,7 @@ setup().then(async () => {
       const connected = s.status === 'ready'
       // Without a connection the number of unread messages is not known.
       const unread = connected ? (await chats(account)).filter(c => !c.archived).reduce((n, c) => n + (c.unreadCount > 0 ? c.unreadCount : 0), 0) : null
-      return { connected, unread }
+      return { connected, unread, call: !!ringing(account) }
     },
     send: async (target, text) => {
       try { await send(target.account, target.chatId, text) } catch (e) {

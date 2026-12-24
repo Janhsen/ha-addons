@@ -38,6 +38,12 @@ createServer(async (req, res) => {
   body = body ? JSON.parse(body) : null
   const send = (status, data) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(data)) }
   const u = new URL(req.url, 'http://x')
+  // For the tests: a call comes in or ends.
+  if (u.pathname === '/test/call') {
+    const s = sessions.find(s => s.name === body.account)
+    for (const h of hooks[s.id]) if (h.events.includes(body.event)) await fetch(h.url, { method: 'POST', headers: h.headers, body: JSON.stringify({ event: body.event, idempotencyKey: String(Math.random()), data: body.data }) })
+    return send(200, {})
+  }
   if (u.pathname === '/api/health/ready') return send(200, {})
   const key = req.headers['x-api-key']
   if (!keys.has(key)) return send(401, {})
@@ -89,6 +95,15 @@ createServer(async (req, res) => {
     m.metadata = { ...m.metadata, edited: true }
     return send(200, {})
   }
+  if (rest === 'messages/delete') {
+    const i = messages[id].findIndex(m => m.waMessageId === body.messageId && m.chatId === body.chatId)
+    if (i < 0) return send(404, {})
+    messages[id].splice(i, 1)
+    console.log(`DELETED ${body.messageId} ${body.forEveryone}`)
+    return send(200, { success: true })
+  }
+  if (rest === 'calls/link') return send(200, { link: `https://call.example.com/${body.type}/abc` })
+  if (/^calls\/[^/]+\/reject$/.test(rest)) { console.log(`REJECTED ${rest}`); return send(200, { success: true }) }
   if (rest === 'messages/forward') {
     const m = messages[id].find(m => m.waMessageId === body.messageId && m.chatId === body.fromChatId)
     if (!m) return send(404, {})
