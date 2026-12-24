@@ -8,7 +8,7 @@ Public Home Assistant add-on store repository (`https://github.com/Janhsen/ha-ad
 - Before every push: run a search over the diff and the changed files for such terms and read the result.
 
 ## Layout
-- `garmin-relay/`: add-on metadata only (`config.yaml`, `DOCS.md`, `CHANGELOG.md`, `translations/`). These files are written by the release workflow of the add-on's source repository. **Do not edit them here.**
+- `garmin-relay/`: add-on metadata only (`config.yaml`, `README.md`, `DOCS.md`, `CHANGELOG.md`, `translations/`). These files are written by the release workflow of the add-on's source repository. **Do not edit them here.**
 - `recorder-db-mcp/`: full source of the Recorder DB MCP add-on (`server.py`, `Dockerfile`, `config.yaml`, `DOCS.md`, `CHANGELOG.md`, `translations/`, `tests/`).
 - `mcp-memory-service/`: wrapper add-on around the official upstream image (`Dockerfile` with pinned version, `run.sh`, `ingress_proxy.py`, `config.yaml`, `DOCS.md`, `CHANGELOG.md`, `translations/`). Workflows: `mcp-memory-service.yml` (hadolint, shellcheck, smoke test, image build) and `mcp-memory-service-update.yml` (daily upstream check, 5-day wait, auto-merge of patch/minor after a green smoke test, issue for major).
 - `openwa/`: wrapper add-on around the official OpenWA image (`Dockerfile` with pinned version, `bridge/`, `config.yaml`, `DOCS.md`, `CHANGELOG.md`, `translations/`, `tests/`). Workflows: `openwa.yml` (hadolint, unit tests, smoke test, image build) and `openwa-update.yml` (weekly, newest release older than 5 days, auto-merge after a green smoke test, issue for major).
@@ -43,6 +43,12 @@ Public Home Assistant add-on store repository (`https://github.com/Janhsen/ha-ad
 - Never log message texts or phone numbers.
 - Local checks: `node --test openwa/tests/lib.test.mjs`; `node --test openwa/tests/bridge.test.mjs` (simulated gateway, needs an MQTT broker on port 1883); `tests/smoke.sh` runs inside the container (see the workflow).
 - Version scheme `<upstream>-<n>` as for the MCP Memory Service.
+
+## Icons and README
+- Every app folder has `icon.png` (128x128), `logo.png` (250x100), `README.md` (short text shown on the app page in the store) and `DOCS.md` (full documentation). The root `README.md` lists every app.
+- Every change that adds, removes or changes a function, option or tool updates the matching `README.md` and `DOCS.md` in the same commit. No version numbers in a README, they go stale.
+- Icons: change the SVG in `artwork/` and run `python3 artwork/build.py`. Style: dark rounded tile, white glyph, one accent colour per app. Never use third-party logos.
+- `python3 artwork/check.py` (workflow `docs-check.yml`) fails when a file is missing, an option is not documented or the root README does not list the app.
 
 ## Workflow
 - Docs in English. Exception: `CHANGELOG.md` files are German.

@@ -1,21 +1,36 @@
-# Home Assistant Add-ons (Janhsen)
+# Home Assistant Apps (Janhsen)
 
-Home Assistant add-on repository. Add it in Home Assistant under
-Settings → Add-ons → Add-on Store → ⋮ → Repositories:
+App (add-on) repository for Home Assistant.
+
+[![Add repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FJanhsen%2Fha-addons)
+
+Use the button, or add this address by hand in the app store of Home Assistant (⋮ → Repositories):
 
 ```
 https://github.com/Janhsen/ha-addons
 ```
 
-[![Add repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FJanhsen%2Fha-addons)
+## Apps
 
-## Add-ons
+| | App | What it does |
+|---|---|---|
+| <img src="garmin-relay/icon.png" width="56" alt=""> | [**Garmin inReach Relay**](garmin-relay/DOCS.md) | Receives and sends Garmin Messenger (inReach) messages in Home Assistant. |
+| <img src="recorder-db-mcp/icon.png" width="56" alt=""> | [**Recorder DB MCP**](recorder-db-mcp/README.md) | Read-only MCP server for the recorder database (PostgreSQL): history, statistics and SQL for AI assistants. |
+| <img src="mcp-memory-service/icon.png" width="56" alt=""> | [**MCP Memory Service**](mcp-memory-service/README.md) | Self-hosted long-term memory for AI assistants, based on [doobidoo/mcp-memory-service](https://github.com/doobidoo/mcp-memory-service). |
+| <img src="openwa/icon.png" width="56" alt=""> | [**OpenWA**](openwa/README.md) | WhatsApp for automations and AI assistants, based on [rmyndharis/OpenWA](https://github.com/rmyndharis/OpenWA). Unofficial WhatsApp client. |
 
-- **Garmin inReach Relay** (`garmin-relay`): receive and send Garmin Messenger (inReach) messages in Home Assistant.
-- **Recorder DB MCP** (`recorder-db-mcp`): read-only MCP server for the recorder database (PostgreSQL). Built locally by Home Assistant from the files in `recorder-db-mcp/`.
-- **MCP Memory Service** (`mcp-memory-service`): self-hosted long-term memory for AI assistants (MCP over Streamable HTTP with OAuth), wrapping the official [doobidoo/mcp-memory-service](https://github.com/doobidoo/mcp-memory-service) image at a pinned version.
-- **OpenWA** (`openwa`): WhatsApp for automations and AI assistants (events, sending, MCP), wrapping the official [rmyndharis/OpenWA](https://github.com/rmyndharis/OpenWA) image at a pinned version. Unofficial WhatsApp client.
+All apps are prebuilt for **amd64** and downloaded from the GitHub Container Registry; nothing is built on the
+Home Assistant host. The installed version and the changes are shown on the page of each app.
 
-This repository only holds the add-on metadata (`config.yaml`, icons, documentation). Home Assistant
-downloads the prebuilt image from the GitHub Container Registry. The files under `garmin-relay/` are
-written by the release workflow of the add-on's source repository; do not edit them here.
+## Dashboard card
+
+- [**Fitness card**](fitness-card/README.md): custom card `custom:fitness-card` for Garmin sensors. It is a dashboard resource, not an app.
+
+## About the files
+
+- `recorder-db-mcp/`, `mcp-memory-service/` and `openwa/` hold the complete source of the app or wrapper. New upstream
+  versions of the last two are picked up by a workflow after a waiting time and a smoke test.
+- `garmin-relay/` and `fitness-card/` are written by the workflows of their source repositories. Do not edit them here.
+- `artwork/` holds the icons as SVG; `python3 artwork/build.py` renders `icon.png` and `logo.png`.
+
+Garmin and inReach are trademarks of Garmin, WhatsApp is a trademark of WhatsApp LLC. The apps are not affiliated with these companies.

@@ -71,6 +71,20 @@ Bekannte Grenzen:
 Update von 0.3.x: Der Schlüssel in `secrets.yaml` wird nicht mehr gelesen. Die URL einmal in die Option
 „Datenbank-URL“ eintragen; der bisherige geheime Pfad bleibt gültig.
 
+## Optionen
+
+| Option | Standard | Bedeutung |
+|---|---|---|
+| `db_url` | leer | Verbindungs-URL der nur lesenden PostgreSQL-Rolle. Pflicht. |
+| `max_rows` | `5000` | Obergrenze für die Zeilen pro Abfrage. |
+| `statement_timeout_s` | `30` | Längere Abfragen werden nach so vielen Sekunden abgebrochen. |
+| `log_level` | `info` | Ausführlichkeit des Protokolls. |
+| `rotate_secret` | leer | Neuer Text plus Neustart erzeugt einen neuen geheimen Pfad. |
+| `hide_404_log` | `true` | Blendet Zugriffe auf unbekannte Pfade im Protokoll aus. |
+| `audit_log` | `true` | Schreibt jeden Werkzeugaufruf ins Protokoll (Name, Dauer, gekürzte Parameter). |
+| `keep_connection_s` | `60` | So lange bleibt die Datenbankverbindung nach einer Abfrage offen. `0` = aus. |
+| `cache_s` | `45` | So lange werden gleiche Statistik-Abfragen aus dem Speicher beantwortet. `0` = aus. |
+
 ## Werkzeuge
 
 | Werkzeug | Zweck |
