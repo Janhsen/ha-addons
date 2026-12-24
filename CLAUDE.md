@@ -47,7 +47,7 @@ Public Home Assistant add-on store repository (`https://github.com/Janhsen/ha-ad
 ## Icons and README
 - Every app folder has `icon.png` (128x128), `logo.png` (250x100), `README.md` (short text shown on the app page in the store) and `DOCS.md` (full documentation). The root `README.md` lists every app.
 - Every change that adds, removes or changes a function, option or tool updates the matching `README.md` and `DOCS.md` in the same commit. No version numbers in a README, they go stale.
-- Icons: change the SVG in `artwork/` and run `python3 artwork/build.py`. Style: dark rounded tile, white glyph, one accent colour per app. Never use third-party logos.
+- Icons: change the SVG in `artwork/` and run `python3 artwork/build.py`. Style: rounded tile with a bright colour gradient (one colour per app), white glyph; no black or dark backgrounds. The rendered `garmin-relay` files are also copied to its source repository. Never use third-party logos.
 - `python3 artwork/check.py` (workflow `docs-check.yml`) fails when a file is missing, an option is not documented or the root README does not list the app.
 
 ## Workflow
