@@ -9,7 +9,7 @@ The app runs the official image at a pinned version and adds a small bridge to H
 ## Getting started
 
 1. Start the app and open **WhatsApp** in the sidebar.
-2. Open the account page (gear) and select **Show QR code**. On the phone: WhatsApp → Settings → Linked devices → Link a device, then scan the code.
+2. Open **You** at the bottom and select **Show QR code**. On the phone: WhatsApp → Settings → Linked devices → Link a device, then scan the code.
 
 After linking, WhatsApp sends recent chats once. Everything received later is stored in the app.
 
@@ -97,7 +97,7 @@ actions:
 
 Event data: `account`, `chat_id`, `sender`, `sender_name`, `text`, `type`, `is_group`, `message_id`, `timestamp`, and for a
 shared location `latitude` and `longitude`. The app keeps the coordinates of the last 500 received locations to show them in
-the chat; the page itself never asks for your own location.
+the chat; the page asks for your own location only when you tap **Location**.
 WhatsApp may name a sender with an `...@lid` id instead of the phone number; read the real value from a test event.
 `openwa_status` reports `account` and `status` (`ready` means connected).
 
@@ -127,6 +127,13 @@ actions:
 ```
 
 `account` is optional and defaults to the first account. If sending fails, `openwa_send_failed` is fired with the reason.
+
+## Location, contacts and polls
+
+The plus button in a chat sends photos, files, your current location, a contact card or a poll. The location comes from the
+browser; if it gives none, the app uses the position of the person entity that belongs to the signed-in Home Assistant user and
+shows how old it is. Nothing is sent before you confirm. Votes are counted from the moment they arrive while the app is running;
+OpenWA cannot vote with its WhatsApp engine, so voting works only on the phone.
 
 ## Home Assistant's title bar
 

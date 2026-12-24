@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.40.0-9
+
+- **Fehler behoben:** Bei offener Tastatur verschwand die Kopfzeile des Chats, und unter der Eingabeleiste blieb eine Lücke. Der Chat nutzt jetzt genau den sichtbaren Bereich.
+- Eingabeleiste in einer Zeile: Plus, Textfeld, Kamera und Mikrofon oder Senden als eigene Knöpfe.
+- Eigene Sprechblasen in Blau auf Weiß, Grün lässt sich unter „Du“ wählen. Voreinstellung für den Hintergrund ist „Ohne“.
+- Plus öffnet ein Fach mit Fotos, Kamera, Standort, Kontakt, Datei, Abstimmung und Vorlagen. Umfragen zeigen Antworten und die seitdem eingegangenen Stimmen; selbst abstimmen geht nur am Handy.
+- Weicher Übergang unter der Kopfzeile, größere Bilder mit Knopf zum Weiterleiten.
+
 ## 0.40.0-8
 
 - **Fehler behoben:** Die Titelleiste von Home Assistant kam nach einem App-Wechsel zurück, samt Leerraum darunter. Die Seite blendet sie jetzt immer wieder aus.

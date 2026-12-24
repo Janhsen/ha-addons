@@ -7,7 +7,7 @@ import { createServer, request as httpRequest } from 'node:http'
 import { createInterface } from 'node:readline'
 import {
   allowedTools, chatAllowed, chatId, chatInfo, clientKey, gatewayEnv, inlineMedia, mergeChats, messageEvent, outgoingFile, parseCommand, pictureAllowed, readOptions, readTemplates,
-  refuse, requestUser, rpcAnswer, sameSecret, viewMessage, visibleAccounts, addState, placeOf,
+  refuse, requestUser, rpcAnswer, sameSecret, viewMessage, visibleAccounts, addState, outgoingExtra, placeOf,
 } from './lib.mjs'
 import { startMqtt } from './mqtt.mjs'
 
@@ -112,7 +112,7 @@ async function setup() {
     }
     await api('POST', `/sessions/${s.id}/webhooks`, {
       url: `http://127.0.0.1:${HOOK_PORT}/${encodeURIComponent(name)}`,
-      events: ['session.status', ...(options.messageEvents || options.mqttEntities ? ['message.received'] : [])],
+      events: ['session.status', 'poll.vote', ...(options.messageEvents || options.mqttEntities ? ['message.received'] : [])],
       headers: { 'X-Bridge-Secret': hookSecret },
     })
   }
@@ -198,6 +198,30 @@ function keepPlace(account, m) {
   const list = Object.entries({ ...places[account], [m.id]: place }).filter(([, p]) => p.time > oldest)
   places[account] = Object.fromEntries(list.slice(-500))
   writeFileSync(placeFile, JSON.stringify(places), { mode: 0o600 })
+}
+
+// Votes arrive as events only. Kept for the last 200 polls of an account, without names on the page.
+const voteFile = `${DATA}/.bridge-votes.json`
+let votes = {}
+try { votes = JSON.parse(readFileSync(voteFile, 'utf8')) } catch { /* none yet */ }
+function keepVote(account, v) {
+  if (!v.pollMessageId || !v.voterId || !Array.isArray(v.selectedOptions)) return
+  const polls = (votes[account] ??= {})
+  const poll = { ...polls[v.pollMessageId], [v.voterId]: v.selectedOptions.map(String) }
+  delete polls[v.pollMessageId]
+  polls[v.pollMessageId] = poll
+  votes[account] = Object.fromEntries(Object.entries(polls).slice(-200))
+  writeFileSync(voteFile, JSON.stringify(votes), { mode: 0o600 })
+}
+
+/** Where Home Assistant sees the signed-in user, for the case that the browser gives no position. */
+async function ownPosition(user) {
+  const r = await fetch(`${CORE}/states`, { headers: { Authorization: `Bearer ${TOKEN}` }, signal: AbortSignal.timeout(15_000) })
+  if (!r.ok) throw new Error(`Home Assistant answered ${r.status}`)
+  const me = (await r.json()).find(s => s.entity_id.startsWith('person.') && user.id && s.attributes?.user_id === user.id)
+  const place = placeOf({ location: me?.attributes })
+  if (!place) throw Object.assign(new Error('no position known'), { status: 404 })
+  return { lat: place.lat, lon: place.lon, accuracy: me.attributes.gps_accuracy ?? null, time: Math.floor(Date.parse(me.last_updated) / 1000) }
 }
 
 const guard = handler => (req, res) => handler(req, res).catch(e => {
@@ -299,7 +323,7 @@ async function accountRequest(req, res, account, action, query) {
         list = await api('GET', `/sessions/${id}/messages/${encodeURIComponent(chat)}/history?limit=50`, null, key).catch(() => [])
         list.sort((a, b) => b.timestamp - a.timestamp)
       }
-      return reply(res, 200, { total: r.total, messages: list.map(m => { const v = viewMessage(m); return { ...v, place: places[account]?.[v.id] ?? null } }) })
+      return reply(res, 200, { total: r.total, messages: list.map(m => { const v = viewMessage(m); return { ...v, place: places[account]?.[v.id] ?? null, votes: Object.values(votes[account]?.[v.id] ?? {}) } }) })
     }
     if (action === 'search') {
       const q = new URLSearchParams({ q: String(query.get('q') ?? '').slice(0, 200), sessionId: id, limit: '50' })
@@ -336,7 +360,7 @@ async function accountRequest(req, res, account, action, query) {
     else if (action === 'link') {
       await api('POST', `/sessions/${id}/stop`).catch(() => {})
       await api('POST', `/sessions/${id}/start`)
-    } else if (['send', 'read', 'react', 'edit', 'delete', 'forward', 'block', 'templates'].includes(action) || Object.hasOwn(CHAT_CHANGES, action)) {
+    } else if (['send', 'read', 'react', 'edit', 'delete', 'extra', 'forward', 'block', 'templates'].includes(action) || Object.hasOwn(CHAT_CHANGES, action)) {
       let body
       try { body = JSON.parse(await readBody(req)) } catch { return reply(res, 400, { error: 'invalid JSON' }) }
       if (action === 'templates') {
@@ -369,6 +393,11 @@ async function accountRequest(req, res, account, action, query) {
           await api('POST', `/sessions/${id}/messages/edit`, { chatId: chat, messageId: messageId(String(body.id ?? '')), body: text }, key)
         } else if (action === 'delete') {
           await api('POST', `/sessions/${id}/messages/delete`, { chatId: chat, messageId: messageId(String(body.id ?? '')), forEveryone: body.everyone === true }, key)
+        } else if (action === 'extra') {
+          const { route, body: extra } = outgoingExtra(body.kind, body)
+          const sent = await api('POST', `/sessions/${id}/messages/${route}`, { chatId: chat, ...extra }, key)
+          if (body.kind === 'location') keepPlace(account, { id: sent?.messageId ?? sent?.id, location: extra })
+          log('INFO', 'message sent')
         } else if (action === 'forward') {
           await api('POST', `/sessions/${id}/messages/forward`, { fromChatId: chat, toChatId: chatParam(body.to), messageId: messageId(String(body.id ?? '')) }, key)
         } else await send(account, chat, String(body.text ?? ''), { file: body.file, quote: body.quote ? messageId(String(body.quote)) : null })
@@ -424,6 +453,7 @@ createServer(guard(async (req, res) => {
   if (path === '/mcp') return mcp(req, res, await scopedKey(visible))
   const m = /^\/accounts\/([A-Za-z0-9-]{3,50})\/([a-z]+)$/.exec(path)
   if (!m || !visible.includes(m[1])) return reply(res, 404, { error: 'not found' })
+  if (m[2] === 'position' && req.method === 'GET') return reply(res, 200, await ownPosition(user))
   return accountRequest(req, res, m[1], m[2], query)
 })).listen(8099, '0.0.0.0')
 
@@ -456,7 +486,8 @@ createServer(guard(async (req, res) => {
   if (hook.event === 'session.status') {
     await fire('openwa_status', { account, status: hook.data?.status ?? null })
     mqtt?.refresh(account)
-  } else if (hook.event === 'message.received' && !options.messageEvents) {
+  } else if (hook.event === 'poll.vote') keepVote(account, hook.data ?? {})
+  else if (hook.event === 'message.received' && !options.messageEvents) {
     keepPlace(account, hook.data ?? {})
     mqtt?.refresh(account)
   } else if (hook.event === 'message.received' && !hook.data?.fromMe && !hook.data?.isStatusBroadcast) {
