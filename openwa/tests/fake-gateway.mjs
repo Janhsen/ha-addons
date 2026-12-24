@@ -65,7 +65,7 @@ createServer(async (req, res) => {
   if (rest === 'chats') return send(200, chatsOf[id])
   if (rest === 'chats/read') { chatsOf[id].find(c => c.id === body.chatId).unreadCount = 0; return send(200, {}) }
   if (rest === 'messages') {
-    const list = messages[id].filter(m => m.chatId === u.searchParams.get('chatId')).sort((a, b) => b.timestamp - a.timestamp)
+    const list = messages[id].filter(m => !u.searchParams.get('chatId') || m.chatId === u.searchParams.get('chatId')).sort((a, b) => b.timestamp - a.timestamp)
     const o = Number(u.searchParams.get('offset'))
     return send(200, { total: list.length, messages: list.slice(o, o + 50) })
   }
@@ -128,7 +128,7 @@ createServer(async (req, res) => {
     // The recipient answers, so that events and counters can be tested.
     chatsOf[id][0].unreadCount++
     for (const h of hooks[id]) {
-      await fetch(h.url, { method: 'POST', headers: h.headers, body: JSON.stringify({ event: 'message.received', idempotencyKey: String(Math.random()), data: { id: 'x', from: body.chatId, chatId: body.chatId, body: 'Answer', type: 'text' } }) })
+      await fetch(h.url, { method: 'POST', headers: h.headers, body: JSON.stringify({ event: 'message.received', idempotencyKey: String(Math.random()), data: { id: 'x', from: body.chatId, chatId: body.chatId, location: { latitude: 1.5, longitude: 2.5, description: 'Station' }, body: 'Answer', type: 'text' } }) })
     }
     return send(201, {})
   }

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { allowedTools, chatAllowed, chatId, clientKey, gatewayEnv, discovery, mergeChats, messageEvent, parseCommand, pictureAllowed, readOptions, refuse, requestUser, rpcAnswer, sameSecret, slug, viewMessage, visibleAccounts } from '../bridge/lib.mjs'
+import { allowedTools, chatAllowed, chatId, clientKey, gatewayEnv, discovery, mergeChats, messageEvent, parseCommand, pictureAllowed, readOptions, refuse, requestUser, rpcAnswer, sameSecret, slug, viewMessage, visibleAccounts, addState, placeOf,
+} from '../bridge/lib.mjs'
 
 test('chat ids', () => {
   assert.equal(chatId('+49 170 123-4567'), '491701234567@c.us')
@@ -88,6 +89,15 @@ test('every icon of the page exists', () => {
   const menus = [...all.matchAll(/, '(\w+)', (?:async )?\(?\w*\)? ?=>/g)].map(m => m[1])
   assert.ok(used.length > 5 && menus.length > 5)
   for (const n of [...used, ...menus]) assert.ok(names.has(n) || ['pause', 'click'].includes(n), n)
+})
+
+test('last writer and shared locations', () => {
+  const m = (chatId, timestamp, x) => ({ chatId, timestamp, body: '', ...x })
+  const list = addState([{ id: 'a@c.us', aliases: ['a@lid'], timestamp: 10 }, { id: 'g@g.us', isGroup: true, timestamp: 5 }, { id: 'b@c.us', timestamp: 99 }],
+    [m('a@c.us', 3), m('a@lid', 10, { direction: 'outgoing', status: 'read' }), m('g@g.us', 5, { chatName: 'Robin' }), m('b@c.us', 50)])
+  assert.deepEqual(list.map(c => c.last), [{ out: true, status: 'read', author: null }, { out: false, status: null, author: 'Robin' }, undefined])
+  assert.deepEqual(placeOf({ timestamp: 1, location: { latitude: 1, longitude: 2, address: 'Station' } }), { lat: 1, lon: 2, name: 'Station', time: 1 })
+  for (const l of [undefined, {}, { latitude: '1', longitude: 2 }, { latitude: 91, longitude: 2 }]) assert.equal(placeOf({ location: l }), null)
 })
 
 test('messages and allowed chats', () => {

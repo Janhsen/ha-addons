@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.40.0-8
+
+- **Fehler behoben:** Die Titelleiste von Home Assistant kam nach einem App-Wechsel zurück, samt Leerraum darunter. Die Seite blendet sie jetzt immer wieder aus.
+- Oberfläche an die gewohnte Handy-App angeglichen: Knopfzeile oben, Filter mit Zahl, Zeile „Archiviert“, Vorschau über zwei Zeilen mit Häkchen und Absender, „Gestern“ und Wochentage, Grün als Farbe, Uhrzeit und Zitat in der Sprechblase.
+- Glas nach iOS 27: gleichmäßige Leiste oben, kein Verlauf unten, dunklere Kante, hellere Reflexe.
+- Home, Chats und Du liegen in einer Leiste. „Du“ zeigt das eigene Profil und die Einstellungen als Karten.
+- Foto aufnehmen und den Chat dafür wählen, alle Chats als gelesen markieren.
+- Empfangene Standorte erscheinen mit Link zur Karten-App; `openwa_message` enthält dann `latitude` und `longitude`. Gilt für Nachrichten ab dieser Version.
+
 ## 0.40.0-7
 
 - Alles rund um Anrufe wieder entfernt: Reiter, Liste, Hinweis, Anruf-Links, Entität und Ereignis. Telefonieren ist über OpenWA nicht möglich.

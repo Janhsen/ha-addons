@@ -95,7 +95,9 @@ actions:
       area_id: living_room
 ```
 
-Event data: `account`, `chat_id`, `sender`, `sender_name`, `text`, `type`, `is_group`, `message_id`, `timestamp`.
+Event data: `account`, `chat_id`, `sender`, `sender_name`, `text`, `type`, `is_group`, `message_id`, `timestamp`, and for a
+shared location `latitude` and `longitude`. The app keeps the coordinates of the last 500 received locations to show them in
+the chat; the page itself never asks for your own location.
 WhatsApp may name a sender with an `...@lid` id instead of the phone number; read the real value from a test event.
 `openwa_status` reports `account` and `status` (`ready` means connected).
 
@@ -128,7 +130,7 @@ actions:
 
 ## Home Assistant's title bar
 
-On narrow screens the page asks Home Assistant (2026.10 or newer) to hide its title bar. The house button at the bottom, or a
+On narrow screens the page asks Home Assistant (2026.10 or newer) to hide its title bar. **Home** in the bar at the bottom, or a
 swipe from the left edge in the chat list, opens the menu of Home Assistant.
 
 **Privacy:** the recorder stores events, including the text of the messages. To prevent that, exclude the event type:

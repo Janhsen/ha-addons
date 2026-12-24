@@ -66,7 +66,7 @@ function swipeable(node, { right, left, hold, max = 110 }) {
   node.addEventListener('click', e => { if (node.swiped) { e.stopImmediatePropagation(); e.preventDefault() } }, true)
 }
 
-// From the left edge: back. To the left in a conversation: the time of every message.
+// From the left edge: back.
 {
   let start = null, side = null
   document.addEventListener('touchstart', e => {
@@ -79,10 +79,8 @@ function swipeable(node, { right, left, hold, max = 110 }) {
     const t = e.touches[0], x = t.clientX - start.x, y = t.clientY - start.y
     if (!side && Math.abs(y) > 12 && Math.abs(y) > Math.abs(x)) { start = null; return }
     if (!side && start.x < EDGE && x > 60) side = 'back'
-    if (!side && x < -30 && e.target.closest('#messages')) { side = 'times'; S.touching = true; $('messages').classList.add('times') }
   }, { passive: true })
   const end = () => {
-    if (side === 'times') { S.touching = false; $('messages').classList.remove('times') }
     if (side === 'back' && matchMedia('(max-width: 700px)').matches) goBack()
     start = side = null
   }
@@ -158,7 +156,7 @@ function messageMenu(m, row) {
     setTimeout(() => loadMessages(), 800)
   }
   const sharp = row.cloneNode(true)
-  sharp.querySelector('.meta')?.remove()
+  sharp.querySelector(':scope > .meta:not(.over)')?.remove()
   popup({
     from: row, sharp, right: m.out, label: T.menu,
     emojis: can ? ['👍', '❤️', '😂', '😮', '😢', '🙏'].map(e => [e, react(e)]) : [],
@@ -266,6 +264,37 @@ $('new').onclick = () => {
   }
 }
 
+/** Opens the camera for a chat. The choice is the tap that the browser asks for. */
+$('cam').onclick = () => {
+  const input = Object.assign(el('input'), { type: 'search', placeholder: T.search, ariaLabel: T.search, autocomplete: 'off' })
+  const list = el('div', 'pick')
+  const draw = () => {
+    const q = input.value.trim().toLowerCase()
+    list.replaceChildren(...S.chats.filter(c => !c.archived && nameOf(c).toLowerCase().includes(q)).sort((a, b) => (b.pinned - a.pinned) || (b.timestamp - a.timestamp)).map(c => {
+      const b = action(nameOf(c), () => { close(); openChat(c); $('shot').click() })
+      b.prepend(face(c, 'camera'))
+      return b
+    }))
+  }
+  input.oninput = draw
+  draw()
+  const close = sheet(T.photoTo, input, list)
+}
+$('more').onclick = () => {
+  const unread = S.chats.filter(c => !c.archived && c.unreadCount > 0), stored = S.chats.some(c => c.archived)
+  popup({
+    from: $('more'), below: true, label: T.more,
+    items: [
+      unread.length && [T.allRead(unread.length), 'checks', async () => {
+        for (const c of unread) { c.unreadCount = 0; await post(url('read'), { chat: c.id }).catch(e => notice(e.message)) }
+        tick()
+      }],
+      stored && [T.archivedRow, 'box', () => { S.view = 'archive'; drawChats() }],
+      [T.newChat, 'edit', () => $('new').click()],
+    ],
+  })
+}
+
 function forwardMessage(m) {
   const { chat, account } = S
   const picked = new Set()
@@ -354,6 +383,7 @@ const group = (title, rows, hint) => {
 }
 const cell = (label, value, cls = '') => { const c = el('div', `cell ${cls}`); c.append(el('span', 'label', label)); if (value != null) c.append(value instanceof Node ? value : el('span', 'value', value)); return c }
 const action = (label, run, cls = '', name = null) => { const c = el('button', `cell ${cls}`); c.type = 'button'; c.append(el('span', 'label', label)); if (name) c.append(icon(name)); c.onclick = run; return c }
+const lead = (name, node) => { node.prepend(icon(name)); node.classList.add('led'); return node }
 const toggle = (label, on, run) => {
   const i = Object.assign(el('input'), { type: 'checkbox', checked: on })
   i.role = 'switch'
@@ -384,12 +414,13 @@ const bar = (title, run, name = 'back') => {
 }
 
 /* ---------- settings ---------- */
+const ownChat = a => ({ id: a.phone ? `${a.phone}@c.us` : `${a.name}@lid`, name: a.push || a.name })
 const local = {
   get: (k, other) => { try { return JSON.parse(localStorage.getItem(`openwa-${k}`)) ?? other } catch { return other } },
   set: (k, v) => { try { localStorage.setItem(`openwa-${k}`, JSON.stringify(v)) } catch { /* not available */ } },
 }
 function applyLook() {
-  document.body.dataset.wall = ['', 'blue', 'green', 'sand'][local.get('wall', 0)] ?? ''
+  document.body.dataset.wall = ['', 'blue', 'green', 'sand'][local.get('wall', 3)] ?? ''
   document.documentElement.style.colorScheme = ['', 'light', 'dark'][local.get('theme', 0)] ?? ''
   document.documentElement.style.fontSize = ['', '112.5%', '125%'][local.get('size', 0)] ?? ''
 }
@@ -398,17 +429,19 @@ function drawSettings() {
   const a = current()
   if (!a) return
   // Only when something changed, so that typed text and the focus stay.
-  const key = JSON.stringify([a, S.armed, S.templates, editing?.index, local.get('theme', 0), local.get('size', 0), local.get('wall', 0), S.status.allow_send])
+  const key = JSON.stringify([a, S.armed, S.templates, editing?.index, ['theme', 'size', 'wall'].map(k => local.get(k)), S.status.allow_send])
   if (key === settingsKey && $('account').children.length) return
   settingsKey = key
   const redraw = () => { settingsKey = ''; drawSettings() }
-  const parts = [bar(T.settings)]
   if (editing) return $('account').replaceChildren(bar(editing.index == null ? T.newTemplate : T.templates, () => { editing = null; redraw() }), templateForm(redraw))
 
+  const hero = el('div', 'hero')
+  hero.append(face(ownChat(a), 'me'), el('h2', '', a.push || a.name), el('div', 'soft', a.phone ? phoneText(a.phone) : ''))
+  const parts = [bar(''), hero]
   const busy = ['initializing', 'authenticating'].includes(a.status)
   const state = el('span', 'value')
   state.append(el('span', `state ${a.connected ? 'ok' : ''}`), a.connected ? T.ok : busy ? T.wait : T.off)
-  const rows = [cell(a.name, state)]
+  const rows = [lead('user', cell(a.name, state))]
   if (a.qr) {
     const c = el('div', 'cell column')
     c.append(el('span', '', T.scan), Object.assign(new Image(), { src: a.qr, alt: 'QR', className: 'qr' }))
@@ -425,15 +458,15 @@ function drawSettings() {
   }, a.connected ? 'bad' : 'act'))
   parts.push(group(T.account, rows))
   const pick = k => i => { local.set(k, i); applyLook(); redraw() }
-  parts.push(group(T.look, [choice(T.theme, [T.auto, T.light, T.dark], local.get('theme', 0), pick('theme')), choice(T.size, T.sizes, local.get('size', 0), pick('size')), choice(T.wallpaper, T.wallpapers, local.get('wall', 0), pick('wall'))]))
+  parts.push(group(T.look, [choice(T.theme, [T.auto, T.light, T.dark], local.get('theme', 0), pick('theme')), choice(T.size, T.sizes, local.get('size', 0), pick('size')), choice(T.wallpaper, T.wallpapers, local.get('wall', 3), pick('wall'))]))
   if (S.status.allow_send) parts.push(group(T.templates, [
-    ...S.templates.map((t, index) => action(t.name || t.text, () => { editing = { ...t, index }; redraw() }, '', 'chevron')),
-    action(T.newTemplate, () => { editing = { name: '', text: '', index: null }; redraw() }, 'act'),
+    ...S.templates.map((t, index) => lead('list', action(t.name || t.text, () => { editing = { ...t, index }; redraw() }, '', 'chevron'))),
+    lead('plus', action(T.newTemplate, () => { editing = { name: '', text: '', index: null }; redraw() }, 'act')),
   ]))
   parts.push(group(T.app, [
-    cell(T.sending, S.status.allow_send ? T.on : T.no),
-    cell(T.mediaRow, S.status.media ? T.stored : T.notStored),
-    cell(T.keep, S.status.retention ? T.days(S.status.retention) : T.forever),
+    lead('up', cell(T.sending, S.status.allow_send ? T.on : T.no)),
+    lead('photo', cell(T.mediaRow, S.status.media ? T.stored : T.notStored)),
+    lead('clock', cell(T.keep, S.status.retention ? T.days(S.status.retention) : T.forever)),
   ], T.appHint))
   $('account').replaceChildren(...parts)
 }
@@ -588,7 +621,7 @@ function drawInfo() {
   infoKey = key
   const phone = String(i?.phone || c.phone || (c.id.endsWith('@c.us') ? c.id.split('@')[0] : '')).replace(/\D/g, '')
   const hero = el('div', 'hero')
-  hero.append(face(c, 'info'), el('h2', '', nameOf(c)), el('div', 'soft', c.isGroup ? (i?.members ? T.members(i.members.length) : T.group) : phone ? `+${phone}` : ''))
+  hero.append(face(c, 'info'), el('h2', '', nameOf(c)), el('div', 'soft', c.isGroup ? (i?.members ? T.members(i.members.length) : T.group) : phone ? phoneText(phone) : ''))
   const parts = [bar(T.info, () => { S.info = false; drawPanels() }, matchMedia('(max-width: 1099px)').matches ? 'back' : 'close'), hero]
   const quick = el('div', 'quick')
   const tile = (text, name, run) => { const b = el('button', 'glass'); b.type = 'button'; b.append(icon(name), el('span', '', text)); b.onclick = run; quick.append(b) }
@@ -597,8 +630,8 @@ function drawInfo() {
   parts.push(quick)
   if (i?.description) parts.push(group(T.description, [cell(i.description)]))
   parts.push(group(T.chat, [
-    toggle(T.pinned, c.pinned === true, on => changeChat(c, 'pin', on)),
-    toggle(T.archivedOn, c.archived === true, on => changeChat(c, 'archive', on)),
+    lead('pin', toggle(T.pinned, c.pinned === true, on => changeChat(c, 'pin', on))),
+    lead('box', toggle(T.archivedOn, c.archived === true, on => changeChat(c, 'archive', on))),
   ], T.syncHint))
   if (!c.isGroup) {
     const rows = [i?.push && i.push !== nameOf(c) && cell(T.pushName, i.push), i?.blocked && cell(T.blocked), phone && action(T.copyNumber, () => copyText(`+${phone}`), 'act', 'copy')].filter(Boolean)
