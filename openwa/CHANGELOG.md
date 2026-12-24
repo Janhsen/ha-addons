@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.40.0-7
+
+- Alles rund um Anrufe wieder entfernt: Reiter, Liste, Hinweis, Anruf-Links, Entität und Ereignis. Telefonieren ist über OpenWA nicht möglich.
+
 ## 0.40.0-6
 
 - Oberfläche in Liquid Glass nach Apples Richtlinien: Leisten, Menüs, Fenster und runde Knöpfe sind Glas und schweben über dem Inhalt, Sprechblasen und Listen bleiben deckend.

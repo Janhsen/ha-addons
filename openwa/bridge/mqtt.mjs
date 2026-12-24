@@ -53,7 +53,7 @@ export async function startMqtt({ options, log, dataDir, token, status, send }) 
     try {
       const s = await status(account)
       const a = slug(account)
-      for (const [k, v] of [['connected', s.connected ? 'ON' : 'OFF'], ['call', s.call ? 'ON' : 'OFF'], ['unread', s.unread === null ? 'None' : String(s.unread)]]) {
+      for (const [k, v] of [['connected', s.connected ? 'ON' : 'OFF'], ['unread', s.unread === null ? 'None' : String(s.unread)]]) {
         if (last.get(a + k) === v) continue
         last.set(a + k, v)
         publish(`openwa/${a}/${k}`, v)

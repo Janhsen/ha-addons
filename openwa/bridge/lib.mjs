@@ -83,7 +83,6 @@ export function discovery(account, targets, allowSend, removed = []) {
       p: 'sensor', name: 'Unread messages', unique_id: `${uid}_unread`, icon: 'mdi:whatsapp',
       state_class: 'measurement', state_topic: `openwa/${a}/unread`,
     },
-    call: { p: 'binary_sensor', name: 'Incoming call', unique_id: `${uid}_call`, icon: 'mdi:phone-ring', state_topic: `openwa/${a}/call` },
   }
   if (allowSend) {
     for (const t of targets.filter(t => t.account === account)) {
@@ -281,11 +280,6 @@ export function parseCommand(line, accounts) {
   let c
   try { c = JSON.parse(line) } catch { throw new Error('input is not valid JSON') }
   if (!c || typeof c !== 'object') throw new Error('input must be an object with "to" and "message"')
-  if (c.reject_call === true) {
-    const account = c.account ?? accounts[0]
-    if (!accounts.includes(account)) throw new Error('unknown "account"')
-    return { account, rejectCall: true }
-  }
   const text = String(c.message ?? '')
   const image = c.image == null || c.image === '' ? null : String(c.image)
   if (image && !/^(camera|image)\.[a-z0-9_]+$/.test(image)) throw new Error('"image" must be a camera or image entity')

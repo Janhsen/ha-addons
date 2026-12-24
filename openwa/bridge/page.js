@@ -1,10 +1,8 @@
 const de = navigator.language.startsWith('de')
 document.documentElement.lang = de ? 'de' : 'en'
 const T = de ? {
-  haMenu: 'Home Assistant', chats: 'Chats', calls: 'Anrufe', tabSettings: 'Einstellungen', groups: 'Gruppen', drafts: 'Entwürfe',
-  searchChat: 'Im Chat suchen', media: 'Bilder', videoLink: 'Link für Videoanruf', voiceLink: 'Link für Sprachanruf', linkReady: 'Der Link steht im Textfeld.',
-  ringing: v => (v ? 'Eingehender Videoanruf' : 'Eingehender Anruf'), answer: 'Annehmen geht nur am Handy.', decline: 'Ablehnen', noCalls: 'Noch keine Anrufe. Hier erscheinen eingehende Anrufe ab jetzt.',
-  callStates: { ringing: 'Eingehend', accepted: 'Angenommen', rejected: 'Abgelehnt', missed: 'Verpasst' }, unknown: 'Unbekannt',
+  haMenu: 'Home Assistant', chats: 'Chats', tabSettings: 'Einstellungen', groups: 'Gruppen', drafts: 'Entwürfe',
+  searchChat: 'Im Chat suchen', media: 'Bilder',
   photos: 'Foto oder Video', document: 'Datei', camera: 'Kamera', deleteMessage: 'Löschen', forAll: 'Für alle löschen', forMe: 'Für mich löschen', deleteHint: 'Das lässt sich nicht rückgängig machen.', play: 'Abspielen', pause: 'Pause', speed: 'Geschwindigkeit', position: 'Position',
   wallpaper: 'Chat-Hintergrund', wallpapers: ['Ohne', 'Blau', 'Grün', 'Sand'],
   newChat: 'Neuer Chat', number: 'Nummer mit Ländervorwahl, z. B. +49 …', open: 'Chat öffnen', notFound: 'Diese Nummer ist nicht bei WhatsApp.', badNumber: 'Bitte eine Nummer mit Ländervorwahl eingeben.', numberHint: 'WhatsApp wird erst beim Tippen auf „Chat öffnen“ gefragt.',
@@ -31,10 +29,8 @@ const T = de ? {
   types: { image: 'Bild', video: 'Video', audio: 'Audio', voice: 'Sprachnachricht', document: 'Dokument', sticker: 'Sticker', location: 'Standort', contact: 'Kontakt', poll: 'Umfrage', call: 'Anruf', revoked: 'Gelöschte Nachricht' },
   other: 'Nachricht (hier nicht darstellbar)', load: 'Datei laden',
 } : {
-  haMenu: 'Home Assistant', chats: 'Chats', calls: 'Calls', tabSettings: 'Settings', groups: 'Groups', drafts: 'Drafts',
-  searchChat: 'Search in chat', media: 'Pictures', videoLink: 'Video call link', voiceLink: 'Voice call link', linkReady: 'The link is in the text field.',
-  ringing: v => (v ? 'Incoming video call' : 'Incoming call'), answer: 'Answer it on the phone.', decline: 'Decline', noCalls: 'No calls yet. Incoming calls appear here from now on.',
-  callStates: { ringing: 'Incoming', accepted: 'Answered', rejected: 'Declined', missed: 'Missed' }, unknown: 'Unknown',
+  haMenu: 'Home Assistant', chats: 'Chats', tabSettings: 'Settings', groups: 'Groups', drafts: 'Drafts',
+  searchChat: 'Search in chat', media: 'Pictures',
   photos: 'Photo or video', document: 'File', camera: 'Camera', deleteMessage: 'Delete', forAll: 'Delete for everyone', forMe: 'Delete for me', deleteHint: 'This cannot be undone.', play: 'Play', pause: 'Pause', speed: 'Speed', position: 'Position',
   wallpaper: 'Chat background', wallpapers: ['None', 'Blue', 'Green', 'Sand'],
   newChat: 'New chat', number: 'Number with country code, e.g. +49 …', open: 'Open chat', notFound: 'This number is not on WhatsApp.', badNumber: 'Please enter a number with country code.', numberHint: 'WhatsApp is only asked when you tap "Open chat".',
@@ -64,20 +60,17 @@ const T = de ? {
 const $ = id => document.getElementById(id)
 // All texts from WhatsApp are set as text, never as HTML.
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e }
-const S = { status: null, account: null, chats: [], chat: null, msgs: [], total: 0, settings: false, calls: false, armed: false, hits: null, file: null, quote: null, view: 'all', info: false, edit: null, touching: false, templates: [], divider: null, waiting: [], drafts: {} }
+const S = { status: null, account: null, chats: [], chat: null, msgs: [], total: 0, settings: false, armed: false, hits: null, file: null, quote: null, view: 'all', info: false, edit: null, touching: false, templates: [], divider: null, waiting: [], drafts: {} }
 
 // Line icons, 24 px grid.
 const ICONS = {
+  play: '<path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/>', pause: '<path d="M8.500 6v12M15.500 6v12" stroke-width="3.200"/>',
   home: '<path d="M4 11.2L12 4.5l8 6.7M6 9.8V18a1.5 1.5 0 001.5 1.5h9A1.5 1.5 0 0018 18V9.8"/><path d="M10 19.5V15a1 1 0 011-1h2a1 1 0 011 1v4.5"/>',
   chats: '<path d="M10.5 4.5c4 0 7 2.6 7 5.8s-3 5.8-7 5.8c-.8 0-1.600-.1-2.300-.3L4.500 17.300l1-3c-1.200-1-2-2.400-2-4 0-3.200 3-5.800 7-5.800z"/><path d="M19.500 11.300c.700.800 1 1.700 1 2.700 0 1.300-.600 2.400-1.600 3.300l.800 2.500-2.800-1.200c-.600.200-1.200.200-1.900.200-1.500 0-2.800-.500-3.800-1.200"/>',
-  phone: '<path d="M6.600 4.200h2.200a1 1 0 01.900.6l1.200 3a1 1 0 01-.300 1.100l-1.300 1.100a11.500 11.500 0 004.700 4.700l1.100-1.300a1 1 0 011.100-.300l3 1.200a1 1 0 01.600.900v2.200a1.900 1.900 0 01-2 1.900A14.700 14.700 0 014.700 6.200a1.900 1.900 0 011.900-2z"/>',
   gear: '<circle cx="12" cy="12" r="6.300"/><circle cx="12" cy="12" r="2.300"/><path stroke-width="2.800" stroke-linecap="butt" d="M12 3v2.700M12 18.300V21M3 12h2.700M18.300 12H21M5.600 5.600l1.900 1.900M16.500 16.500l1.900 1.900M18.400 5.600l-1.900 1.900M7.500 16.500l-1.900 1.900"/>',
-  video: '<rect x="3.500" y="7" width="11.500" height="10" rx="2.800"/><path d="M15 11l5.500-3v8L15 13"/>',
   camera: '<path d="M4 9.500A2 2 0 016 7.500h1.700l1.100-1.900a1.200 1.200 0 011-.600h4.400a1.200 1.200 0 011 .600l1.100 1.900H18a2 2 0 012 2V17a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><circle cx="12" cy="12.800" r="3.300"/>',
   photo: '<rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9" cy="10" r="1.500"/><path d="M4.500 17l4.500-3.500 2.500 2 3.500-3.500 4.800 4.300"/>',
   file: '<path d="M7 3.800h6.500L18.500 9v9.200a2 2 0 01-2 2H7a1.500 1.500 0 01-1.500-1.500V5.300A1.500 1.500 0 017 3.800z"/><path d="M13.300 4v5h5"/>',
-  incoming: '<path d="M18 6L7 17M7 9v8h8"/>', play: '<path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/>', pause: '<path d="M8.500 6v12M15.500 6v12" stroke-width="3.200"/>',
-  phoneDown: '<path d="M4 15.500v-2C6 11 9 10 12 10s6 1 8 3.500v2a1 1 0 01-1.200 1l-2.600-.6a1 1 0 01-.8-1v-1.700a11 11 0 00-6.800 0v1.700a1 1 0 01-.8 1l-2.600.6a1 1 0 01-1.200-1z" fill="currentColor"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', back: '<path d="M15 5l-7 7 7 7"/>', up: '<path d="M12 19V6M6 12l6-6 6 6"/>',
   down: '<path d="M5 9l7 7 7-7"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', checks: '<path d="M2.5 12.5L7 17l8-9.5M11 15l1.5 1.5L21.5 7.5"/>',
@@ -99,8 +92,8 @@ const icon = name => {
   t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`
   return t.content.firstChild
 }
-for (const [id, name] of [['new', 'plus'], ['back', 'back'], ['read', 'check'], ['attach', 'plus'], ['camera', 'camera'], ['send', 'up'], ['down', 'down'], ['search', 'search'], ['mic', 'mic'], ['ha', 'home'], ['tab-calls', 'phone'], ['tab-chats', 'chats'], ['gear', 'gear']]) $(id).prepend(icon(name))
-for (const [id, text] of [['tab-calls', T.calls], ['tab-chats', T.chats], ['gear', T.tabSettings]]) $(id).append(el('span', '', text))
+for (const [id, name] of [['new', 'plus'], ['back', 'back'], ['read', 'check'], ['attach', 'plus'], ['camera', 'camera'], ['send', 'up'], ['down', 'down'], ['search', 'search'], ['mic', 'mic'], ['ha', 'home'], ['tab-chats', 'chats'], ['gear', 'gear']]) $(id).prepend(icon(name))
+for (const [id, text] of [['tab-chats', T.chats], ['gear', T.tabSettings]]) $(id).append(el('span', '', text))
 $('tab-chats').append(Object.assign(el('b', 'badge'), { hidden: true }))
 $('ha').ariaLabel = $('ha').title = T.haMenu
 $('camera').ariaLabel = $('camera').title = T.camera
@@ -463,7 +456,7 @@ function openChat(c) {
   if (S.chat) S.drafts[S.chat.id] = S.edit ? '' : $('text').value
   stopRecording(false)
   S.chat = c
-  S.settings = S.calls = S.info = false
+  S.settings = S.info = false
   S.divider = null
   S.unreadAtOpen = c?.unreadCount ?? 0
   known = new Set()
@@ -490,14 +483,14 @@ function openChat(c) {
 
 function choose(name) {
   if (S.account === name) return
-  const { settings, calls } = S
+  const { settings } = S
   S.account = name
   S.chats = []
   S.hits = null
   $('q').value = ''
   S.drafts = {}
   openChat(null)
-  Object.assign(S, { settings, calls, drafts: {} })
+  Object.assign(S, { settings, drafts: {} })
   drawPanels()
   try { localStorage.setItem('openwa-account', name) } catch { /* not available */ }
   drawTabs()
@@ -524,8 +517,7 @@ async function tick() {
     const account = S.account
     drawTabs()
     drawPanels()
-    notice(current().connected || S.settings || S.calls ? '' : T.offHint)
-    drawCall()
+    notice(current().connected || S.settings ? '' : T.offHint)
     if (S.settings) return
     const list = await get(url('chats'))
     if (S.account !== account) return
@@ -534,8 +526,7 @@ async function tick() {
     const c = S.chat && list.find(c => sameChat(c, S.chat.id))
     if (c) { S.chat = c; $('read').hidden = !(c.unreadCount > 0) }
     drawChats()
-    if (S.calls) await loadCalls()
-    if (S.chat && !S.calls) await loadMessages()
+    if (S.chat) await loadMessages()
   } catch { notice(T.lost) } finally { busy = false }
 }
 
@@ -550,10 +541,9 @@ function sendState() {
   $('field').classList.toggle('typing', full || !!S.edit || !!S.quote || document.activeElement === $('text'))
   if (before !== $('field').className) grow()
 }
-const openTab = name => { S.settings = name === 'settings'; S.calls = name === 'calls'; S.info = false; drawPanels(); tick() }
+const openTab = name => { S.settings = name === 'settings'; S.info = false; drawPanels(); tick() }
 $('gear').onclick = () => openTab('settings')
-$('tab-calls').onclick = () => openTab('calls')
-$('tab-chats').onclick = () => { if (!S.settings && !S.calls) $('scroll').scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); openTab('chats') }
+$('tab-chats').onclick = () => { if (!S.settings) $('scroll').scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); openTab('chats') }
 $('text').onfocus = $('text').onblur = () => sendState()
 // The keyboard stays open when a button of the bar is tapped.
 $('field').onmousedown = e => { if (e.target.closest('button')) e.preventDefault() }

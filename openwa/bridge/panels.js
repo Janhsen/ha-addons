@@ -2,25 +2,22 @@
 
 /* ---------- which part of the page is visible ---------- */
 function drawPanels() {
-  const { settings, calls, info, chat } = S
-  const side = settings || calls
-  for (const [id, on] of [['gear', settings], ['tab-calls', calls], ['tab-chats', !side]]) { if (on) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current') }
+  const { settings, info, chat } = S
+  for (const [id, on] of [['gear', settings], ['tab-chats', !settings]]) { if (on) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current') }
   $('account').hidden = !settings
-  $('calls').hidden = !calls
-  $('info').hidden = side || !info || !chat
-  $('thread').hidden = side || !chat
-  $('empty').hidden = side || !!chat
-  document.body.classList.toggle('open', side || !!chat)
-  document.body.classList.toggle('chatting', !side && !!chat)
+  $('info').hidden = settings || !info || !chat
+  $('thread').hidden = settings || !chat
+  $('empty').hidden = settings || !!chat
+  document.body.classList.toggle('open', settings || !!chat)
+  document.body.classList.toggle('chatting', !settings && !!chat)
   document.body.classList.toggle('info', !$('info').hidden)
   if (settings) drawSettings()
-  if (calls) drawCalls()
   if (!$('info').hidden) drawInfo()
 }
 function goBack() {
   if (S.settings && editing) { editing = null; settingsKey = '' }
   else if (S.info && !S.settings) S.info = false
-  else if (S.settings || S.calls) return openTab('chats')
+  else if (S.settings) return openTab('chats')
   else if (S.chat) return openChat(null)
   else return $('ha').hidden || $('ha').click()
   drawPanels()
@@ -469,8 +466,6 @@ $('attach').onclick = () => popup({
   items: [
     [T.photos, 'photo', () => $('photo').click()],
     [T.document, 'file', () => $('file').click()],
-    [T.voiceLink, 'phone', () => callLink('audio')],
-    [T.videoLink, 'video', () => callLink('video')],
     [T.templates, 'list', () => popup({
       from: $('attach'), label: T.templates,
       items: [
@@ -481,7 +476,7 @@ $('attach').onclick = () => popup({
   ],
 })
 
-/* ---------- menu of the chat, search, calls ---------- */
+/* ---------- menu of the chat, search ---------- */
 const showInfo = () => { S.info = true; drawPanels(); slide($('info'), 1) }
 $('who').onclick = () => {
   const c = S.chat
@@ -496,18 +491,6 @@ $('who').onclick = () => {
     ],
   })
 }
-/** Puts a new call link into the text field. It is sent only with the send button. */
-async function callLink(type) {
-  const { chat } = S
-  try {
-    const { link } = await post(url('calllink'), { type })
-    if (S.chat?.id !== chat.id) return
-    $('text').value = [$('text').value.trim(), link].filter(Boolean).join(' ')
-    $('text').oninput()
-    toast(T.linkReady)
-  } catch (e) { notice(e.message) }
-}
-
 function searchChat() {
   const { chat, account } = S
   const input = Object.assign(el('input'), { type: 'search', placeholder: T.searchChat, ariaLabel: T.searchChat, autocomplete: 'off' })
@@ -548,54 +531,6 @@ async function jumpTo(hit) {
   row.scrollIntoView({ block: 'center' })
   row.classList.add('hit')
   setTimeout(() => row.classList.remove('hit'), 1800)
-}
-
-let callList = [], callKey = ''
-async function loadCalls() { callList = await get(url('calls')).catch(() => []); if (S.calls) drawCalls() }
-const callChat = c => S.chats.find(x => sameChat(x, c.chat)) ?? { id: c.chat || 'unknown@lid', name: c.chat ? '' : T.unknown, phone: c.phone, isGroup: c.group, unreadCount: 0 }
-function drawCalls() {
-  const key = JSON.stringify([S.account, callList, S.chats.length])
-  if (key === callKey && $('calls').children.length) return
-  callKey = key
-  const rows = callList.map(c => {
-    const who = callChat(c)
-    const b = el('button', `cell call ${c.state === 'missed' ? 'missed' : ''}`)
-    b.type = 'button'
-    const text = el('span', 'label', nameOf(who))
-    const kind = el('span', 'soft')
-    kind.append(icon(c.video ? 'video' : 'incoming'), T.callStates[c.state] ?? c.state)
-    text.append(kind)
-    b.append(face(who, `call${c.id}`), text, el('span', 'value', shortTime(c.time)))
-    b.disabled = !c.chat
-    b.onclick = () => openChat(who)
-    return b
-  })
-  $('calls').replaceChildren(bar(T.calls), rows.length ? group('', rows) : el('p', 'hint', T.noCalls))
-}
-
-let ringKey = ''
-/** A call that rings now, whatever part of the page is open. */
-function drawCall() {
-  const a = S.status.accounts.find(x => x.call)
-  const key = a ? a.call.id : ''
-  $('call').hidden = !a
-  if (key === ringKey) return
-  ringKey = key
-  if (!a) return
-  const who = a.name === S.account ? callChat(a.call) : { id: a.call.chat || 'unknown@lid', name: '', phone: a.call.phone }
-  const text = el('span', 'label', nameOf(who))
-  text.append(el('span', 'soft', T.ringing(a.call.video)), el('span', 'soft', T.answer))
-  const box = el('div', 'glass')
-  box.append(face(who, 'ring'), text)
-  if (S.status.allow_send) {
-    const no = el('button', 'ib hang')
-    no.type = 'button'
-    no.ariaLabel = no.title = T.decline
-    no.append(icon('phoneDown'))
-    no.onclick = async () => { no.disabled = true; try { await post(`accounts/${a.name}/rejectcall`); $('call').hidden = true } catch (e) { notice(e.message) } tick() }
-    box.append(no)
-  }
-  $('call').replaceChildren(box)
 }
 
 /* ---------- player for voice messages ---------- */
