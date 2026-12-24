@@ -5,7 +5,8 @@ Receives and sends Garmin Messenger (inReach) messages in Home Assistant.
 > **Not an official Garmin integration.** Garmin can change or block the protocol at any time. Do not rely on it for safety-critical communication.
 
 - **Entities through MQTT:** send message, message received, last message and connection. No YAML needed.
-- **Messenger in the sidebar:** chats with delivery status, reactions, photos and voice messages, positions and LiveTrack on a map.
+- **Messenger in the sidebar:** chats with delivery status, reactions, photos and voice messages, search and forwarding, positions and LiveTrack on a map.
+- **Older LiveTracks:** loaded slowly in the background, as far as Garmin still has them.
 - **Automations:** an event for every incoming message, sending by entity or HTTP.
 - **Safety limits:** only allowed recipients, at most 160 characters and a limit of messages per hour.
 

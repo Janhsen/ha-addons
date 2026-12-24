@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.111.0
+
+- LiveTrack: Ältere Tracks werden jetzt langsam im Hintergrund nachgeladen, etwa alle 15 Minuten ein Schritt, neueste zuerst. Der Stand übersteht Neustarts und steht unter der Liste der LiveTrack-Sitzungen. Für alte Tracks gibt es keine Ereignisse und keine Tracker-Bewegung in Home Assistant. Hat Garmin die ersten fünf alten Tracks nicht mehr, hört die Suche ganz auf.
+- LiveTrack: Sitzungen zählen nicht mehr zu den 500 gespeicherten Nachrichten. Bis zu 300 bleiben auf der Karte, auch wenn viele Nachrichten kommen.
+- Karte: Öffnet schneller. Geladen werden nur die Tracks des gewählten Zeitraums und die 30 neuesten, höchstens vier gleichzeitig. Die Sitzungsliste lädt nicht mehr jede Strecke in voller Auflösung.
+- Fehler behoben: Ein LiveTrack-Ereignis ohne Zeitzone bekam beim Nachholen die aktuelle Uhrzeit.
+- Oberfläche: Leisten, runde Knöpfe und Menüs im gleichen Liquid Glass wie die WhatsApp-App dieses Stores, hell und dunkel.
+- Auf schmalen Bildschirmen verschwindet die Titelleiste von Home Assistant (ab 2026.10). Der Haus-Knopf in der unteren Leiste öffnet das Menü von Home Assistant. Bei der Einrichtung bleibt die Titelleiste stehen.
+- Im Chat suchen: Lupe oben im Chat, mit Trefferzahl und Pfeilen. Findet auch Nachrichten, die noch nicht angezeigt werden.
+- Weiterleiten: Text einer Nachricht an bis zu fünf erlaubte Kontakte schicken (Nachricht lange drücken). Jeder Empfänger bekommt eine normale Nachricht.
+- Sprachnachrichten: eigener Player mit Position, Zeit und Geschwindigkeit (1×, 1,5×, 2×).
+- Untere Leiste: Zahl der ungelesenen Nachrichten an „Chats“.
+- Fehler behoben: Ein Chat blieb beim Öffnen nicht am Ende stehen, wenn Karten oder Fotos darin nachluden.
+
 ## 0.110.5
 
 - Sicherheit: Gebaut mit Go 1.27.5. Damit sind sechs Lücken in der Go-Standardbibliothek (net/http, mime/multipart) geschlossen, die die App erreichen konnte; die Pakete des Basis-Images werden beim Bauen aktualisiert.
