@@ -482,8 +482,6 @@ $('attach').onclick = () => popup({
 })
 
 /* ---------- menu of the chat, search, calls ---------- */
-const phoneOf = c => String(c.phone || (c.id.endsWith('@c.us') ? c.id.split('@')[0] : '')).replace(/\D/g, '')
-const openPhone = c => Object.assign(document.createElement('a'), { href: `https://wa.me/${phoneOf(c)}`, target: '_blank', rel: 'noopener noreferrer' }).click()
 const showInfo = () => { S.info = true; drawPanels(); slide($('info'), 1) }
 $('who').onclick = () => {
   const c = S.chat
@@ -498,14 +496,6 @@ $('who').onclick = () => {
     ],
   })
 }
-$('phone').onclick = () => popup({
-  from: $('phone'), below: true, right: true, label: T.callMenu,
-  items: [
-    !S.chat.isGroup && phoneOf(S.chat) && [T.openPhone, 'phone', () => openPhone(S.chat)],
-    S.status.allow_send && [T.voiceLink, 'phone', () => callLink('audio')],
-    S.status.allow_send && [T.videoLink, 'video', () => callLink('video')],
-  ],
-})
 /** Puts a new call link into the text field. It is sent only with the send button. */
 async function callLink(type) {
   const { chat } = S
@@ -580,7 +570,7 @@ function drawCalls() {
     b.onclick = () => openChat(who)
     return b
   })
-  $('calls').replaceChildren(bar(T.calls), rows.length ? group('', rows, T.callHint) : el('p', 'hint', T.noCalls))
+  $('calls').replaceChildren(bar(T.calls), rows.length ? group('', rows) : el('p', 'hint', T.noCalls))
 }
 
 let ringKey = ''
@@ -667,7 +657,6 @@ function drawInfo() {
   const parts = [bar(T.info, () => { S.info = false; drawPanels() }, matchMedia('(max-width: 1099px)').matches ? 'back' : 'close'), hero]
   const quick = el('div', 'quick')
   const tile = (text, name, run) => { const b = el('button', 'glass'); b.type = 'button'; b.append(icon(name), el('span', '', text)); b.onclick = run; quick.append(b) }
-  if (!c.isGroup && phone) tile('WhatsApp', 'phone', () => openPhone(c))
   tile(T.search, 'search', () => { S.info = false; drawPanels(); searchChat() })
   tile(c.muted ? T.unmute : T.mute, 'mute', () => changeChat(c, 'mute', !c.muted))
   parts.push(quick)

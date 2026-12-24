@@ -2,8 +2,8 @@ const de = navigator.language.startsWith('de')
 document.documentElement.lang = de ? 'de' : 'en'
 const T = de ? {
   haMenu: 'Home Assistant', chats: 'Chats', calls: 'Anrufe', tabSettings: 'Einstellungen', groups: 'Gruppen', drafts: 'Entwürfe',
-  searchChat: 'Im Chat suchen', media: 'Bilder', openPhone: 'In WhatsApp öffnen', videoLink: 'Link für Videoanruf', voiceLink: 'Link für Sprachanruf', linkReady: 'Der Link steht im Textfeld.', callMenu: 'Anrufen',
-  ringing: v => (v ? 'Eingehender Videoanruf' : 'Eingehender Anruf'), answer: 'Annehmen geht nur am Handy.', decline: 'Ablehnen', noCalls: 'Noch keine Anrufe. Hier erscheinen eingehende Anrufe ab jetzt.', callHint: 'Anrufe annehmen und führen geht nur in WhatsApp selbst.',
+  searchChat: 'Im Chat suchen', media: 'Bilder', videoLink: 'Link für Videoanruf', voiceLink: 'Link für Sprachanruf', linkReady: 'Der Link steht im Textfeld.',
+  ringing: v => (v ? 'Eingehender Videoanruf' : 'Eingehender Anruf'), answer: 'Annehmen geht nur am Handy.', decline: 'Ablehnen', noCalls: 'Noch keine Anrufe. Hier erscheinen eingehende Anrufe ab jetzt.',
   callStates: { ringing: 'Eingehend', accepted: 'Angenommen', rejected: 'Abgelehnt', missed: 'Verpasst' }, unknown: 'Unbekannt',
   photos: 'Foto oder Video', document: 'Datei', camera: 'Kamera', deleteMessage: 'Löschen', forAll: 'Für alle löschen', forMe: 'Für mich löschen', deleteHint: 'Das lässt sich nicht rückgängig machen.', play: 'Abspielen', pause: 'Pause', speed: 'Geschwindigkeit', position: 'Position',
   wallpaper: 'Chat-Hintergrund', wallpapers: ['Ohne', 'Blau', 'Grün', 'Sand'],
@@ -32,8 +32,8 @@ const T = de ? {
   other: 'Nachricht (hier nicht darstellbar)', load: 'Datei laden',
 } : {
   haMenu: 'Home Assistant', chats: 'Chats', calls: 'Calls', tabSettings: 'Settings', groups: 'Groups', drafts: 'Drafts',
-  searchChat: 'Search in chat', media: 'Pictures', openPhone: 'Open in WhatsApp', videoLink: 'Video call link', voiceLink: 'Voice call link', linkReady: 'The link is in the text field.', callMenu: 'Call',
-  ringing: v => (v ? 'Incoming video call' : 'Incoming call'), answer: 'Answer it on the phone.', decline: 'Decline', noCalls: 'No calls yet. Incoming calls appear here from now on.', callHint: 'Calls are answered and made in WhatsApp itself.',
+  searchChat: 'Search in chat', media: 'Pictures', videoLink: 'Video call link', voiceLink: 'Voice call link', linkReady: 'The link is in the text field.',
+  ringing: v => (v ? 'Incoming video call' : 'Incoming call'), answer: 'Answer it on the phone.', decline: 'Decline', noCalls: 'No calls yet. Incoming calls appear here from now on.',
   callStates: { ringing: 'Incoming', accepted: 'Answered', rejected: 'Declined', missed: 'Missed' }, unknown: 'Unknown',
   photos: 'Photo or video', document: 'File', camera: 'Camera', deleteMessage: 'Delete', forAll: 'Delete for everyone', forMe: 'Delete for me', deleteHint: 'This cannot be undone.', play: 'Play', pause: 'Pause', speed: 'Speed', position: 'Position',
   wallpaper: 'Chat background', wallpapers: ['None', 'Blue', 'Green', 'Sand'],
@@ -99,11 +99,10 @@ const icon = name => {
   t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`
   return t.content.firstChild
 }
-for (const [id, name] of [['new', 'plus'], ['back', 'back'], ['read', 'check'], ['phone', 'phone'], ['attach', 'plus'], ['camera', 'camera'], ['send', 'up'], ['down', 'down'], ['search', 'search'], ['mic', 'mic'], ['ha', 'home'], ['tab-calls', 'phone'], ['tab-chats', 'chats'], ['gear', 'gear']]) $(id).prepend(icon(name))
+for (const [id, name] of [['new', 'plus'], ['back', 'back'], ['read', 'check'], ['attach', 'plus'], ['camera', 'camera'], ['send', 'up'], ['down', 'down'], ['search', 'search'], ['mic', 'mic'], ['ha', 'home'], ['tab-calls', 'phone'], ['tab-chats', 'chats'], ['gear', 'gear']]) $(id).prepend(icon(name))
 for (const [id, text] of [['tab-calls', T.calls], ['tab-chats', T.chats], ['gear', T.tabSettings]]) $(id).append(el('span', '', text))
 $('tab-chats').append(Object.assign(el('b', 'badge'), { hidden: true }))
 $('ha').ariaLabel = $('ha').title = T.haMenu
-$('phone').ariaLabel = $('phone').title = T.callMenu
 $('camera').ariaLabel = $('camera').title = T.camera
 $('down').ariaLabel = $('down').title = T.down
 

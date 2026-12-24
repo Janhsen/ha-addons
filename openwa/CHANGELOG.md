@@ -7,7 +7,7 @@
 - Auf schmalen Bildschirmen verschwindet die Titelleiste von Home Assistant (ab 2026.10). Der Haus-Knopf unten oder Wischen vom linken Rand öffnet das Menü von Home Assistant.
 - Schwebende Leiste mit Anrufen, Chats und Einstellungen. Neue Symbole, Filter für Gruppen und Entwürfe.
 - Eine gemeinsame Eingabeleiste mit Anhang, Kamera und Mikrofon. Beim Tippen auf dem Handy bekommt der Text die ganze Breite.
-- Anrufe: eingehende Anrufe erscheinen auf der Seite, als Entität und als Ereignis `openwa_call` und lassen sich ablehnen, auch aus Automationen. Liste der Anrufe ab dieser Version. Anruf-Links erstellen. Annehmen und Telefonieren geht nur in WhatsApp selbst.
+- Anrufe: eingehende Anrufe erscheinen auf der Seite, als Entität und als Ereignis `openwa_call` und lassen sich ablehnen, auch aus Automationen. Liste der Anrufe ab dieser Version. Anruf-Links erstellen.
 - Im Chat suchen, Nachrichten löschen, eigene Wiedergabe für Sprachnachrichten mit Geschwindigkeit, Chat-Hintergründe.
 
 ## 0.40.0-5
