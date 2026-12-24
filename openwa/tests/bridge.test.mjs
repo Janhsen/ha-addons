@@ -111,7 +111,7 @@ test('entities, notify and events', async () => {
   const topic = Object.values(config.cmps).find(c => c.p === 'notify').command_topic
   await broker.publishAsync(topic, 'Washing done', { qos: 1 })
   await until(() => out.includes(`SENT Robin ${C} Washing done`), 'notify message')
-  await until(() => events.some(([u, e]) => u === '/events/openwa_message' && e.account === 'Robin' && e.text === 'Answer'), 'event')
+  await until(() => events.some(([u, e]) => u === '/events/openwa_message' && e.account === 'Robin' && e.text === 'Answer' && e.latitude === 1.5), 'event')
   await until(() => topics.get(`openwa/${t}/unread`) === '6', 'new unread message')
 })
 

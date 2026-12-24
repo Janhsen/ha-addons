@@ -1,7 +1,7 @@
 const de = navigator.language.startsWith('de')
 document.documentElement.lang = de ? 'de' : 'en'
 const T = de ? {
-  haMenu: 'Home Assistant', chats: 'Chats', tabSettings: 'Einstellungen', groups: 'Gruppen', drafts: 'Entwürfe',
+  haMenu: 'Home', chats: 'Chats', tabSettings: 'Du', more: 'Mehr', allRead: n => `Alle als gelesen markieren (${n})`, archivedRow: 'Archiviert', photoTo: 'Foto aufnehmen für', openMap: 'In Karten öffnen', groups: 'Gruppen', drafts: 'Entwürfe',
   searchChat: 'Im Chat suchen', media: 'Bilder',
   photos: 'Foto oder Video', document: 'Datei', camera: 'Kamera', deleteMessage: 'Löschen', forAll: 'Für alle löschen', forMe: 'Für mich löschen', deleteHint: 'Das lässt sich nicht rückgängig machen.', play: 'Abspielen', pause: 'Pause', speed: 'Geschwindigkeit', position: 'Position',
   wallpaper: 'Chat-Hintergrund', wallpapers: ['Ohne', 'Blau', 'Grün', 'Sand'],
@@ -26,10 +26,10 @@ const T = de ? {
   wait: 'Verbindung wird aufgebaut …', link: 'QR-Code anzeigen', unlink: 'Verknüpfung trennen', sure: 'Noch einmal tippen zum Trennen',
   scan: 'Auf dem Handy: WhatsApp → Einstellungen → Verknüpfte Geräte → Gerät hinzufügen. Dann diesen Code scannen:',
   states: { sent: 'Gesendet', delivered: 'Zugestellt', read: 'Gelesen', pending: 'Wird gesendet …', failed: 'Nicht gesendet' },
-  types: { image: 'Bild', video: 'Video', audio: 'Audio', voice: 'Sprachnachricht', document: 'Dokument', sticker: 'Sticker', location: 'Standort', contact: 'Kontakt', poll: 'Umfrage', call: 'Anruf', revoked: 'Gelöschte Nachricht' },
-  other: 'Nachricht (hier nicht darstellbar)', load: 'Datei laden',
+  types: { image: 'Foto', video: 'Video', audio: 'Audio', voice: 'Sprachnachricht', document: 'Dokument', sticker: 'Sticker', location: 'Standort', contact: 'Kontakt', poll: 'Umfrage', call: 'Anruf', revoked: 'Gelöschte Nachricht' },
+  other: 'Nur am Handy sichtbar', load: 'Datei laden',
 } : {
-  haMenu: 'Home Assistant', chats: 'Chats', tabSettings: 'Settings', groups: 'Groups', drafts: 'Drafts',
+  haMenu: 'Home', chats: 'Chats', tabSettings: 'You', more: 'More', allRead: n => `Mark all as read (${n})`, archivedRow: 'Archived', photoTo: 'Take a photo for', openMap: 'Open in maps', groups: 'Groups', drafts: 'Drafts',
   searchChat: 'Search in chat', media: 'Pictures',
   photos: 'Photo or video', document: 'File', camera: 'Camera', deleteMessage: 'Delete', forAll: 'Delete for everyone', forMe: 'Delete for me', deleteHint: 'This cannot be undone.', play: 'Play', pause: 'Pause', speed: 'Speed', position: 'Position',
   wallpaper: 'Chat background', wallpapers: ['None', 'Blue', 'Green', 'Sand'],
@@ -54,8 +54,8 @@ const T = de ? {
   wait: 'Connecting …', link: 'Show QR code', unlink: 'Unlink', sure: 'Tap again to unlink',
   scan: 'On the phone: WhatsApp → Settings → Linked devices → Link a device. Then scan this code:',
   states: { sent: 'Sent', delivered: 'Delivered', read: 'Read', pending: 'Sending …', failed: 'Not sent' },
-  types: { image: 'Picture', video: 'Video', audio: 'Audio', voice: 'Voice message', document: 'Document', sticker: 'Sticker', location: 'Location', contact: 'Contact', poll: 'Poll', call: 'Call', revoked: 'Deleted message' },
-  other: 'Message (cannot be shown here)', load: 'Load file',
+  types: { image: 'Photo', video: 'Video', audio: 'Audio', voice: 'Voice message', document: 'Document', sticker: 'Sticker', location: 'Location', contact: 'Contact', poll: 'Poll', call: 'Call', revoked: 'Deleted message' },
+  other: 'Only visible on the phone', load: 'Load file',
 }
 const $ = id => document.getElementById(id)
 // All texts from WhatsApp are set as text, never as HTML.
@@ -64,6 +64,9 @@ const S = { status: null, account: null, chats: [], chat: null, msgs: [], total:
 
 // Line icons, 24 px grid.
 const ICONS = {
+  dots: '<path stroke-width="2.800" d="M6 12h.01M12 12h.01M18 12h.01"/>', map: '<path d="M12 20.500s6.500-5.700 6.500-10.500a6.500 6.500 0 00-13 0c0 4.800 6.500 10.500 6.500 10.500z"/><circle cx="12" cy="10" r="2.300"/>',
+  palette: '<circle cx="12" cy="12" r="8.300"/><path d="M12 3.700a8.300 8.300 0 010 16.600z" fill="currentColor"/>', letters: '<path d="M4 18L8.500 6.500 13 18M5.500 14.200h6M15 18l2.500-6.500L20 18M15.900 16h3.200"/>',
+  video: '<rect x="3.500" y="7" width="11.500" height="10" rx="2.800"/><path d="M15 11l5.500-3v8L15 13"/>',
   play: '<path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/>', pause: '<path d="M8.500 6v12M15.500 6v12" stroke-width="3.200"/>',
   home: '<path d="M4 11.2L12 4.5l8 6.7M6 9.8V18a1.5 1.5 0 001.5 1.5h9A1.5 1.5 0 0018 18V9.8"/><path d="M10 19.5V15a1 1 0 011-1h2a1 1 0 011 1v4.5"/>',
   chats: '<path d="M10.5 4.5c4 0 7 2.6 7 5.8s-3 5.8-7 5.8c-.8 0-1.600-.1-2.300-.3L4.500 17.300l1-3c-1.200-1-2-2.400-2-4 0-3.200 3-5.800 7-5.800z"/><path d="M19.500 11.300c.700.800 1 1.700 1 2.700 0 1.300-.600 2.400-1.600 3.300l.800 2.500-2.800-1.200c-.600.200-1.200.200-1.900.200-1.500 0-2.800-.500-3.800-1.200"/>',
@@ -92,10 +95,14 @@ const icon = name => {
   t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`
   return t.content.firstChild
 }
-for (const [id, name] of [['new', 'plus'], ['back', 'back'], ['read', 'check'], ['attach', 'plus'], ['camera', 'camera'], ['send', 'up'], ['down', 'down'], ['search', 'search'], ['mic', 'mic'], ['ha', 'home'], ['tab-chats', 'chats'], ['gear', 'gear']]) $(id).prepend(icon(name))
-for (const [id, text] of [['tab-chats', T.chats], ['gear', T.tabSettings]]) $(id).append(el('span', '', text))
+for (const [id, name] of [['new', 'plus'], ['more', 'dots'], ['cam', 'camera'], ['back', 'back'], ['read', 'check'], ['attach', 'plus'], ['camera', 'camera'], ['send', 'up'], ['down', 'down'], ['search', 'search'], ['mic', 'mic'], ['ha', 'home'], ['tab-chats', 'chats']]) $(id).prepend(icon(name))
+for (const [id, text] of [['ha', T.haMenu], ['tab-chats', T.chats], ['gear', T.tabSettings]]) $(id).append(el('span', '', text))
 $('tab-chats').append(Object.assign(el('b', 'badge'), { hidden: true }))
-$('ha').ariaLabel = $('ha').title = T.haMenu
+$('ha').title = 'Home Assistant'
+$('more').ariaLabel = $('more').title = T.more
+if (!matchMedia('(pointer: coarse)').matches) $('cam').hidden = true
+$('cam').ariaLabel = $('cam').title = T.camera
+$('mini').textContent = T.chats
 $('camera').ariaLabel = $('camera').title = T.camera
 $('down').ariaLabel = $('down').title = T.down
 
@@ -122,33 +129,40 @@ function slide(node, from) {
 if (parent !== window) {
   const css = document.documentElement.style
   const ask = kioskMode => parent.postMessage({ type: 'home-assistant/subscribe-properties', handleSafeArea: true, kioskMode }, '*')
-  let kiosk = false
-  for (const side of ['t', 'r', 'b', 'l']) css.setProperty(`--sa${side}`, '0px')
+  let narrow = false, insets = {}, tries = 0
+  const top = () => { try { return window.frameElement.getBoundingClientRect().top } catch { return 0 } }
+  // With a title bar above the frame the upper space is already used.
+  const area = () => {
+    for (const side of ['top', 'right', 'bottom', 'left']) css.setProperty(`--sa${side[0]}`, /^[\d.]+px$/.test(insets[side] ?? '') && !(side === 'top' && top() > 0) ? insets[side] : '0px')
+  }
+  // Home Assistant brings the title bar back after a while in the background, so this is checked again and again.
+  const hideBar = () => {
+    area()
+    if (document.hidden || !narrow) return
+    if (top() <= 0) { tries = 0; return }
+    if (tries++ > 4) return
+    parent.postMessage({ type: 'home-assistant/unsubscribe-properties' }, '*')
+    ask(true)
+  }
+  area()
   addEventListener('message', e => {
     if (e.source !== parent || e.data?.type !== 'home-assistant/properties') return
-    $('ha').hidden = e.data.narrow !== true
-    const now = e.data.narrow === true
-    if (now !== kiosk) {
-      kiosk = now
-      if (!now) parent.postMessage({ type: 'home-assistant/unsubscribe-properties' }, '*')
-      ask(now)
-    }
-    const area = () => {
-      // With a title bar above the frame the upper space is already used.
-      let top = 0
-      try { top = window.frameElement.getBoundingClientRect().top } catch { /* other origin */ }
-      for (const side of ['top', 'right', 'bottom', 'left']) {
-        const v = e.data.safeAreaInsets?.[side]
-        css.setProperty(`--sa${side[0]}`, /^[\d.]+px$/.test(v ?? '') && !(side === 'top' && top > 0) ? v : '0px')
-      }
+    const before = narrow
+    narrow = e.data.narrow === true
+    insets = e.data.safeAreaInsets ?? {}
+    $('ha').hidden = !narrow
+    if (narrow !== before) {
+      tries = 0
+      if (!narrow) parent.postMessage({ type: 'home-assistant/unsubscribe-properties' }, '*')
+      ask(narrow)
     }
     area()
-    // The title bar leaves only after this message.
-    setTimeout(area, 300)
   })
   ask(false)
+  addEventListener('resize', area)
+  for (const [target, name] of [[document, 'visibilitychange'], [window, 'pageshow'], [window, 'focus']]) target.addEventListener(name, () => { tries = 0; setTimeout(hideBar, 300) })
+  setInterval(hideBar, 1500)
   $('ha').onclick = () => parent.postMessage({ type: 'home-assistant/toggle-menu' }, '*')
-  addEventListener('pagehide', () => parent.postMessage({ type: 'home-assistant/unsubscribe-properties' }, '*'))
 }
 
 async function get(path) {
@@ -164,7 +178,9 @@ async function post(path, body) {
 }
 const url = (action, query) => `accounts/${S.account}/${action}${query ? '?' + new URLSearchParams(query) : ''}`
 const current = () => S.status?.accounts.find(a => a.name === S.account)
-const nameOf = c => c.name || (c.phone ? '+' + String(c.phone).replace(/\D/g, '') : c.id.endsWith('@c.us') ? '+' + c.id.split('@')[0] : c.id.split('@')[0])
+/** Country code and network apart, for numbers whose pattern is certain. */
+const phoneText = p => '+' + String(p).replace(/\D/g, '').replace(/^(49)(1[567]\d)(\d+)$/, '$1 $2 $3').replace(/^(1)(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3 $4')
+const nameOf = c => c.name || (c.phone ? phoneText(c.phone) : c.id.endsWith('@c.us') ? phoneText(c.id.split('@')[0]) : c.id.split('@')[0])
 // One person can have two ids, see mergeChats in lib.mjs.
 const sameChat = (c, id) => c.id === id || !!c.aliases?.includes(id)
 const date = t => new Date(t * 1000)
@@ -175,7 +191,7 @@ const dayText = t => {
   return date(t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
 }
 const clock = t => date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
-const shortTime = t => !t ? '' : dayText(t) === T.today ? clock(t) : date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'numeric', year: '2-digit' })
+const shortTime = t => !t ? '' : dayText(t) === T.today ? clock(t) : dayText(t) === T.yesterday ? T.yesterday : t * 1000 > new Date().setHours(0, 0, 0, 0) - 6 * 86400000 ? date(t).toLocaleDateString(undefined, { weekday: 'long' }) : date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'numeric', year: '2-digit' })
 
 function notice(text) { $('notice').textContent = text ?? ''; $('notice').hidden = !text }
 
@@ -208,17 +224,35 @@ function face(c, place) {
   return faces.get(id)
 }
 
+/** One or two ticks, blue when read. */
+function tickOf(status) {
+  const i = el('span', status === 'read' ? 'state-tick seen' : 'state-tick')
+  i.role = 'img'
+  i.ariaLabel = i.title = T.states[status]
+  i.append(icon({ sent: 'check', delivered: 'checks', read: 'checks', pending: 'clock' }[status] ?? 'clock'))
+  return i
+}
+
 function chatButton(c, last, time) {
   const unread = c.unreadCount > 0 && last == null
   const b = el('button', unread ? 'chat unread' : 'chat')
   b.ariaCurrent = String(c.id === S.chat?.id)
-  const preview = el('span', 'preview', last ?? (c.lastMessage || (T.types[c.lastMessageType] ?? (c.lastMessageType ? T.other : ''))))
+  const preview = el('span', 'preview')
   const draft = S.drafts[c.id]
-  if (draft && last == null && c.id !== S.chat?.id) preview.replaceChildren(el('span', 'draft', T.draft), draft)
-  const when = el('span', 'when', shortTime(time ?? c.timestamp))
-  if (last == null) for (const [on, name, label] of [[c.muted, 'mute', T.mute], [c.pinned, 'pin', T.pinned]]) if (on) { const i = icon(name); i.role = 'img'; i.ariaLabel = label; when.prepend(i) }
-  b.append(face(c, last == null ? 'list' : `hit${time}`), el('span', 'name', nameOf(c)), when, preview)
-  if (unread) b.append(el('span', 'count', c.unreadCount))
+  if (last != null) preview.append(last)
+  else if (draft && c.id !== S.chat?.id) preview.append(el('span', 'draft', T.draft), draft)
+  else {
+    const kind = c.lastMessageType
+    if (c.last?.out && T.states[c.last.status]) preview.append(tickOf(c.last.status))
+    if (c.isGroup && (c.last?.out || c.last?.author)) preview.append(`${c.last.out ? T.you : c.last.author}: `)
+    const sign = { image: 'camera', video: 'video', voice: 'mic', audio: 'mic', document: 'file', location: 'map', contact: 'user' }[kind]
+    if (sign) preview.append(icon(sign))
+    preview.append(c.lastMessage || (T.types[kind] ?? (kind ? T.other : '')))
+  }
+  const marks = el('span', 'marks')
+  if (last == null) for (const [on, name, label] of [[c.muted, 'mute', T.mute], [c.pinned, 'pin', T.pinned]]) if (on) { const i = icon(name); i.role = 'img'; i.ariaLabel = label; marks.append(i) }
+  if (unread) marks.append(el('span', 'count', c.unreadCount))
+  b.append(face(c, last == null ? 'list' : `hit${time}`), el('span', 'name', nameOf(c)), el('span', 'when', shortTime(time ?? c.timestamp)), preview, marks)
   b.onclick = () => openChat(c)
   if (last != null) return b
   const row = el('div', 'swipe')
@@ -229,12 +263,21 @@ function chatButton(c, last, time) {
 }
 
 const hasDraft = c => !!S.drafts[c.id] && c.id !== S.chat?.id
+/** The own picture in the bar, as long as the account does not change. */
+function drawSelf() {
+  const a = current(), key = `${a.name} ${a.phone}`
+  if ($('gear').dataset.key === key) return
+  $('gear').dataset.key = key
+  $('gear').querySelector('.face')?.remove()
+  $('gear').prepend(face(ownChat(a), 'bar'))
+}
+
 function drawChips() {
-  const chips = [[T.all, 'all'], [T.unread, 'unread'], [T.groups, 'groups']]
+  const chips = [[T.all, 'all'], [T.unread, 'unread', S.chats.filter(c => !c.archived && c.unreadCount > 0).length], [T.groups, 'groups']]
   if (S.chats.some(hasDraft) || S.view === 'drafts') chips.push([T.drafts, 'drafts'])
-  if (S.chats.some(c => c.archived) || S.view === 'archive') chips.push([T.archived, 'archive'])
-  $('chips').replaceChildren(...chips.map(([text, value]) => {
-    const b = el('button', 'chip', text)
+  if (S.view === 'archive') chips.push([T.archivedRow, 'archive'])
+  $('chips').replaceChildren(...chips.map(([text, value, n]) => {
+    const b = el('button', 'chip', n ? `${text} ${n}` : text)
     b.type = 'button'
     b.ariaPressed = String(S.view === value)
     b.onclick = () => { S.view = value; drawChats() }
@@ -253,6 +296,14 @@ function drawChats() {
   const q = $('q').value.trim().toLowerCase()
   const shown = c => q ? nameOf(c).toLowerCase().includes(q) : S.view === 'archive' ? c.archived : !c.archived && { all: true, unread: c.unreadCount > 0, groups: c.isGroup, drafts: hasDraft(c) }[S.view]
   const rows = S.chats.filter(shown).sort((a, b) => (b.pinned - a.pinned) || (b.timestamp - a.timestamp)).map(c => chatButton(c))
+  const stored = S.chats.filter(c => c.archived)
+  if (!q && S.view === 'all' && stored.length) {
+    const b = el('button', 'chat stored')
+    b.type = 'button'
+    b.append(icon('box'), el('span', 'name', T.archivedRow), el('span', 'when', stored.length))
+    b.onclick = () => { S.view = 'archive'; drawChats(); $('scroll').scrollTop = 0 }
+    rows.unshift(b)
+  }
   if (q && S.hits?.length) {
     rows.push(el('h2', 'divider', T.inMessages))
     rows.push(...S.hits.map(h => chatButton(S.chats.find(c => sameChat(c, h.chat)) ?? { id: h.chat }, h.text, h.time)))
@@ -340,19 +391,20 @@ function textNode(text) {
   return box
 }
 
-/** Time and state under the last message of a run. */
+/** A shared location opens the map app of the device. Nothing is loaded from a map service. */
+function placeCard(m) {
+  const name = m.place.name || T.types.location
+  const a = Object.assign(el('a', 'bubble place'), { href: `https://maps.apple.com/?ll=${m.place.lat},${m.place.lon}&q=${encodeURIComponent(name)}`, target: '_blank', rel: 'noopener noreferrer' })
+  const text = el('span', '', name)
+  text.append(el('span', 'soft', T.openMap))
+  a.append(icon('map'), text, meta(m))
+  return a
+}
+
+/** Time and state, inside the bubble. */
 function meta(m) {
   const box = el('div', 'meta', (m.edited ? `${T.edited} · ` : '') + clock(m.time))
-  if (m.out && T.states[m.status]) {
-    const name = { sent: 'check', delivered: 'checks', read: 'checks', pending: 'clock' }[m.status]
-    if (name) {
-      const i = el('span', m.status === 'read' ? 'seen' : '')
-      i.role = 'img'
-      i.ariaLabel = i.title = T.states[m.status]
-      i.append(icon(name))
-      box.append(i)
-    } else { box.classList.add('bad'); box.append(T.states[m.status]) }
-  }
+  if (m.out && m.status === 'failed') { box.classList.add('bad'); box.append(T.states.failed) } else if (m.out && T.states[m.status]) box.append(tickOf(m.status))
   return box
 }
 
@@ -396,27 +448,40 @@ function drawMessages(stick) {
     if (m.id === S.divider) nodes.push(el('div', 'new', T.fresh))
     const group = S.chat.isGroup && !m.out
     const row = el('div', `row${m.out ? ' out' : ''}${group ? ' group' : ''}${joined(before, m) ? '' : ' first'}${joined(m, after) ? '' : ' ends'}${known.size && !known.has(m.id) && !m.out ? ' fresh' : ''}`)
-    if (group && m.author && !joined(before, m)) row.append(el('div', 'author', m.author))
     if (group && !joined(m, after)) { const f = el('span', 'face', initials(m.author ?? '')); f.ariaHidden = 'true'; if (!f.textContent) f.append(icon('user')); row.append(f) }
-    if (m.quote != null) row.append(el('div', 'quote', m.quote || T.other))
+    // The writer and the quoted message belong to the bubble, or stand above a picture.
+    const above = []
+    if (group && m.author && !joined(before, m)) { const a = el('div', 'author', m.author); a.dataset.colour = [...m.author].reduce((n, x) => n + x.codePointAt(0), 0) % 6; above.push(a) }
+    if (m.quote != null) above.push(el('div', 'quote', m.quote || T.other))
     const file = media(m)
     if (file) { file.classList.add('file'); row.append(file) }
     if (m.text) {
       const big = !file && emoji.test(m.text)
       const bubble = el('div', big ? 'big' : 'bubble')
+      if (!big && !file) bubble.append(...above)
+      else row.prepend(...above)
       bubble.append(textNode(m.text))
+      if (!big) bubble.append(meta(m))
       row.append(bubble)
-    } else if (!file) row.append(el('div', 'bubble note', T.types[m.type] ?? T.other))
-    // The time of a single message appears on tap; screen readers always get it.
+      if (big) row.append(meta(m))
+    } else if (m.place) row.append(placeCard(m))
+    else if (!file) {
+      const bubble = el('div', 'bubble')
+      bubble.append(...above, el('span', 'note', T.types[m.type] ?? T.other), meta(m))
+      row.append(bubble)
+    } else {
+      row.prepend(...above)
+      const t = meta(m)
+      if (file.matches('img, video')) t.classList.add('over')
+      row.append(t)
+    }
     if (m.reactions.length) {
       row.classList.add('reacted')
       const n = m.reactions.length
       row.append(el('div', 'reactions', [...new Set(m.reactions)].join('') + (n > 1 ? ` ${n}` : '')))
     }
-    if (!joined(m, after) || m.status === 'failed' || m.edited) row.append(meta(m))
     row.tabIndex = 0
     row.dataset.id = m.id
-    row.title = row.dataset.time = clock(m.time)
     if (S.status.allow_send) swipeable(row, { right: () => reply(m), max: 64 })
     row.onclick = e => { if (!e.target.closest('a, video, audio, .player') && !getSelection().toString()) messageMenu(m, row) }
     row.onkeydown = e => { if (e.key === 'Enter' && e.target === row) messageMenu(m, row) }
@@ -470,7 +535,7 @@ function openChat(c) {
   $('text').oninput()
   if (!c) return drawChats()
   $('title').textContent = nameOf(c)
-  $('sub').textContent = c.isGroup ? T.group : c.phone && c.name ? '+' + String(c.phone).replace(/\D/g, '') : ''
+  $('sub').textContent = c.isGroup ? T.group : c.phone && c.name ? phoneText(c.phone) : ''
   $('sub').hidden = !$('sub').textContent
   $('face').replaceChildren(face(c, 'head'))
   $('read').hidden = !(c.unreadCount > 0)
@@ -516,6 +581,7 @@ async function tick() {
     }
     const account = S.account
     drawTabs()
+    drawSelf()
     drawPanels()
     notice(current().connected || S.settings ? '' : T.offHint)
     if (S.settings) return
@@ -525,6 +591,7 @@ async function tick() {
     if (S.loadedFor !== account) { S.loadedFor = account; S.templates = await get(url('templates')).catch(() => []) }
     const c = S.chat && list.find(c => sameChat(c, S.chat.id))
     if (c) { S.chat = c; $('read').hidden = !(c.unreadCount > 0) }
+    $('cam').disabled = !S.status.allow_send
     drawChats()
     if (S.chat) await loadMessages()
   } catch { notice(T.lost) } finally { busy = false }
@@ -556,7 +623,7 @@ new ResizeObserver(() => {
   $('thread').style.setProperty('--foot', `${$('compose').offsetHeight}px`)
   if (end) m.scrollTop = m.scrollHeight
 }).observe($('compose'))
-$('scroll').onscroll = () => $('list').classList.toggle('scrolled', $('scroll').scrollTop > 12)
+$('scroll').onscroll = () => $('list').classList.toggle('scrolled', $('scroll').scrollTop > 40)
 $('down').onclick = () => $('messages').scrollTo({ top: $('messages').scrollHeight, behavior: calm() ? 'auto' : 'smooth' })
 $('messages').onscroll = () => { const m = $('messages'); $('down').hidden = m.scrollHeight - m.scrollTop - m.clientHeight < 240 }
 $('back').onclick = () => openChat(null)

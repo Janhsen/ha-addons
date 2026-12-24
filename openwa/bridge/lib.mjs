@@ -255,6 +255,26 @@ export function clientKey(o, sessionIds) {
   }
 }
 
+/** Who wrote the last message of a chat, and how far it got. */
+export function addState(list, messages) {
+  const last = new Map()
+  for (const m of messages ?? []) if (!((last.get(m.chatId)?.timestamp ?? 0) >= m.timestamp)) last.set(m.chatId, m)
+  return list.map(c => {
+    const m = [c.id, ...(c.aliases ?? [])].map(id => last.get(id)).filter(Boolean).sort((a, b) => b.timestamp - a.timestamp)[0]
+    // An older stored message says nothing about the newer one of the list.
+    if (!m || Math.abs(m.timestamp - c.timestamp) > 2) return c
+    const v = viewMessage(m)
+    return { ...c, last: { out: v.out, status: v.status, author: c.isGroup && !v.out ? v.author : null } }
+  })
+}
+
+/** Coordinates of a shared location. */
+export function placeOf(m) {
+  const { latitude: lat, longitude: lon, description, address } = m.location ?? {}
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null
+  return { lat, lon, name: String(description || address || '').slice(0, 200), time: m.timestamp ?? Math.floor(Date.now() / 1000) }
+}
+
 /** Home Assistant event data for a received message. */
 export function messageEvent(account, m) {
   return {
@@ -267,6 +287,7 @@ export function messageEvent(account, m) {
     is_group: m.isGroup === true,
     message_id: m.id,
     timestamp: m.timestamp ?? null,
+    ...(placeOf(m) ? { latitude: m.location.latitude, longitude: m.location.longitude } : {}),
   }
 }
 

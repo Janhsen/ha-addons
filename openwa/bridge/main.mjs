@@ -7,7 +7,7 @@ import { createServer, request as httpRequest } from 'node:http'
 import { createInterface } from 'node:readline'
 import {
   allowedTools, chatAllowed, chatId, chatInfo, clientKey, gatewayEnv, inlineMedia, mergeChats, messageEvent, outgoingFile, parseCommand, pictureAllowed, readOptions, readTemplates,
-  refuse, requestUser, rpcAnswer, sameSecret, viewMessage, visibleAccounts,
+  refuse, requestUser, rpcAnswer, sameSecret, viewMessage, visibleAccounts, addState, placeOf,
 } from './lib.mjs'
 import { startMqtt } from './mqtt.mjs'
 
@@ -184,7 +184,20 @@ async function accountStatus(name, id) {
   const s = await api('GET', `/sessions/${id}`)
   let qr = null
   if (s.status === 'qr_ready') qr = (await api('GET', `/sessions/${id}/qr`).catch(() => null))?.qrCode ?? null
-  return { name, id, status: s.status, connected: s.status === 'ready', qr, error: s.lastError ?? null }
+  return { name, id, status: s.status, connected: s.status === 'ready', phone: String(s.phone ?? '').replace(/\D/g, '') || null, push: s.pushName ?? null, qr, error: s.lastError ?? null }
+}
+
+// OpenWA stores a shared location without its coordinates; only the event of the new message has them.
+const placeFile = `${DATA}/.bridge-places.json`
+let places = {}
+try { places = JSON.parse(readFileSync(placeFile, 'utf8')) } catch { /* none yet */ }
+function keepPlace(account, m) {
+  const place = placeOf(m)
+  if (!place || !m.id) return
+  const oldest = options.retentionDays ? Date.now() / 1000 - options.retentionDays * 86400 : 0
+  const list = Object.entries({ ...places[account], [m.id]: place }).filter(([, p]) => p.time > oldest)
+  places[account] = Object.fromEntries(list.slice(-500))
+  writeFileSync(placeFile, JSON.stringify(places), { mode: 0o600 })
 }
 
 const guard = handler => (req, res) => handler(req, res).catch(e => {
@@ -208,6 +221,15 @@ async function chats(account) {
   const list = (await api('GET', `/sessions/${sessions.get(account)}/chats?limit=1000`)).filter(c => ['individual', 'group'].includes(c.kind))
   for (const c of list) if (!c.phone && c.id.endsWith('@lid')) c.phone = await phoneOf(account, c.id) ?? undefined
   return mergeChats(list).filter(c => chatAllowed(options, c))
+}
+
+/** The chat list knows neither who wrote last nor the state; the newest stored messages do. */
+async function chatsWithState(account, key) {
+  const [list, recent] = await Promise.all([
+    chats(account),
+    api('GET', `/sessions/${sessions.get(account)}/messages?limit=100&orderBy=timestamp`, null, key).catch(() => ({ messages: [] })),
+  ])
+  return addState(list, recent.messages)
 }
 
 const chatParam = value => {
@@ -266,7 +288,7 @@ async function accountRequest(req, res, account, action, query) {
   const id = sessions.get(account)
   const key = await scopedKey([account])
   if (req.method === 'GET') {
-    if (action === 'chats') return reply(res, 200, await chats(account))
+    if (action === 'chats') return reply(res, 200, await chatsWithState(account, key))
     if (action === 'messages') {
       const chat = chatParam(query.get('chat'))
       const offset = Math.max(0, Number.parseInt(query.get('offset') ?? '0', 10) || 0)
@@ -277,7 +299,7 @@ async function accountRequest(req, res, account, action, query) {
         list = await api('GET', `/sessions/${id}/messages/${encodeURIComponent(chat)}/history?limit=50`, null, key).catch(() => [])
         list.sort((a, b) => b.timestamp - a.timestamp)
       }
-      return reply(res, 200, { total: r.total, messages: list.map(viewMessage) })
+      return reply(res, 200, { total: r.total, messages: list.map(m => { const v = viewMessage(m); return { ...v, place: places[account]?.[v.id] ?? null } }) })
     }
     if (action === 'search') {
       const q = new URLSearchParams({ q: String(query.get('q') ?? '').slice(0, 200), sessionId: id, limit: '50' })
@@ -435,9 +457,11 @@ createServer(guard(async (req, res) => {
     await fire('openwa_status', { account, status: hook.data?.status ?? null })
     mqtt?.refresh(account)
   } else if (hook.event === 'message.received' && !options.messageEvents) {
+    keepPlace(account, hook.data ?? {})
     mqtt?.refresh(account)
   } else if (hook.event === 'message.received' && !hook.data?.fromMe && !hook.data?.isStatusBroadcast) {
     mqtt?.refresh(account)
+    keepPlace(account, hook.data ?? {})
     const e = messageEvent(account, hook.data ?? {})
     if (!options.allowedChats.length || chatAllowed(options, { id: e.chat_id, phone: hook.data.senderPhone && !e.is_group ? hook.data.senderPhone : null })) await fire('openwa_message', e)
   }
