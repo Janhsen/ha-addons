@@ -6,32 +6,38 @@
 <link rel="stylesheet" href="page.css">
 <body>
 <p id="notice" role="status" hidden></p>
+<div id="call" role="alert" hidden></div>
 <main id="app">
   <section id="list">
-    <header>
-      <h1 id="heading"></h1>
-      <button id="new" class="ib" type="button"></button>
-      <button id="gear" class="ib" type="button" aria-pressed="false"></button>
-    </header>
-    <nav id="tabs" class="seg" role="tablist"></nav>
-    <div id="search"><input id="q" type="search" autocomplete="off"></div>
-    <div id="chips"></div>
-    <div id="chats"></div>
+    <div id="scroll">
+      <header>
+        <h1 id="heading"></h1>
+        <button id="new" class="ib main-ib" type="button"></button>
+      </header>
+      <nav id="tabs" class="seg" role="tablist"></nav>
+      <div id="search"><input id="q" type="search" autocomplete="off"></div>
+      <div id="chips"></div>
+      <div id="chats"></div>
+    </div>
   </section>
   <section id="thread" hidden>
     <div id="head">
       <button id="back" class="ib glass" type="button"></button>
-      <button id="who" class="glass" type="button"><span id="face"></span><span><span id="title"></span><span id="sub"></span></span></button>
-      <button id="read" class="glass" type="button" hidden></button>
+      <button id="who" class="glass" type="button" aria-haspopup="dialog"><span id="face"></span><span><span id="title"></span><span id="sub"></span></span></button>
+      <button id="read" class="ib glass" type="button" hidden></button>
+      <button id="phone" class="ib glass" type="button"></button>
     </div>
-    <div id="log"><div id="messages" role="log"></div><button id="down" class="ib glass" type="button" hidden></button></div>
+    <div id="messages" role="log"></div>
+    <button id="down" class="ib glass" type="button" hidden></button>
     <form id="compose">
-      <div id="draft" hidden></div>
       <input id="file" type="file" hidden>
-      <button id="attach" class="ib glass" type="button"></button>
+      <input id="photo" type="file" accept="image/*,video/*" hidden>
+      <input id="shot" type="file" accept="image/*" capture="environment" hidden>
       <div id="field" class="glass">
-        <button id="tpl" class="in" type="button"></button>
+        <div id="draft" hidden></div>
+        <button id="attach" class="in" type="button"></button>
         <textarea id="text" rows="1" maxlength="4096"></textarea>
+        <button id="camera" class="in" type="button"></button>
         <button id="mic" class="in" type="button" hidden></button>
         <button id="send" type="submit"></button>
       </div>
@@ -40,8 +46,17 @@
     </form>
   </section>
   <section id="empty"></section>
-  <section id="account" hidden></section>
-  <section id="info" hidden></section>
+  <section id="calls" class="page" hidden></section>
+  <section id="account" class="page" hidden></section>
+  <section id="info" class="page" hidden></section>
+  <div id="dock">
+    <button id="ha" class="ib glass" type="button" hidden></button>
+    <nav id="bar" class="glass">
+      <button id="tab-calls" type="button"></button>
+      <button id="tab-chats" type="button"></button>
+      <button id="gear" type="button"></button>
+    </nav>
+  </div>
 </main>
 <script src="page.js"></script>
 <script src="panels.js"></script>

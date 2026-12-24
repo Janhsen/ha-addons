@@ -1,10 +1,16 @@
 const de = navigator.language.startsWith('de')
 document.documentElement.lang = de ? 'de' : 'en'
 const T = de ? {
+  haMenu: 'Home Assistant', chats: 'Chats', calls: 'Anrufe', tabSettings: 'Einstellungen', groups: 'Gruppen', drafts: 'Entwürfe',
+  searchChat: 'Im Chat suchen', media: 'Bilder', openPhone: 'In WhatsApp öffnen', videoLink: 'Link für Videoanruf', voiceLink: 'Link für Sprachanruf', linkReady: 'Der Link steht im Textfeld.', callMenu: 'Anrufen',
+  ringing: v => (v ? 'Eingehender Videoanruf' : 'Eingehender Anruf'), answer: 'Annehmen geht nur am Handy.', decline: 'Ablehnen', noCalls: 'Noch keine Anrufe. Hier erscheinen eingehende Anrufe ab jetzt.', callHint: 'Anrufe annehmen und führen geht nur in WhatsApp selbst.',
+  callStates: { ringing: 'Eingehend', accepted: 'Angenommen', rejected: 'Abgelehnt', missed: 'Verpasst' }, unknown: 'Unbekannt',
+  photos: 'Foto oder Video', document: 'Datei', camera: 'Kamera', deleteMessage: 'Löschen', forAll: 'Für alle löschen', forMe: 'Für mich löschen', deleteHint: 'Das lässt sich nicht rückgängig machen.', play: 'Abspielen', pause: 'Pause', speed: 'Geschwindigkeit', position: 'Position',
+  wallpaper: 'Chat-Hintergrund', wallpapers: ['Ohne', 'Blau', 'Grün', 'Sand'],
   newChat: 'Neuer Chat', number: 'Nummer mit Ländervorwahl, z. B. +49 …', open: 'Chat öffnen', notFound: 'Diese Nummer ist nicht bei WhatsApp.', badNumber: 'Bitte eine Nummer mit Ländervorwahl eingeben.', numberHint: 'WhatsApp wird erst beim Tippen auf „Chat öffnen“ gefragt.',
   forward: 'Weiterleiten', forwardTo: n => (n ? `An ${n} ${n === 1 ? 'Chat' : 'Chats'} senden` : 'Chats auswählen'), forwarded: 'Weitergeleitet.', forwardMax: 'Höchstens 5 Chats auf einmal.', forwardFailed: names => `Nicht weitergeleitet an: ${names}`,
   editMessage: 'Bearbeiten', editing: 'Bearbeiten: ', edited: 'bearbeitet', block: 'Kontakt blockieren', unblock: 'Blockierung aufheben', blockSure: 'Noch einmal tippen zum Blockieren',
-  heading: 'Nachrichten', info: 'Kontaktinfo', close: 'Schließen', account: 'Konto', look: 'Darstellung', theme: 'Farben', auto: 'System', light: 'Hell', dark: 'Dunkel', size: 'Schrift', sizes: ['Normal', 'Groß', 'Größer'],
+  heading: 'Chats', info: 'Kontaktinfo', close: 'Schließen', account: 'Konto', look: 'Darstellung', theme: 'Farben', auto: 'System', light: 'Hell', dark: 'Dunkel', size: 'Schrift', sizes: ['Normal', 'Groß', 'Größer'],
   templates: 'Textvorlagen', newTemplate: 'Neue Vorlage', tplName: 'Name', tplText: 'Text', save: 'Speichern', cancel: 'Abbrechen', edit: 'Vorlagen bearbeiten', noTemplates: 'Noch keine Vorlagen.', del: 'Löschen',
   app: 'App', sending: 'Senden', on: 'erlaubt', no: 'aus', mediaRow: 'Bilder und Dateien', stored: 'werden gespeichert', notStored: 'werden nicht gespeichert', keep: 'Nachrichten behalten', forever: 'unbegrenzt', days: n => `${n} Tage`, appHint: 'Diese Werte ändert ein Administrator in der Konfiguration der App.',
   pin: 'Anheften', unpin: 'Lösen', archive: 'Archivieren', unarchive: 'Aus Archiv holen', archived: 'Archiv', mute: 'Stumm', unmute: 'Stumm aus', markUnread: 'Als ungelesen markieren', chatMenu: 'Chatmenü', chat: 'Chat', pinned: 'Angeheftet', archivedOn: 'Archiviert', syncHint: 'Gilt auch auf dem Handy.',
@@ -18,17 +24,23 @@ const T = de ? {
   noHits: 'Nichts gefunden.', inMessages: 'In Nachrichten', noMessages: 'Keine Nachrichten gespeichert.',
   older: 'Ältere anzeigen', write: 'Nachricht schreiben', send: 'Senden', sendOff: 'Senden ist in der App ausgeschaltet.',
   read: 'Gelesen', back: 'Zurück zur Liste', you: 'Du', group: 'Gruppe', failed: 'Nicht gesendet: ',
-  today: 'Heute', yesterday: 'Gestern', ok: 'Verbunden', off: 'Nicht verbunden', offHint: 'Dieses Konto ist nicht verbunden. Öffne oben rechts die Einstellungen.',
+  today: 'Heute', yesterday: 'Gestern', ok: 'Verbunden', off: 'Nicht verbunden', offHint: 'Dieses Konto ist nicht verbunden. Öffne die Einstellungen.',
   wait: 'Verbindung wird aufgebaut …', link: 'QR-Code anzeigen', unlink: 'Verknüpfung trennen', sure: 'Noch einmal tippen zum Trennen',
   scan: 'Auf dem Handy: WhatsApp → Einstellungen → Verknüpfte Geräte → Gerät hinzufügen. Dann diesen Code scannen:',
   states: { sent: 'Gesendet', delivered: 'Zugestellt', read: 'Gelesen', pending: 'Wird gesendet …', failed: 'Nicht gesendet' },
   types: { image: 'Bild', video: 'Video', audio: 'Audio', voice: 'Sprachnachricht', document: 'Dokument', sticker: 'Sticker', location: 'Standort', contact: 'Kontakt', poll: 'Umfrage', call: 'Anruf', revoked: 'Gelöschte Nachricht' },
   other: 'Nachricht (hier nicht darstellbar)', load: 'Datei laden',
 } : {
+  haMenu: 'Home Assistant', chats: 'Chats', calls: 'Calls', tabSettings: 'Settings', groups: 'Groups', drafts: 'Drafts',
+  searchChat: 'Search in chat', media: 'Pictures', openPhone: 'Open in WhatsApp', videoLink: 'Video call link', voiceLink: 'Voice call link', linkReady: 'The link is in the text field.', callMenu: 'Call',
+  ringing: v => (v ? 'Incoming video call' : 'Incoming call'), answer: 'Answer it on the phone.', decline: 'Decline', noCalls: 'No calls yet. Incoming calls appear here from now on.', callHint: 'Calls are answered and made in WhatsApp itself.',
+  callStates: { ringing: 'Incoming', accepted: 'Answered', rejected: 'Declined', missed: 'Missed' }, unknown: 'Unknown',
+  photos: 'Photo or video', document: 'File', camera: 'Camera', deleteMessage: 'Delete', forAll: 'Delete for everyone', forMe: 'Delete for me', deleteHint: 'This cannot be undone.', play: 'Play', pause: 'Pause', speed: 'Speed', position: 'Position',
+  wallpaper: 'Chat background', wallpapers: ['None', 'Blue', 'Green', 'Sand'],
   newChat: 'New chat', number: 'Number with country code, e.g. +49 …', open: 'Open chat', notFound: 'This number is not on WhatsApp.', badNumber: 'Please enter a number with country code.', numberHint: 'WhatsApp is only asked when you tap "Open chat".',
   forward: 'Forward', forwardTo: n => (n ? `Send to ${n} ${n === 1 ? 'chat' : 'chats'}` : 'Select chats'), forwarded: 'Forwarded.', forwardMax: 'At most 5 chats at once.', forwardFailed: names => `Not forwarded to: ${names}`,
   editMessage: 'Edit', editing: 'Edit: ', edited: 'edited', block: 'Block contact', unblock: 'Unblock', blockSure: 'Tap again to block',
-  heading: 'Messages', info: 'Contact info', close: 'Close', account: 'Account', look: 'Appearance', theme: 'Colours', auto: 'System', light: 'Light', dark: 'Dark', size: 'Text size', sizes: ['Normal', 'Large', 'Extra large'],
+  heading: 'Chats', info: 'Contact info', close: 'Close', account: 'Account', look: 'Appearance', theme: 'Colours', auto: 'System', light: 'Light', dark: 'Dark', size: 'Text size', sizes: ['Normal', 'Large', 'Extra large'],
   templates: 'Text templates', newTemplate: 'New template', tplName: 'Name', tplText: 'Text', save: 'Save', cancel: 'Cancel', edit: 'Edit templates', noTemplates: 'No templates yet.', del: 'Delete',
   app: 'App', sending: 'Sending', on: 'allowed', no: 'off', mediaRow: 'Pictures and files', stored: 'are stored', notStored: 'are not stored', keep: 'Keep messages', forever: 'without limit', days: n => `${n} days`, appHint: 'An administrator changes these values in the configuration of the app.',
   pin: 'Pin', unpin: 'Unpin', archive: 'Archive', unarchive: 'Take out of the archive', archived: 'Archive', mute: 'Mute', unmute: 'Unmute', markUnread: 'Mark as unread', chatMenu: 'Chat menu', chat: 'Chat', pinned: 'Pinned', archivedOn: 'Archived', syncHint: 'Also applies on the phone.',
@@ -42,7 +54,7 @@ const T = de ? {
   noHits: 'Nothing found.', inMessages: 'In messages', noMessages: 'No stored messages.',
   older: 'Show older', write: 'Write a message', send: 'Send', sendOff: 'Sending is switched off in the app.',
   read: 'Mark read', back: 'Back to the list', you: 'You', group: 'Group', failed: 'Not sent: ',
-  today: 'Today', yesterday: 'Yesterday', ok: 'Connected', off: 'Not connected', offHint: 'This account is not connected. Open the settings at the top right.',
+  today: 'Today', yesterday: 'Yesterday', ok: 'Connected', off: 'Not connected', offHint: 'This account is not connected. Open the settings.',
   wait: 'Connecting …', link: 'Show QR code', unlink: 'Unlink', sure: 'Tap again to unlink',
   scan: 'On the phone: WhatsApp → Settings → Linked devices → Link a device. Then scan this code:',
   states: { sent: 'Sent', delivered: 'Delivered', read: 'Read', pending: 'Sending …', failed: 'Not sent' },
@@ -52,10 +64,20 @@ const T = de ? {
 const $ = id => document.getElementById(id)
 // All texts from WhatsApp are set as text, never as HTML.
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e }
-const S = { status: null, account: null, chats: [], chat: null, msgs: [], total: 0, settings: false, armed: false, hits: null, file: null, quote: null, view: 'all', info: false, edit: null, touching: false, templates: [], divider: null, waiting: [], drafts: {} }
+const S = { status: null, account: null, chats: [], chat: null, msgs: [], total: 0, settings: false, calls: false, armed: false, hits: null, file: null, quote: null, view: 'all', info: false, edit: null, touching: false, templates: [], divider: null, waiting: [], drafts: {} }
 
 // Line icons, 24 px grid.
 const ICONS = {
+  home: '<path d="M4 11.2L12 4.5l8 6.7M6 9.8V18a1.5 1.5 0 001.5 1.5h9A1.5 1.5 0 0018 18V9.8"/><path d="M10 19.5V15a1 1 0 011-1h2a1 1 0 011 1v4.5"/>',
+  chats: '<path d="M10.5 4.5c4 0 7 2.6 7 5.8s-3 5.8-7 5.8c-.8 0-1.600-.1-2.300-.3L4.500 17.300l1-3c-1.200-1-2-2.400-2-4 0-3.200 3-5.800 7-5.800z"/><path d="M19.500 11.300c.700.800 1 1.700 1 2.700 0 1.300-.600 2.400-1.600 3.300l.800 2.500-2.800-1.200c-.600.200-1.200.200-1.900.200-1.500 0-2.800-.500-3.800-1.200"/>',
+  phone: '<path d="M6.600 4.200h2.200a1 1 0 01.900.6l1.200 3a1 1 0 01-.300 1.100l-1.300 1.100a11.500 11.500 0 004.700 4.700l1.100-1.300a1 1 0 011.100-.300l3 1.200a1 1 0 01.600.900v2.200a1.900 1.900 0 01-2 1.900A14.700 14.700 0 014.700 6.200a1.900 1.900 0 011.900-2z"/>',
+  gear: '<circle cx="12" cy="12" r="6.300"/><circle cx="12" cy="12" r="2.300"/><path stroke-width="2.800" stroke-linecap="butt" d="M12 3v2.700M12 18.300V21M3 12h2.700M18.300 12H21M5.600 5.600l1.900 1.900M16.500 16.500l1.900 1.900M18.400 5.600l-1.900 1.900M7.500 16.500l-1.900 1.900"/>',
+  video: '<rect x="3.500" y="7" width="11.500" height="10" rx="2.800"/><path d="M15 11l5.500-3v8L15 13"/>',
+  camera: '<path d="M4 9.500A2 2 0 016 7.500h1.700l1.100-1.900a1.200 1.200 0 011-.600h4.400a1.200 1.200 0 011 .600l1.100 1.900H18a2 2 0 012 2V17a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><circle cx="12" cy="12.800" r="3.300"/>',
+  photo: '<rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9" cy="10" r="1.500"/><path d="M4.500 17l4.500-3.500 2.500 2 3.500-3.500 4.800 4.300"/>',
+  file: '<path d="M7 3.800h6.500L18.500 9v9.200a2 2 0 01-2 2H7a1.500 1.500 0 01-1.500-1.500V5.300A1.500 1.500 0 017 3.800z"/><path d="M13.300 4v5h5"/>',
+  incoming: '<path d="M18 6L7 17M7 9v8h8"/>', play: '<path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/>', pause: '<path d="M8.500 6v12M15.500 6v12" stroke-width="3.200"/>',
+  phoneDown: '<path d="M4 15.500v-2C6 11 9 10 12 10s6 1 8 3.500v2a1 1 0 01-1.200 1l-2.600-.6a1 1 0 01-.8-1v-1.700a11 11 0 00-6.800 0v1.700a1 1 0 01-.8 1l-2.600.6a1 1 0 01-1.200-1z" fill="currentColor"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', back: '<path d="M15 5l-7 7 7 7"/>', up: '<path d="M12 19V6M6 12l6-6 6 6"/>',
   down: '<path d="M5 9l7 7 7-7"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', checks: '<path d="M2.5 12.5L7 17l8-9.5M11 15l1.5 1.5L21.5 7.5"/>',
@@ -77,22 +99,65 @@ const icon = name => {
   t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`
   return t.content.firstChild
 }
-for (const [id, name] of [['new', 'edit'], ['back', 'back'], ['gear', 'tune'], ['attach', 'plus'], ['send', 'up'], ['down', 'down'], ['search', 'search'], ['tpl', 'list'], ['mic', 'mic']]) $(id).prepend(icon(name))
+for (const [id, name] of [['new', 'plus'], ['back', 'back'], ['read', 'check'], ['phone', 'phone'], ['attach', 'plus'], ['camera', 'camera'], ['send', 'up'], ['down', 'down'], ['search', 'search'], ['mic', 'mic'], ['ha', 'home'], ['tab-calls', 'phone'], ['tab-chats', 'chats'], ['gear', 'gear']]) $(id).prepend(icon(name))
+for (const [id, text] of [['tab-calls', T.calls], ['tab-chats', T.chats], ['gear', T.tabSettings]]) $(id).append(el('span', '', text))
+$('tab-chats').append(Object.assign(el('b', 'badge'), { hidden: true }))
+$('ha').ariaLabel = $('ha').title = T.haMenu
+$('phone').ariaLabel = $('phone').title = T.callMenu
+$('camera').ariaLabel = $('camera').title = T.camera
 $('down').ariaLabel = $('down').title = T.down
 
 $('q').placeholder = $('q').ariaLabel = T.search
 $('text').placeholder = $('text').ariaLabel = T.write
 $('send').ariaLabel = $('send').title = T.send
 $('heading').textContent = T.heading
-$('read').textContent = T.read
 $('read').ariaLabel = $('read').title = T.readLong
 $('back').ariaLabel = T.back
 $('attach').ariaLabel = $('attach').title = T.attach
-$('gear').ariaLabel = $('gear').title = T.settings
 $('empty').textContent = T.pick
 $('new').ariaLabel = $('new').title = T.newChat
-$('tpl').ariaLabel = $('tpl').title = T.templates
 $('mic').ariaLabel = $('mic').title = T.record
+
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+const phone = () => matchMedia('(max-width: 700px)').matches
+/** A page comes in from the side, as in iOS. */
+function slide(node, from) {
+  if (!calm() && phone()) node.animate([{ translate: `${from * 100}% 0` }, { translate: '0 0' }], { duration: 380, easing: 'cubic-bezier(.32,.72,0,1)' })
+}
+
+/* Inside Home Assistant (2026.10 or newer): on narrow screens its title bar goes away, the button "ha" opens its menu.
+   Home Assistant sends the safe area; the browser's own value would count the space above the frame twice. */
+if (parent !== window) {
+  const css = document.documentElement.style
+  const ask = kioskMode => parent.postMessage({ type: 'home-assistant/subscribe-properties', handleSafeArea: true, kioskMode }, '*')
+  let kiosk = false
+  for (const side of ['t', 'r', 'b', 'l']) css.setProperty(`--sa${side}`, '0px')
+  addEventListener('message', e => {
+    if (e.source !== parent || e.data?.type !== 'home-assistant/properties') return
+    $('ha').hidden = e.data.narrow !== true
+    const now = e.data.narrow === true
+    if (now !== kiosk) {
+      kiosk = now
+      if (!now) parent.postMessage({ type: 'home-assistant/unsubscribe-properties' }, '*')
+      ask(now)
+    }
+    const area = () => {
+      // With a title bar above the frame the upper space is already used.
+      let top = 0
+      try { top = window.frameElement.getBoundingClientRect().top } catch { /* other origin */ }
+      for (const side of ['top', 'right', 'bottom', 'left']) {
+        const v = e.data.safeAreaInsets?.[side]
+        css.setProperty(`--sa${side[0]}`, /^[\d.]+px$/.test(v ?? '') && !(side === 'top' && top > 0) ? v : '0px')
+      }
+    }
+    area()
+    // The title bar leaves only after this message.
+    setTimeout(area, 300)
+  })
+  ask(false)
+  $('ha').onclick = () => parent.postMessage({ type: 'home-assistant/toggle-menu' }, '*')
+  addEventListener('pagehide', () => parent.postMessage({ type: 'home-assistant/unsubscribe-properties' }, '*'))
+}
 
 async function get(path) {
   const r = await fetch(path)
@@ -103,6 +168,7 @@ async function post(path, body) {
   const r = await fetch(path, { method: 'POST', headers: { 'X-Requested-With': 'openwa-page', 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) })
   // Without a clear answer a message may have been sent all the same.
   if (!r.ok) throw Object.assign(new Error((await r.json().catch(() => ({}))).error ?? r.status), { refused: r.status < 500 || r.status === 503 })
+  return r.json().catch(() => ({}))
 }
 const url = (action, query) => `accounts/${S.account}/${action}${query ? '?' + new URLSearchParams(query) : ''}`
 const current = () => S.status?.accounts.find(a => a.name === S.account)
@@ -154,7 +220,7 @@ function chatButton(c, last, time) {
   const unread = c.unreadCount > 0 && last == null
   const b = el('button', unread ? 'chat unread' : 'chat')
   b.ariaCurrent = String(c.id === S.chat?.id)
-  const preview = el('span', 'preview', last ?? (c.lastMessage || (T.types[c.lastMessageType] ?? '')))
+  const preview = el('span', 'preview', last ?? (c.lastMessage || (T.types[c.lastMessageType] ?? (c.lastMessageType ? T.other : ''))))
   const draft = S.drafts[c.id]
   if (draft && last == null && c.id !== S.chat?.id) preview.replaceChildren(el('span', 'draft', T.draft), draft)
   const when = el('span', 'when', shortTime(time ?? c.timestamp))
@@ -170,8 +236,10 @@ function chatButton(c, last, time) {
   return row
 }
 
+const hasDraft = c => !!S.drafts[c.id] && c.id !== S.chat?.id
 function drawChips() {
-  const chips = [[T.all, 'all'], [T.unread, 'unread']]
+  const chips = [[T.all, 'all'], [T.unread, 'unread'], [T.groups, 'groups']]
+  if (S.chats.some(hasDraft) || S.view === 'drafts') chips.push([T.drafts, 'drafts'])
   if (S.chats.some(c => c.archived) || S.view === 'archive') chips.push([T.archived, 'archive'])
   $('chips').replaceChildren(...chips.map(([text, value]) => {
     const b = el('button', 'chip', text)
@@ -186,14 +254,18 @@ function drawChats() {
   // A redraw would take the row away from under the finger.
   if (S.touching) return
   drawChips()
+  const unread = S.chats.filter(c => !c.archived && c.unreadCount > 0).length
+  const badge = $('tab-chats').querySelector('.badge')
+  badge.hidden = !unread
+  badge.textContent = unread
   const q = $('q').value.trim().toLowerCase()
-  const shown = c => q ? nameOf(c).toLowerCase().includes(q) : S.view === 'archive' ? c.archived : !c.archived && (S.view === 'all' || c.unreadCount > 0)
+  const shown = c => q ? nameOf(c).toLowerCase().includes(q) : S.view === 'archive' ? c.archived : !c.archived && { all: true, unread: c.unreadCount > 0, groups: c.isGroup, drafts: hasDraft(c) }[S.view]
   const rows = S.chats.filter(shown).sort((a, b) => (b.pinned - a.pinned) || (b.timestamp - a.timestamp)).map(c => chatButton(c))
   if (q && S.hits?.length) {
     rows.push(el('h2', 'divider', T.inMessages))
     rows.push(...S.hits.map(h => chatButton(S.chats.find(c => sameChat(c, h.chat)) ?? { id: h.chat }, h.text, h.time)))
   }
-  if (!rows.length) rows.push(el('div', 'hint', q ? T.noHits : S.view === 'unread' && S.chats.length ? T.noUnread : T.noChats))
+  if (!rows.length) rows.push(el('div', 'hint', q ? T.noHits : S.view === 'unread' && S.chats.length ? T.noUnread : S.chats.length ? T.noHits : T.noChats))
   $('chats').replaceChildren(...rows)
 }
 
@@ -203,7 +275,8 @@ function media(m) {
   const kind = m.mime?.split('/')[0]
   const open = i => { i.onclick = e => { e.stopPropagation(); viewPicture(src) }; return i }
   if (kind === 'image' && m.mime !== 'image/svg+xml') return open(Object.assign(new Image(), { src, alt: T.types.image, loading: 'lazy' }))
-  if (kind === 'video' || kind === 'audio') return Object.assign(el(kind), { src, controls: true, preload: 'none' })
+  if (kind === 'audio') return player(src)
+  if (kind === 'video') return Object.assign(el(kind), { src, controls: true, preload: 'none' })
   return Object.assign(el('a', '', m.file ?? T.load), { href: src, download: m.file ?? '' })
 }
 
@@ -312,7 +385,7 @@ function waitingRow(w) {
 
 let known = new Set()
 function drawMessages(stick) {
-  if (S.touching) return
+  if (S.touching || document.querySelector('.player.on') && !stick) { shown = ''; return }
   const box = $('messages')
   const old = box.scrollHeight - box.scrollTop
   const atEnd = old - box.clientHeight < 80
@@ -350,9 +423,10 @@ function drawMessages(stick) {
     }
     if (!joined(m, after) || m.status === 'failed' || m.edited) row.append(meta(m))
     row.tabIndex = 0
+    row.dataset.id = m.id
     row.title = row.dataset.time = clock(m.time)
     if (S.status.allow_send) swipeable(row, { right: () => reply(m), max: 64 })
-    row.onclick = e => { if (!e.target.closest('a, video, audio') && !getSelection().toString()) messageMenu(m, row) }
+    row.onclick = e => { if (!e.target.closest('a, video, audio, .player') && !getSelection().toString()) messageMenu(m, row) }
     row.onkeydown = e => { if (e.key === 'Enter' && e.target === row) messageMenu(m, row) }
     nodes.push(row)
   })
@@ -390,7 +464,7 @@ function openChat(c) {
   if (S.chat) S.drafts[S.chat.id] = S.edit ? '' : $('text').value
   stopRecording(false)
   S.chat = c
-  S.settings = S.info = false
+  S.settings = S.calls = S.info = false
   S.divider = null
   S.unreadAtOpen = c?.unreadCount ?? 0
   known = new Set()
@@ -399,6 +473,7 @@ function openChat(c) {
   S.msgs = []
   S.total = 0
   drawPanels()
+  if (c) slide($('thread'), 1)
   $('text').value = (c && S.drafts[c.id]) ?? ''
   $('text').oninput()
   if (!c) return drawChats()
@@ -408,22 +483,23 @@ function openChat(c) {
   $('face').replaceChildren(face(c, 'head'))
   $('read').hidden = !(c.unreadCount > 0)
   $('messages').replaceChildren()
-  $('text').disabled = $('attach').disabled = !S.status.allow_send
+  $('text').disabled = $('attach').disabled = $('camera').disabled = !S.status.allow_send
   $('text').placeholder = S.status.allow_send ? T.write : T.sendOff
   drawChats()
   loadMessages(0, true)
 }
 
 function choose(name) {
-  if (S.account === name && !S.settings) return
+  if (S.account === name) return
+  const { settings, calls } = S
   S.account = name
-  S.settings = false
   S.chats = []
   S.hits = null
   $('q').value = ''
   S.drafts = {}
   openChat(null)
-  S.drafts = {}
+  Object.assign(S, { settings, calls, drafts: {} })
+  drawPanels()
   try { localStorage.setItem('openwa-account', name) } catch { /* not available */ }
   drawTabs()
   drawChats()
@@ -449,7 +525,8 @@ async function tick() {
     const account = S.account
     drawTabs()
     drawPanels()
-    notice(current().connected || S.settings ? '' : T.offHint)
+    notice(current().connected || S.settings || S.calls ? '' : T.offHint)
+    drawCall()
     if (S.settings) return
     const list = await get(url('chats'))
     if (S.account !== account) return
@@ -458,7 +535,8 @@ async function tick() {
     const c = S.chat && list.find(c => sameChat(c, S.chat.id))
     if (c) { S.chat = c; $('read').hidden = !(c.unreadCount > 0) }
     drawChats()
-    if (S.chat) await loadMessages()
+    if (S.calls) await loadCalls()
+    if (S.chat && !S.calls) await loadMessages()
   } catch { notice(T.lost) } finally { busy = false }
 }
 
@@ -468,11 +546,29 @@ function sendState() {
   $('send').disabled = !can || !full
   $('mic').hidden = !can || full || !!S.edit
   $('send').hidden = !$('mic').hidden
-  $('tpl').hidden = !can || full || !!S.edit
+  $('camera').hidden = !can || full || !!S.edit || !matchMedia('(pointer: coarse)').matches
+  const before = $('field').className
+  $('field').classList.toggle('typing', full || !!S.edit || !!S.quote || document.activeElement === $('text'))
+  if (before !== $('field').className) grow()
 }
-$('who').onclick = () => { S.info = !S.info; drawPanels() }
-$('gear').onclick = () => { S.settings = !S.settings; drawPanels(); tick() }
-$('down').onclick = () => $('messages').scrollTo({ top: $('messages').scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+const openTab = name => { S.settings = name === 'settings'; S.calls = name === 'calls'; S.info = false; drawPanels(); tick() }
+$('gear').onclick = () => openTab('settings')
+$('tab-calls').onclick = () => openTab('calls')
+$('tab-chats').onclick = () => { if (!S.settings && !S.calls) $('scroll').scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); openTab('chats') }
+$('text').onfocus = $('text').onblur = () => sendState()
+// The keyboard stays open when a button of the bar is tapped.
+$('field').onmousedown = e => { if (e.target.closest('button')) e.preventDefault() }
+// The messages run under the glass bar, so their lower space follows its height.
+let width = 0
+const grow = () => { $('text').style.height = 'auto'; $('text').style.height = $('text').scrollHeight + 'px' }
+new ResizeObserver(() => {
+  const m = $('messages'), end = m.scrollHeight - m.scrollTop - m.clientHeight < 80
+  if (width !== $('compose').clientWidth) { width = $('compose').clientWidth; grow() }
+  $('thread').style.setProperty('--foot', `${$('compose').offsetHeight}px`)
+  if (end) m.scrollTop = m.scrollHeight
+}).observe($('compose'))
+$('scroll').onscroll = () => $('list').classList.toggle('scrolled', $('scroll').scrollTop > 12)
+$('down').onclick = () => $('messages').scrollTo({ top: $('messages').scrollHeight, behavior: calm() ? 'auto' : 'smooth' })
 $('messages').onscroll = () => { const m = $('messages'); $('down').hidden = m.scrollHeight - m.scrollTop - m.clientHeight < 240 }
 $('back').onclick = () => openChat(null)
 $('read').onclick = async () => {
@@ -493,11 +589,11 @@ $('q').oninput = () => {
     if (S.account === account && $('q').value.trim() === q) { S.hits = hits; drawChats() }
   }, 400)
 }
-$('attach').onclick = () => $('file').click()
+$('camera').onclick = () => $('shot').click()
 const pickFile = f => takeFile(f).catch(e => notice(T.failed + e.message))
-$('file').onchange = () => { const f = $('file').files[0]; $('file').value = ''; if (f) pickFile(f) }
+for (const id of ['file', 'photo', 'shot']) $(id).onchange = () => { const f = $(id).files[0]; $(id).value = ''; if (f) pickFile(f) }
 $('text').onpaste = e => { const f = e.clipboardData.files[0]; if (f) { e.preventDefault(); pickFile(f) } }
-$('text').oninput = () => { $('text').style.height = 'auto'; $('text').style.height = $('text').scrollHeight + 'px'; sendState() }
+$('text').oninput = () => { sendState(); grow() }
 $('text').onkeydown = e => {
   // On a touch keyboard Enter makes a new line.
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); $('compose').requestSubmit() }

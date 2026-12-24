@@ -71,12 +71,18 @@ test('users see only their accounts', () => {
 test('MQTT discovery', () => {
   const o = readOptions({ accounts: ['Alex'], notify_targets: [{ name: 'Team Chat', to: '+491701234567' }] })
   const d = discovery('Alex', o.notifyTargets, true)
-  assert.equal(Object.keys(d.cmps).length, 3)
-  assert.deepEqual(Object.keys(discovery('Alex', o.notifyTargets, false).cmps), ['connected', 'unread'])
+  assert.equal(Object.keys(d.cmps).length, 4)
+  assert.deepEqual(Object.keys(discovery('Alex', o.notifyTargets, false).cmps), ['connected', 'unread', 'call'])
   assert.deepEqual(discovery('Alex', [], true, [['notify_old', 'notify']]).cmps.notify_old, { p: 'notify' })
   assert.notEqual(slug('Alex'), slug('alex'))
   assert.match(slug('Größe #1/+'), /^[a-z0-9_]+$/)
   assert.throws(() => readOptions({ notify_targets: [{ name: 'x', to: '*' }] }))
+})
+
+test('reject a call from an automation', () => {
+  assert.deepEqual(parseCommand('{"reject_call":true}', ['Alex', 'Robin']), { account: 'Alex', rejectCall: true })
+  assert.deepEqual(parseCommand('{"reject_call":true,"account":"Robin"}', ['Alex', 'Robin']), { account: 'Robin', rejectCall: true })
+  assert.throws(() => parseCommand('{"reject_call":true,"account":"Kim"}', ['Alex']))
 })
 
 test('messages and allowed chats', () => {
