@@ -1610,8 +1610,8 @@ function detectJoint(list){
 /* ---- Zwischenspeicher im Browser (IndexedDB): beim Öffnen sofort der letzte Stand, danach im Hintergrund aktualisieren ---- */
 const CACHE_V=1,CACHE_STORE='raw';
 function idbOpen(){return new Promise((ok,no)=>{try{const r=indexedDB.open('fitness-card',1);r.onupgradeneeded=()=>r.result.createObjectStore(CACHE_STORE);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
-/* höchstens 400 ms warten: ein hängendes IndexedDB darf die Karte nicht leer lassen */
-const cacheGetFast=k=>Promise.race([cacheGet(k),new Promise(r=>setTimeout(r,400,null))]);
+/* höchstens 400 ms auf den Zwischenspeicher warten, dann wird zusätzlich geladen; kommt der Stand später, wird er trotzdem sofort gezeigt (startLive) */
+const cacheFast=p=>Promise.race([p,new Promise(r=>setTimeout(r,400,undefined))]);
 async function cacheGet(k){try{const db=await idbOpen();return await new Promise(ok=>{const q=db.transaction(CACHE_STORE).objectStore(CACHE_STORE).get(k);q.onsuccess=()=>{db.close();ok(q.result||null)};q.onerror=()=>{db.close();ok(null)}})}catch(e){return null}}
 async function cachePut(k,v){try{const db=await idbOpen();await new Promise(ok=>{const t=db.transaction(CACHE_STORE,'readwrite');t.objectStore(CACHE_STORE).put(v,k);t.oncomplete=()=>{db.close();ok()};t.onerror=t.onabort=()=>{db.close();ok()}})}catch(e){}}
 /* Schlüssel: Nutzer, Personenliste und Quellenwahl; ändert sich eins davon, gilt der alte Stand nicht */
@@ -1988,13 +1988,17 @@ async function startLive(hass,cfg,me,opt){
  try{
   if(again){await take(await fetchRaw(hass,cfg,who,LIVEDATA));return true}
   $('.demo').hidden=true;
-  const c0=full?null:await cacheGetFast(key),c=cacheValid(c0,hass,who)?c0:rollCache(c0,hass,who);
+  const usable=x=>cacheValid(x,hass,who)?x:rollCache(x,hass,who),show=async x=>{await applyRaw(HNOW||hass,cfg,who,x,{quick:true});LIVEDATA=x;enterLive(me,cfg,who)};
+  const cp=full?Promise.resolve(null):cacheGet(key),c0=await cacheFast(cp),c=usable(c0);
   if(c){
-   await applyRaw(hass,cfg,who,c,{quick:true});LIVEDATA=c;enterLive(me,cfg,who);
+   await show(c);
    const bg=n=>fetchRaw(HNOW||hass,cfg,who,c).then(take).catch(()=>{if(n&&g===GEN)setTimeout(bg,60000,0)});bg(1); /* scheitert der Abruf, nach 1 min einmal wiederholen */
    return true}
   showMsg('Daten werden geladen …');
-  const d=await fetchRaw(hass,cfg,who,null);if(g!==GEN)return true;await applyRaw(hass,cfg,who,d,{quick:true});LIVEDATA=d;cachePut(d.key||key,d);
+  /* Speicher langsamer als 400 ms (Handy beim App-Start): der letzte Stand erscheint, sobald er da ist, außer die frischen Daten sind schneller */
+  let fresh=false,late=false;if(c0===undefined)cp.then(async x=>{const y=usable(x);if(y&&!fresh&&g===GEN){late=true;await show(y)}}).catch(()=>{});
+  const d=await fetchRaw(hass,cfg,who,null);fresh=true;if(g!==GEN)return true;if(late){await take(d);return true}
+  await applyRaw(hass,cfg,who,d,{quick:true});LIVEDATA=d;cachePut(d.key||key,d);
   enterLive(me,cfg,who);refreshLive(hass,who).then(()=>{if(!SH)render()}).catch(()=>{});return true
  }catch(e){if(!started||!LIVE)showMsg('Daten konnten nicht geladen werden: '+(e&&e.message||e));return again?true:false}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SH)closeSheet()});
