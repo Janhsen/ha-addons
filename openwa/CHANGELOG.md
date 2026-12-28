@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.41.5-1
+
+- Upstream auf 0.41.5 aktualisiert (automatisch, vom Smoke-Test geprüft).
+
 ## 0.40.0-10
 
 - **Fehler behoben:** In der iPhone-App von Home Assistant war der Chat bei offener Tastatur fast leer, weil deren Höhe doppelt abgezogen wurde.

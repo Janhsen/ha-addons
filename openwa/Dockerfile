@@ -5,7 +5,7 @@ COPY bridge/package.json bridge/package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts
 
 # The upstream version is pinned on purpose. The update workflow changes this line.
-FROM ghcr.io/rmyndharis/openwa:0.40.0
+FROM ghcr.io/rmyndharis/openwa:0.41.5
 
 COPY bridge /opt/ha-bridge
 COPY --from=deps /opt/ha-bridge/node_modules /opt/ha-bridge/node_modules
