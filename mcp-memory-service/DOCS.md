@@ -70,4 +70,9 @@ client only receives a token after someone enters the `api_key` on the approval 
 
 `/data` (memories, OAuth database, signing keys) is included in Home Assistant backups. The
 downloaded model cache is excluded and fetched again when missing. Take a backup before updating;
-upstream schema changes are not reversible. Patch and minor upstream versions are merged automatically after a 5-day wait and a green smoke test; major versions are never updated automatically.
+upstream schema changes are not reversible. Patch and minor upstream versions are merged automatically after a green smoke test: the newest release
+that has been public for at least 5 days, or a fixed release without the wait when a published security
+advisory covers the installed version. Major versions are never updated automatically.
+
+The app offers the full upstream tool list (`MCP_MEMORY_TOOL_PROFILE=full`), not the reduced default of
+upstream 14.
