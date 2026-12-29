@@ -1,5 +1,12 @@
 # Änderungen
 
+## 14.1.0-1
+
+- mcp-memory-service 14.1.0 (vorher 13.3.0). Major-Update, von Hand freigegeben. Vor dem Update eine Sicherung anlegen.
+- Sicherheitskorrektur aus Upstream 13.6.0: gespeichertes Cross-Site-Scripting in der Dokumentansicht des Dashboards (GHSA-89fp-vjff-8j6v).
+- Upstream zeigt ab Version 14 nur noch eine verkürzte Werkzeugliste. Die App behält die vollständige Liste (`MCP_MEMORY_TOOL_PROFILE=full`), verbundene Assistenten müssen nichts umstellen. Gespeicherte Erinnerungen bleiben unverändert.
+- Automatische Updates blieben hängen, weil nur die neueste Upstream-Version geprüft wurde und diese selten fünf Tage alt ist. Jetzt wird die neueste Version genommen, die mindestens fünf Tage alt ist. Betrifft eine Sicherheitsmeldung die installierte Version, kommt die Korrektur ohne Wartezeit. Der Rauchtest bleibt in jedem Fall Pflicht, Major-Versionen weiterhin nur nach Freigabe.
+
 ## 13.3.0-1
 
 - mcp-memory-service 13.3.0 (vorher 12.7.0). Major-Update, von Hand freigegeben.

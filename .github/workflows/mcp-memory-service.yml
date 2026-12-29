@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: ["mcp-memory-service/**", ".github/workflows/mcp-memory-service.yml"]
   pull_request:
-    paths: ["mcp-memory-service/**"]
+    paths: ["mcp-memory-service/**", ".github/workflows/mcp-memory-service*.yml", ".github/scripts/**", ".github/tests/**"]
   workflow_dispatch:
 
 jobs:
@@ -20,6 +20,8 @@ jobs:
         run: |
           sudo apt-get install -y --no-install-recommends shellcheck
           shellcheck mcp-memory-service/run.sh
+      - name: Tests for the version selection
+        run: python3 -m unittest discover -s .github/tests
 
   smoke:
     # Starts the real container with the add-on start script and checks the security-relevant behaviour.
@@ -68,6 +70,14 @@ jobs:
           echo "mcp status $code"; head -c 300 /tmp/host.txt; echo
           test "$code" = "401" -o "$code" = "403"
           if grep -qi 'invalid host\|invalid origin' /tmp/host.txt; then echo "refused by host check"; exit 1; fi
+      - name: Full tool list with a valid key
+        run: |
+          curl -fsS -X POST http://localhost:8765/mcp -H 'Authorization: Bearer test-key-0123456789abcdefghij' \
+            -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+            -d '{"jsonrpc":"2.0","method":"tools/list","id":1}' -o /tmp/tools.txt
+          # Missing from the reduced default list of upstream 14.
+          grep -q '"memory_store"' /tmp/tools.txt
+          grep -q '"memory_bootstrap_profile"' /tmp/tools.txt
       - name: Wrong API key is refused on the approval page
         run: |
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
@@ -104,6 +114,32 @@ jobs:
           code=$(curl -s -o /dev/null -w '%{http_code}' "http://$ip:8099/")
           echo "status $code"
           test "$code" = "403"
+      - name: Upgrade from the published version keeps memories
+        run: |
+          mkdir -p /tmp/d2 && cp /tmp/d1/options.json /tmp/d2/options.json
+          call() {
+            curl -fsS --max-time 120 -X POST http://localhost:8766/mcp -H 'Authorization: Bearer test-key-0123456789abcdefghij' \
+              -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+              -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"$1\",\"arguments\":$2}}"
+          }
+          start() {
+            docker run -d --name upgradetest -p 8766:8765 -v /tmp/d2:/data "$1"
+            for _ in $(seq 1 180); do
+              if curl -fsS -o /dev/null http://localhost:8766/.well-known/oauth-authorization-server; then return 0; fi
+              sleep 2
+            done
+            return 1
+          }
+          start ghcr.io/janhsen/amd64-addon-mcp-memory-service:latest
+          call memory_store '{"content":"The upgrade test lamp is green."}' | tee /tmp/store.txt
+          grep -q 'stored successfully' /tmp/store.txt
+          docker stop -t 30 upgradetest && docker rm upgradetest
+          start addon-test
+          call memory_search '{"query":"What colour is the lamp?","limit":3}' | tee /tmp/search.txt
+          grep -q 'upgrade test lamp is green' /tmp/search.txt
+      - name: Upgrade log
+        if: always()
+        run: docker logs upgradetest || true
       - name: Log
         if: always()
         run: docker logs memtest || true

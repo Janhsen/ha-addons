@@ -82,6 +82,8 @@ export MCP_EMBEDDING_MODEL="$(opt embedding_model paraphrase-multilingual-MiniLM
 export MCP_LOG_LEVEL="$(opt log_level INFO)"
 
 export MCP_MDNS_ENABLED=false
+# Upstream 14 lists only a reduced tool set by default. Keep the full list so connected clients see no change.
+export MCP_MEMORY_TOOL_PROFILE=full
 [ "$(optb consolidation false)" = "true" ] && export MCP_CONSOLIDATION_ENABLED=true
 [ "$(optb nli false)" = "true" ] && export MCP_NLI_ENABLED=true
 [ "$(optb bootstrap false)" = "true" ] && export MCP_BOOTSTRAP_ENABLED=true

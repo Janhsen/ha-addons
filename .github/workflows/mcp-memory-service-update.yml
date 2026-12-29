@@ -1,6 +1,7 @@
 name: mcp-memory-service-update
 
-# Looks for a new upstream release, waits until it has been public for a few days, and opens a pull request.
+# Takes the newest upstream release that has been public for a few days and opens a pull request.
+# A security advisory for the current version skips the wait (see .github/scripts/memory_update.py).
 # Patch and minor versions are merged automatically when the smoke test passes; major versions only get an issue.
 on:
   schedule:
@@ -28,28 +29,34 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          read -r tag published < <(gh api "repos/$UPSTREAM/releases/latest" --jq '[.tag_name, .published_at] | @tsv')
-          new="${tag#v}"
           cur=$(sed -n 's|^FROM doobidoo/mcp-memory-service:\([0-9.]*\)-slim|\1|p' mcp-memory-service/Dockerfile)
-          echo "current=$cur latest=$new published=$published"
-          [ "$new" = "$cur" ] && { echo "up to date"; exit 0; }
-          [ "$(printf '%s\n%s\n' "$cur" "$new" | sort -V | tail -1)" = "$new" ] || { echo "upstream not newer"; exit 0; }
+          gh api "repos/$UPSTREAM/releases?per_page=60" > /tmp/releases.json
+          gh api "repos/$UPSTREAM/security-advisories?state=published&per_page=100" > /tmp/advisories.json \
+            || { echo "::warning::security advisories not readable, using the normal wait"; echo '[]' > /tmp/advisories.json; }
+          python3 .github/scripts/memory_update.py "$cur" "$WAIT_DAYS" /tmp/releases.json /tmp/advisories.json > /tmp/plan
+          echo "current=$cur"; cat /tmp/plan
+          new=$(sed -n 's/^update=//p' /tmp/plan)
+          major=$(sed -n 's/^major=//p' /tmp/plan)
+          security=$(sed -n 's/^security=//p' /tmp/plan)
 
-          age=$(( ( $(date +%s) - $(date -d "$published" +%s) ) / 86400 ))
-          [ "$age" -ge "$WAIT_DAYS" ] || { echo "release is only $age days old, waiting"; exit 0; }
+          if [ -n "$major" ]; then
+            title="Upstream major release mcp-memory-service ${major%%.*} needs approval"
+            if ! gh issue list --state open --search "$title in:title" --json number --jq '.[0].number' | grep -q .; then
+              gh issue create --title "$title" \
+                --body "Upstream published $major (current: $cur). Security advisories for the current version: ${security:-none}. Major versions are not updated automatically. Read the upstream changelog and migration notes, then change the version in mcp-memory-service/Dockerfile and config.yaml by hand."
+            fi
+          fi
+          [ -n "$new" ] || { echo "no patch or minor update"; exit 0; }
 
           docker manifest inspect "doobidoo/mcp-memory-service:${new}-slim" >/dev/null \
             || { echo "slim image for $new not published yet"; exit 0; }
 
-          branch="update/mcp-memory-service-$new"
-          if [ "${new%%.*}" != "${cur%%.*}" ]; then
-            title="Upstream major release mcp-memory-service $new needs approval"
-            if ! gh issue list --state open --search "$title in:title" --json number --jq '.[0].number' | grep -q .; then
-              gh issue create --title "$title" \
-                --body "Upstream published $new (current: $cur). Major versions are not updated automatically. Read the upstream changelog and migration notes, then change the version in mcp-memory-service/Dockerfile and config.yaml by hand."
-            fi
-            exit 0
+          if [ -n "$security" ]; then
+            reason="Security advisories for $cur: $security."
+          else
+            reason="Public for at least $WAIT_DAYS days."
           fi
+          branch="update/mcp-memory-service-$new"
           gh pr list --head "$branch" --state all --json number --jq '.[0].number' | grep -q . && { echo "PR exists"; exit 0; }
 
           sed -i "s|^FROM doobidoo/mcp-memory-service:.*|FROM doobidoo/mcp-memory-service:${new}-slim|" mcp-memory-service/Dockerfile
@@ -70,7 +77,7 @@ jobs:
           # Pushes with GITHUB_TOKEN do not start other workflows, so start the smoke test explicitly.
           gh workflow run mcp-memory-service.yml --ref "$branch"
           pr=$(gh pr create --title "mcp-memory-service: upstream $new" \
-            --body "Upstream release $new has been public for at least $WAIT_DAYS days. Merged automatically when the smoke test on this branch passes; otherwise this pull request stays open and the workflow run fails." \
+            --body "Upstream release $new. $reason Merged automatically when the smoke test on this branch passes; otherwise this pull request stays open and the workflow run fails." \
             | grep -o '[0-9]*$')
 
           # Wait for the smoke test on the branch (patch/minor only reaches this point).
