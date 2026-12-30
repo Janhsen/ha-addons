@@ -1,0 +1,56 @@
+# Öffentlicher Eintrag im Store. Keine Angaben zum Haus, zum Ort oder zu Personen.
+name: Ferienhaus
+version: "0.1.0"
+slug: ferienhaus
+description: Guide and booking for a private holiday home
+url: https://github.com/Janhsen/ha-addons/tree/main/ferienhaus
+image: ghcr.io/janhsen/{arch}-addon-ferienhaus
+arch:
+  - amd64
+startup: application
+boot: auto
+stage: experimental
+# Seitenleiste nur für Administratoren, auf eigenem Anschluss, der nur Home Assistant annimmt.
+# Gäste kommen über eine eigene Adresse auf Anschluss 8099. Beide werden nie auf dem Gerät freigegeben.
+ingress: true
+ingress_port: 8098
+panel_icon: mdi:home-heart
+panel_title: Ferienhaus
+panel_admin: true
+# Home Assistant zeigt diese Felder unter „Konfiguration“. Was hier steht, sind nur leere Vorgaben.
+options:
+  name: Ferienhaus
+  adresse: ""
+  email_absender: ""
+  email_server: ""
+  email_port: 465
+  email_benutzer: ""
+  email_schluessel: ""
+  fotosicherung_adresse: ""
+  fotosicherung_kennung: ""
+  fotosicherung_schluessel: ""
+  inhalte_quelle: ""
+schema:
+  name: str
+  adresse: url?
+  email_absender: email?
+  email_server: str?
+  email_port: port?
+  email_benutzer: str?
+  email_schluessel: password?
+  fotosicherung_adresse: url?
+  fotosicherung_kennung: str?
+  fotosicherung_schluessel: password?
+  inhalte_quelle: match(^([\w.-]+/[\w.-]+)?$)?
+watchdog: http://[HOST]:8099/gesund
+# Zum Sichern kurz anhalten, damit die Datenbank vollständig ist.
+backup: cold
+# Fotos mit einer zweiten Kopie außer Haus, sonst wächst jede tägliche Sicherung um ihre Größe.
+# Belege und Fotos ohne zweite Kopie liegen im Ordner ablage und sind in der Sicherung.
+# Kopien vor einem Update auch, sonst stünde die Datenbank mehrfach darin.
+backup_exclude:
+  - "fotos/*"
+  - "zwischenspeicher/*"
+  - "vor-update/*"
+# Versionen, die nie von selbst eingespielt werden, etwa nach einem großen Umbau der Daten.
+breaking_versions: []

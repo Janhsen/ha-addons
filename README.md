@@ -18,6 +18,7 @@ https://github.com/Janhsen/ha-addons
 | <img src="recorder-db-mcp/icon.png" width="56" alt=""> | [**Recorder DB MCP**](recorder-db-mcp/README.md) | Read-only MCP server for the recorder database (PostgreSQL): history, statistics and SQL for AI assistants. |
 | <img src="mcp-memory-service/icon.png" width="56" alt=""> | [**MCP Memory Service**](mcp-memory-service/README.md) | Self-hosted long-term memory for AI assistants, based on [doobidoo/mcp-memory-service](https://github.com/doobidoo/mcp-memory-service). |
 | <img src="openwa/icon.png" width="56" alt=""> | [**OpenWA**](openwa/README.md) | WhatsApp for automations and AI assistants, based on [rmyndharis/OpenWA](https://github.com/rmyndharis/OpenWA). Unofficial WhatsApp client. |
+| <img src="ferienhaus/icon.png" width="56" alt=""> | [**Ferienhaus**](ferienhaus/README.md) | Private guide and booking for a single holiday home (German user interface, contains no content). |
 
 All apps are prebuilt for **amd64** and downloaded from the GitHub Container Registry; nothing is built on the
 Home Assistant host. The installed version and the changes are shown on the page of each app.
@@ -31,6 +32,7 @@ Home Assistant host. The installed version and the changes are shown on the page
 - `recorder-db-mcp/`, `mcp-memory-service/` and `openwa/` hold the complete source of the app or wrapper. New upstream
   versions of the last two are picked up by a workflow after a waiting time and a smoke test.
 - `garmin-relay/` and `fitness-card/` are written by the workflows of their source repositories. Do not edit them here.
+- `ferienhaus/` is copied out of the published image by `ferienhaus-update.yml`. Do not edit it here.
 - `artwork/` holds the icons as SVG; `python3 artwork/build.py` renders `icon.png` and `logo.png`.
 
 Garmin and inReach are trademarks of Garmin, WhatsApp is a trademark of WhatsApp LLC. The apps are not affiliated with these companies.

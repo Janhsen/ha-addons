@@ -1,0 +1,38 @@
+configuration:
+  name:
+    name: Name
+    description: So heißt die App in E-Mails, im Passkey und auf dem Startbildschirm.
+  adresse:
+    name: Adresse der App
+    description: >-
+      Vollständig, mit https:// am Anfang. Passkeys gelten nur für diese Adresse. Nach dem ersten Konto nicht mehr ändern.
+  email_absender:
+    name: Absender der E-Mails
+    description: Eine Adresse, für die der E-Mail-Dienst senden darf.
+  email_server:
+    name: E-Mail-Server
+    description: Der SMTP-Server des Dienstes, zum Beispiel smtp.resend.com.
+  email_port:
+    name: Anschluss
+    description: Meist 465.
+  email_benutzer:
+    name: Benutzername
+    description: Bei Resend „resend“. Leer heißt, die Absenderadresse gilt auch als Benutzername.
+  fotosicherung_adresse:
+    name: Zweite Kopie der Fotos, Adresse
+    description: >-
+      Speicher, der S3 versteht, zum Beispiel Cloudflare R2, mit dem Namen des Speichers am Ende. Die App verschlüsselt
+      jedes Foto vorher. Ohne diese Angabe liegen höchstens 200 MB Fotos in der Sicherung von Home Assistant.
+  fotosicherung_kennung:
+    name: Zweite Kopie der Fotos, Kennung
+    description: Access Key ID des Speichers.
+  fotosicherung_schluessel:
+    name: Zweite Kopie der Fotos, Schlüssel
+    description: Secret Access Key des Speichers.
+  inhalte_quelle:
+    name: Inhalte von GitHub
+    description: >-
+      Repository, das Texte, Pläne und Bilder schicken darf, als Konto/Name. Nur sein Hauptstand wird angenommen.
+  email_schluessel:
+    name: Schlüssel
+    description: Der Schlüssel des E-Mail-Dienstes. Er steht auch in den Sicherungen von Home Assistant.

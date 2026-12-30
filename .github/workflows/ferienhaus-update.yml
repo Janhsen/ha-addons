@@ -1,0 +1,45 @@
+name: ferienhaus-update
+
+# The image is built and tested in the source repository of the app. This workflow takes the newest public image and
+# copies the store files (config.yaml, docs, icons) out of it, so no key is shared between the repositories.
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ferienhaus-update
+
+env:
+  IMAGE: janhsen/amd64-addon-ferienhaus
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Take the newest version
+        run: |
+          set -euo pipefail
+          token=$(curl -fsS "https://ghcr.io/token?scope=repository:$IMAGE:pull" | jq -r .token)
+          new=$(curl -fsS -H "Authorization: Bearer $token" "https://ghcr.io/v2/$IMAGE/tags/list?n=1000" \
+            | jq -r '.tags[]' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          cur=$(sed -n 's/^version: "\(.*\)"$/\1/p' ferienhaus/config.yaml 2>/dev/null || true)
+          echo "current=$cur newest=$new"
+          [ -n "$new" ] || { echo "no version found"; exit 1; }
+          [ "$new" = "$cur" ] && exit 0
+          [ "$(printf '%s\n%s\n' "$cur" "$new" | sort -V | tail -1)" = "$new" ] || { echo "not newer"; exit 0; }
+          box=$(docker create "ghcr.io/$IMAGE:$new")
+          rm -rf ferienhaus
+          docker cp "$box:/app/store" ferienhaus
+          grep -qx "version: \"$new\"" ferienhaus/config.yaml
+          python3 artwork/check.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A ferienhaus
+          git commit -m "ferienhaus $new"
+          git push
