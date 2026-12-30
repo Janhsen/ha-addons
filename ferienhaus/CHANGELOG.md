@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- Behoben: In der Seitenleiste von Home Assistant blieb die App beim ersten Öffnen leer.
+- Neu: „Kein Zugang mehr?“ auf der Anmeldeseite. Der Admin bekommt eine Mitteilung und schickt einen neuen Link.
+- Beschreibung und Anleitung überarbeitet.
+
 ## 0.1.1
 
 - Behoben: Home Assistant startete die App nicht, solange Felder in der Konfiguration leer waren.

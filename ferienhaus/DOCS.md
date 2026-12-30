@@ -1,7 +1,7 @@
 # Ferienhaus
 
-Private guide and booking for a single holiday home. The user interface is German. The app contains no content:
-without your own data it only shows empty pages.
+Booking and house guide for one private holiday home. The user interface is German. The app contains no content:
+without your own data the pages stay empty.
 
 ## Setup
 
@@ -47,3 +47,19 @@ the app and therefore in the Home Assistant backup.
 
 Texts, plans and pictures are sent by a separate GitHub repository (`inhalte_quelle`). The app accepts only its main
 branch and needs no stored key for that. The administration can go back to one of the last ten versions.
+
+## Access for people
+
+- **Accounts:** the admin sends the link for registration, people fill in their name and the admin approves.
+- **Guests without an account:** every booking has its own link. It ends after the stay.
+- **Lost phone:** "Kein Zugang mehr?" on the login page tells the admin. The new link works once.
+
+## If something does not work
+
+| What you see | What helps |
+|---|---|
+| The app does not start | Look at the log. It names the option that does not fit. |
+| "Fast fertig" in the sidebar | `adresse` is missing in the configuration. Enter it and restart the app. |
+| Passkey is refused | Open the app under exactly the address from `adresse`. |
+| No e-mails arrive | The log says which mail option is missing. Until then the admin sends links by hand. |
+| Pages are empty | `inhalte_quelle` is not set, or the repository has not sent anything yet. |

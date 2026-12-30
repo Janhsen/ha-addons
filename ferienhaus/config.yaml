@@ -1,15 +1,15 @@
 # Öffentlicher Eintrag im Store. Keine Angaben zum Haus, zum Ort oder zu Personen.
 name: Ferienhaus
-version: "0.1.1"
+version: "0.1.2"
 slug: ferienhaus
-description: Guide and booking for a private holiday home
+description: Booking, house guide and messages for a private holiday home, as an app on the phone
 url: https://github.com/Janhsen/ha-addons/tree/main/ferienhaus
 image: ghcr.io/janhsen/{arch}-addon-ferienhaus
 arch:
   - amd64
 startup: application
 boot: auto
-stage: experimental
+stage: stable
 # Seitenleiste nur für Administratoren, auf eigenem Anschluss, der nur Home Assistant annimmt.
 # Gäste kommen über eine eigene Adresse auf Anschluss 8099. Beide werden nie auf dem Gerät freigegeben.
 ingress: true
