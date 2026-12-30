@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3
+
+- Neues App-Symbol mit hellem Grund.
+- Geänderte Symbole kommen mit jeder Version neu an und bleiben nicht im Zwischenspeicher hängen.
+
 ## 0.1.2
 
 - Behoben: In der Seitenleiste von Home Assistant blieb die App beim ersten Öffnen leer.
