@@ -1,6 +1,6 @@
 # Öffentlicher Eintrag im Store. Keine Angaben zum Haus, zum Ort oder zu Personen.
 name: Ferienhaus
-version: "0.1.0"
+version: "0.1.1"
 slug: ferienhaus
 description: Guide and booking for a private holiday home
 url: https://github.com/Janhsen/ha-addons/tree/main/ferienhaus
@@ -17,19 +17,11 @@ ingress_port: 8098
 panel_icon: mdi:home-heart
 panel_title: Ferienhaus
 panel_admin: true
-# Home Assistant zeigt diese Felder unter „Konfiguration“. Was hier steht, sind nur leere Vorgaben.
+# Home Assistant zeigt diese Felder unter „Konfiguration“. Freie Felder stehen nicht
+# unter „options“: Einen leeren Text nimmt Home Assistant bei „email?“ und „url?“ nicht an, die App startete nicht.
 options:
   name: Ferienhaus
-  adresse: ""
-  email_absender: ""
-  email_server: ""
   email_port: 465
-  email_benutzer: ""
-  email_schluessel: ""
-  fotosicherung_adresse: ""
-  fotosicherung_kennung: ""
-  fotosicherung_schluessel: ""
-  inhalte_quelle: ""
 schema:
   name: str
   adresse: url?

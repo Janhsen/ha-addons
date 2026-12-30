@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Behoben: Home Assistant startete die App nicht, solange Felder in der Konfiguration leer waren.
+- Neu: Fehler der letzten Zeit für die Fehlersuche, ohne Adressen und Nummern.
+
 ## 0.1.0
 
 - Anmeldung mit Passkey, E-Mail-Code und Notfallcodes, Registrieren mit Freigabe.
