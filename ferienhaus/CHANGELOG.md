@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.3
+
+- Neue Fassungen kommen von selbst: Die App lädt sich neu, sobald es eine gibt und gerade nichts verloren geht. Angefangene Eingaben bleiben stehen.
+- Seitenleiste in Home Assistant: Nach längerer Pause des Geräts wartet die App, bis Home Assistant wieder angemeldet ist, statt einen Fehler oder alte Daten zu zeigen.
+- Seitenleiste ohne HTTPS: Links kopieren und Nachrichten schreiben geht jetzt auch dort.
+- Android: Ankunftszeit bestätigen und die Mülltonne abhaken geht direkt in der Mitteilung, ohne die App zu öffnen.
+
 ## 0.8.2
 
 - Kontakt vor Ort: Eine Telefonnummer reicht, die E-Mail ist dort nicht mehr nötig. Fehlt etwas, steht es dabei.
