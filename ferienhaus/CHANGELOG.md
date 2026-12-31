@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.3
+
+Fehlerbehebung für „Wolf und Bär“.
+
+- „Wolf und Bär“ unter Natur öffnet wieder direkt die Nachweise mit Karte und Liste.
+- Die Karte zeigt die Gemeinden wieder eingefärbt, mit der Zahl der Nachweise.
+- Die Liste kommt jeden Tag neu aus der amtlichen Quelle. Ohne Netz gilt die zuletzt mitgelieferte.
+
 ## 0.10.2
 
 Fehlerbehebungen, vor allem bei Buchungen und Rückfragen.
