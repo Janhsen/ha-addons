@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.10.2
+
+Fehlerbehebungen, vor allem bei Buchungen und Rückfragen.
+
+- „Zurück“ schließt bei einer offenen Rückfrage nur die Rückfrage. Vorher blieb sie manchmal stehen, und nichts ließ sich mehr antippen.
+- Wer ein Blatt mit angefangenen Eingaben schließt, wird gefragt, ob er weiterschreiben möchte.
+- Ein von Hand festgelegter Preis bleibt bei Änderungen stehen, bis der Admin einen neuen wählt.
+- Nach einer zurückgenommenen Absage gilt wieder der alte Preis, und ein Storno rechnet immer vom vereinbarten Betrag.
+- Wer nach einer Absage zu viel bezahlt hat, steht unter „Zurückzuzahlen“.
+- Verwalter können keine Stornogebühr auf Umwegen erlassen, auch nicht durch Löschen. Neu lesen sie die Anleitungen und Kontakte für den Notfall.
+- Selbst geschriebene Nachrichten bleiben stehen, auch wenn sich die Buchung ändert. Der Dank für eine falsch eingetragene Zahlung wird zurückgenommen.
+- Eine gelöschte Buchung lässt sich nicht mehr aus Versehen von einem zweiten Gerät aus wieder eintragen.
+- Zusätzliche Tage für die Müllabfuhr lassen sich eintragen.
+- Die Fehlerliste unter „Datenquellen“ ist in ganzen Sätzen geschrieben und trennt Fehler dieser und älterer Fassungen.
+- Kein grauer Streifen mehr hinter der Uhrzeit, und ein Seitenwechsel, der hängen bleibt, wird früher abgebrochen.
+
 ## 0.10.1
 
 Fehlerbehebungen nach der neuen Oberfläche.
