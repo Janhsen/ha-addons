@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.0
+
+Touren direkt auf der Karte, Bilder an jeder Tour und Milchglas für „Neu in der App“.
+
+- Karte in 2D und 3D: Unter der Karte liegen die Touren als Reihe nebeneinander. Die mittlere ist hervorgehoben, beim Weiterwischen geht die Karte mit. Antippen öffnet die Tour, danach steht die Reihe wieder an derselben Stelle.
+- Jede Tour beginnt mit Bildern: Zeichnung, Karte mit dem Weg und die freigegebenen Fotos. Die Knöpfe zu Karte und Fotos weiter unten fallen dort weg.
+- „Neu in der App“ ist auf iPhone, iPad und Computer aus Milchglas. Bei „Transparenz reduzieren“ und auf Android bleibt das Blatt deckend.
+
 ## 0.11.2
 
 Fehlerbehebungen an der Karte.
