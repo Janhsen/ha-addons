@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0
+
+- Demo: Alle vier Rollen zeigen jetzt die ganzen Seiten, ohne Adresse und genaue Lage.
+- Verwaltung: Bei einer Anfrage steht, ob der Zeitraum frei ist, dazu der Stand der Buchung von der Anfrage bis zur Zahlung.
+- Verwaltung: „Zurück“ führt dorthin, wo man herkam, auch bei Bauteilen in der Akte.
+- Verwaltung: „Fehler und Ideen“ lassen sich abhaken, „Änderungen“ nennt jeden Bereich beim Namen.
+- Behoben: „Später ausfüllen“ auf der Willkommensseite tat beim ersten Öffnen nichts.
+- Behoben: Die Zahl der ungelesenen Nachrichten fehlte in der Leiste der Verwaltung.
+- Der Administrator kommt auf dem Handy mit einem Tipp von den Gästeseiten zur Verwaltung.
+- „Später“ bei der Einrichtung des Passkeys gilt 30 Tage.
+
 ## 0.5.0
 
 - Mitteilungen öffnen jetzt immer die passende Stelle, eine neue Anfrage zum Beispiel direkt die Buchung.
