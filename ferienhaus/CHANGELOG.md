@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.3
+
+- Karte „Orte und Parken“: Herauszoomen führt nicht mehr zu einem Absturz und läuft flüssig.
+- Karte „Touren“: Der Kartengrund wird neu gezeichnet. Er bleibt beim Zoomen und Drehen scharf und flüssig, und fehlende Teile lädt er selbst nach.
+- Wechsel zwischen „Touren“ und „Orte und Parken“: Es bleibt derselbe Ausschnitt, Suche, Knöpfe und Liste bleiben an ihrem Platz.
+- „Auf der Karte“ springt zum richtigen Ort und öffnet ihn, auch wenn die Karte noch lädt.
+- Touren: Die Strecke lässt sich als GPX-Datei laden und teilen. Lifte und Lücken sind gepunktet statt als gerade Linie gezeichnet. Die QR-Codes zu den Touren entfallen.
+- Zurück: Die vorige Seite steht sofort wieder da, an derselben Stelle und mit ihren Bildern. Nach dem Wischen vom Rand bewegt sich die Seite nicht mehr doppelt.
+
 ## 0.9.2
 
 - Es gilt nur noch die neue Preisliste. Die bisherige und der ermäßigte Preis werden nicht mehr angeboten, schon vereinbarte Preise bleiben.
