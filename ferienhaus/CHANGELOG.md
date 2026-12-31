@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.9.0
+
+Neue Oberfläche für Gäste und Verwaltung. Alle Buchungen, Konten und Einstellungen bleiben.
+
+- Für alle: flachere Knöpfe und Karten, weniger Rand, eine schmale Leiste oben, Farben und Bedienung je nach Handy wie auf dem iPhone oder auf Android. iPad und Computer nutzen die Breite.
+- „Aufenthalt“ und „Draußen“ neu geordnet: Wichtiges und Wetter oben, Natur als eigene Kachel, Doppeltes entfernt.
+- Wetter mit Stunden, Regenradar, Schneefallgrenze, Sonne und Warnungen auf einer Seite.
+- Karte füllt den Bildschirm, Suche und Filter liegen darüber.
+- Kamera zeigt, welcher Berg welcher ist.
+- Räume nur noch als Zeichnung, „Wo ist was?“ gehört zur Ausstattung und steht in der Suche.
+- Anfragen: Personen je Nacht, wenn nicht alle die ganze Zeit da sind. Änderungen und Absagen an einer Stelle.
+- Abreise: Liste zum Abhaken, Personenzahl bestätigen, „Wir sind abgereist“, danach kommt die Abrechnung.
+- Storno: Die Gebühr steht vorher da, danach Betrag, Grund und Weg zum Bezahlen.
+- Familie sieht, wer wann kommt. Alle anderen sehen nur frei und belegt.
+- Nachrichten als Gespräch mit Suche, Filtern und Archiv.
+- Einstellungen auf einer Seite: Mitteilungen in Gruppen, Ruhezeiten, Aussehen, Schriftgröße, Offline.
+- Verwaltung: Buchungen direkt im Kalender eintragen, ändern und nachtragen, mit Verlauf und Rückgängig. Die App öffnet für Admins gleich die Verwaltung.
+- Verwaltung: Aufgaben mit Abschnitten, Unterpunkten, Vorlagen, Wischen und Mehrfachauswahl. Gelöschtes lässt sich zurückholen.
+- Verwaltung: Tage der Liftsaison eintragen. Danach richten sich Preis und Stornogebühr.
+- Verwaltung, Einstellungen: „Vorherige Ansicht zeigen“ bringt auf diesem Gerät die alte Oberfläche zurück.
+
 ## 0.8.5
 
 - Bei offener Tastatur steht das Eingabefeld frei darüber, mit „Senden“ daneben und der letzten Nachricht darüber. Die Leiste unten macht so lange Platz.
