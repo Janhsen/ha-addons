@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.13.0
+
+Webcams mit echtem Bild, „Aufenthalt“ mit einer Reihe von Kacheln.
+
+- Webcams: Jede Kamera zeigt von selbst ihr letztes Bild. Kommt es nicht oder ist Datensparen eingeschaltet, steht dort wie bisher die Zeichnung. Kameras ohne Video lassen sich jetzt auch oben groß ansehen.
+- Webcams sind nach Gegend sortiert und lassen sich auf- und zuklappen. Das Gerät merkt sich, was offen ist.
+- „Aufenthalt“: Natur, Himmel und Glühen, Geschichte, Räume, Galerie und Hilfe stehen als Kacheln bei den anderen. Was nicht in der unteren Leiste liegt, steht dort auch.
+- Kopfleiste: Der kleine Titel steht in der Mitte und kommt erst, wenn der große weg ist. Der Streifen hinter der Uhr passt zur Leiste, runde Ecken gibt es dort nicht mehr.
+- Handy im Querformat: Die Tourkarten unten auf der Karte sind jetzt zu erreichen.
+- Bilder einer Tour: Mit der Tastatur geht es am ersten und letzten Bild weiter.
+
 ## 0.12.0
 
 Touren direkt auf der Karte, Bilder an jeder Tour und Milchglas für „Neu in der App“.
