@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.4
+
+- Absagen: Die Gebühr gilt jetzt das ganze Jahr, nicht mehr nur in der Liftsaison. Für schon angefragte und zugesagte Aufenthalte bleibt es bei dem, was dort stand.
+- „Route“ vor der Anreise öffnet wieder die Karten-App.
+- „Karte öffnen“ auf der Startseite geht auch ohne Zusage.
+- Zurück: Die Willkommensseite, eine Aufgabe und ein Schaden führen nicht mehr im Kreis. Beim Buchen geht es vom zweiten Schritt zum Kalender, und die Eingaben bleiben stehen.
+- Karte: Zurück schließt zuerst den Filter.
+- Suche: „Bus“ führt immer zur Busseite.
+- Ankunftszeit: Es ist nichts mehr vorausgefüllt, und Speichern ohne Uhrzeit gibt keinen Fehler.
+- Ein Link zu einem gelöschten Aufenthalt sagt das jetzt, statt einen anderen zu zeigen.
+
 ## 0.9.3
 
 - Karte „Orte und Parken“: Herauszoomen führt nicht mehr zu einem Absturz und läuft flüssig.
