@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.0
+
+- Anfragen, Reservierungen und Vormerkungen: Die Familie trägt Personen selbst ein und sagt auf eine Vormerkung zu oder ab.
+- Verwaltung: Reservierte Wochen mit Personen stehen unter „Zu erledigen“. Nach einer Absage lässt sich eine Stornogebühr eintragen.
+- Verwaltung: Ändern sich die Personen, zeigt die Buchung den bisherigen und den neuen Preis zur Auswahl.
+- Ohne Netz: Was noch nicht gesendet ist, steht deutlich dabei. Abgelehntes bleibt stehen, bis man es verwirft oder noch einmal sendet.
+- Absagen, Zahlungen und Zusagen gehen nur mit Netz raus.
+- Sicherheit: Anmeldungen enden beim Sperren sofort, auch für Mitteilungen und Claude. Mitteilungen hängen an der Anmeldung des Handys.
+- „Rückgängig“ holt auch die Nachricht zurück, die noch nicht verschickt ist. Ist sie schon draußen, geht eine Korrektur raus.
+- Ein ungültiger Link sagt jetzt, dass er nicht mehr gilt.
+- Behoben: Nach der Zusage erschien beim ersten Öffnen eine Fehlermeldung statt des Aufenthalts.
+- Behoben: Seiten blieben bei schlechtem Netz lange leer.
+
 ## 0.6.0
 
 - Demo: Alle vier Rollen zeigen jetzt die ganzen Seiten, ohne Adresse und genaue Lage.
