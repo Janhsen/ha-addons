@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.11.1
+
+Kleine Fehlerbehebungen nach 0.11.0.
+
+- Nach einer Anfrage hat „Link sichern“ wieder ein Symbol.
+- Wer ohne Konto anfragt, liest dort nichts mehr von einem Konto.
+- Die Mitteilung über neue Funktionen passt für Verwalter zu der Liste, die sie öffnet.
+- Das Titelbild von „Draußen“ zeigt auf breiten Bildschirmen im Winter den ganzen Skifahrer.
+
 ## 0.11.0
 
 Mehrere Personen in einer Buchung, Touren zum Bewerten, Bilder, Karte als Zeichnung und eine einfachere Verwaltung.
