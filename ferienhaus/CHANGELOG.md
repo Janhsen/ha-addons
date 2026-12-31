@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.5
+
+- Bei offener Tastatur steht das Eingabefeld frei darüber, mit „Senden“ daneben und der letzten Nachricht darüber. Die Leiste unten macht so lange Platz.
+- Das iPhone vergrößert die Seite beim Tippen in ein Feld nicht mehr, auch wenn die Schrift am Handy klein eingestellt ist.
+
 ## 0.8.4
 
 - Tippen kommt an: Reagiert die Seite nicht auf einen Tipp, löst sie sich selbst, führt ihn aus und meldet den Grund unter „Datenquellen“. Eine hängende Bewegung zwischen zwei Seiten hält nichts mehr auf.
