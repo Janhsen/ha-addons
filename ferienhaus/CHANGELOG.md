@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.10.1
+
+Fehlerbehebungen nach der neuen Oberfläche.
+
+- Nach dem Wechsel von der Einkaufsliste zu den Rezepten und zwischen anderen Seiten ließ sich die App teils nicht mehr scrollen. Der Wechsel wartet jetzt, bis Tastatur und Blätter geschlossen sind.
+- Die gezeichnete Karte ist wieder direkt zu erreichen: Der Umschalter „Touren“ und „Orte und Parken“ steht auf beiden Karten immer unter der Suche.
+- Seiten lassen sich beim Scrollen nicht mehr seitlich verschieben.
+- „Kalender abonnieren“ fragt nach dem Passkey und öffnet auf iPhone, iPad und Mac direkt den Kalender. Ein neuer Link schaltet bestehende Abos nicht mehr ab.
+- Zurück führt auch auf den Listenseiten an die Stelle, an der man war.
+- Das erste Öffnen ist schneller, und sehr große Schrift passt auf alle Seiten.
+
 ## 0.10.0
 
 Die App hat eine neue Oberfläche, für Gäste und in der Verwaltung. Alle Seiten sind gleich aufgebaut, auf dem Handy, dem Tablet und am Computer.
