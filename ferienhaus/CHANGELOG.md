@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.5
+
+- Tourenwetter ist zurück: Die Wetterseite zeigt für jeden Tag farbig, in welchen Stunden es trocken bleibt.
+- Jede Tour zeigt wieder die guten Monate in Farbe und das Wetter am Start, am höchsten Punkt und am Ziel, auf der Seite der Tour und auf der Karte.
+
 ## 0.9.4
 
 - Absagen: Die Gebühr gilt jetzt das ganze Jahr, nicht mehr nur in der Liftsaison. Für schon angefragte und zugesagte Aufenthalte bleibt es bei dem, was dort stand.
