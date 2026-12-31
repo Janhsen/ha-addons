@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0
+
+- Mitteilungen öffnen jetzt immer die passende Stelle, eine neue Anfrage zum Beispiel direkt die Buchung.
+- Neu: Knöpfe in den Mitteilungen auf Android und Schnellzugriffe beim langen Druck auf das App-Symbol.
+- Eigene Aufgaben stehen für die Familie oben auf „Heute“ und lassen sich dort abhaken.
+- Behoben: Die Seite „Nachrichten“ fragte ständig neu nach, solange der Gastgeber eine Nachricht noch nicht gelesen hatte.
+- Der Knopf „Zurück“ sitzt auf allen Seiten an derselben Stelle.
+- Das erste Paket für unterwegs ist kleiner, die gezeichneten Karten gehören jetzt zum Paket „Karte“.
+
 ## 0.4.0
 
 - Neu: Helle und dunkle Ansicht, dazu Farben nach Häusle, iOS oder Google. Einstellbar je Gerät unter „Aussehen“.
