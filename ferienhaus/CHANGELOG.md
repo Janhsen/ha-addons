@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.2
+
+Fehlerbehebungen an der Karte.
+
+- Karte: Nach dem Antippen von „3D“ steht sofort „Wird geladen“ da, und die 3D-Karte erscheint deutlich früher. Vorher war oft sechs Sekunden und länger nichts zu sehen.
+- Eine früher gewählte Jahreszeit blieb auf dem Gerät gespeichert, obwohl es den Schalter nicht mehr gibt. Jetzt gilt wieder die Jahreszeit nach dem Kalender.
+- iPhone: Der Streifen hinter der Uhr nimmt die Farbe der Karte an und geht weich in Karte und Bilder über.
+- Wer nur mit Telefonnummer anfragt, liest nichts mehr von einer E-Mail.
+- Lässt sich ein Link nicht kopieren, steht er zum Markieren da.
+
 ## 0.11.1
 
 Kleine Fehlerbehebungen nach 0.11.0.
