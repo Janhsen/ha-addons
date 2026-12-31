@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.6
+
+- Neu: Webcams aus der Umgebung, mit Bild direkt in der App. Zu finden bei „Heute“, beim Wetter, auf den Seiten der Touren und in der Verwaltung.
+- Weiterwischen zeigt die nächste Kamera, ein Stern merkt die Lieblingskamera, und das Bild geht auch über den ganzen Bildschirm.
+- Das Bild lädt erst nach dem Antippen und kommt direkt vom Betreiber der Kamera.
+
 ## 0.9.5
 
 - Tourenwetter ist zurück: Die Wetterseite zeigt für jeden Tag farbig, in welchen Stunden es trocken bleibt.
