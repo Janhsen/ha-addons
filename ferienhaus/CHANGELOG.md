@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- Neu: Helle und dunkle Ansicht, dazu Farben nach Häusle, iOS oder Google. Einstellbar je Gerät unter „Aussehen“.
+- Neu: Übergänge zwischen den Seiten, Blätter lassen sich nach unten wegziehen, „Zurück“ schließt zuerst das Blatt.
+- Neu: Auf Android ein Knopf zum Installieren der App.
+- „Zurück“ landet wieder an derselben Stelle der Seite.
+- Gespräche in der Verwaltung rollen am Rechner im eigenen Feld.
+
 ## 0.3.0
 
 - Neu: Verwaltung mit klarer Gliederung. „Heute“ zeigt, was zu tun ist, dazu Buchungen, Kalender, Nachrichten, Aufgaben, Vorräte, Akte, Pläne, Finanzen, Preise, Gästeseiten, Benutzer und Einstellungen.
