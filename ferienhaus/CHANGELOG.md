@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.14.0
+
+Mehr Platz auf iPad und Computer, und Zeiten, die nicht veralten.
+
+- iPad und Computer: Seiten, Webcams, Kalender und Verwaltung nutzen die Breite. Beim Buchen und im Kalender stehen zwei Monate nebeneinander.
+- Tastatur und Maus: Mit Escape geht es zurück, mit den Pfeiltasten durch Reihen und Umschalter. Reihen, die weitergehen, zeigen mit der Maus Pfeile am Rand.
+- Sehr große Schrift: Fenster und Listen bleiben lesbar und bedienbar.
+- Recyclinghof: Unter dem Namen stehen die Öffnungszeiten der Woche, rechts der nächste Termin. Feiertage und Zusatztermine kommen aus dem Kalender der Gemeinde. Auch die Mitteilung vor der Abreise nimmt diese Zeiten, wenn in der Verwaltung keine eigenen stehen.
+- Preise und Öffnungszeiten haben ein Ablaufdatum. Danach verschwinden sie von selbst, bis neue eingetragen sind.
+- Himmel und Natur: Beim Scrollen steht der Titel in der Kopfleiste.
+- Kleines Handy im Querformat: Auf der Karte bleibt mehr von der Karte frei.
+- Datenschutz: Die Webcams haben einen eigenen Absatz.
+
 ## 0.13.0
 
 Webcams mit echtem Bild, „Aufenthalt“ mit einer Reihe von Kacheln.
