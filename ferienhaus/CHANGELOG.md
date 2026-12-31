@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.2
+
+- Es gilt nur noch die neue Preisliste. Die bisherige und der ermäßigte Preis werden nicht mehr angeboten, schon vereinbarte Preise bleiben.
+- „Preis folgt“ behoben: Auch ein Aufenthalt, der kurz vor dem ersten eingetragenen Preis begonnen hat, zeigt jetzt den Preis.
+- Fehlende Preise übernimmt die App selbst aus den Inhalten.
+- Liftsaison: Ohne eigenen Eintrag gelten die üblichen Tage aus den Einstellungen, auch beim Preis.
+- Startseite: Der Mindestpreis je Nacht steht bei den Preisen.
+
+## 0.9.1
+
+- „Überspringen“ beendet die Einführung wieder ganz, auch wenn danach keine Frage mehr offen ist.
+- Verwaltung, Einstellungen: Der Schalter „Vorschau“ zeigt „Aufgaben“ und „Einstellungen“ mit den Bauteilen von Framework7, nur auf diesem Gerät. Zum Vergleichen, für alle anderen ändert sich nichts.
+- In der Vorschau: Ziehen lädt neu, Wischen hakt ab, verschiebt oder löscht, Aufgaben lassen sich am Griff sortieren, eine Aufgabe öffnet sich halb oder ganz.
+
 ## 0.9.0
 
 Neue Oberfläche für Gäste und Verwaltung. Alle Buchungen, Konten und Einstellungen bleiben.
