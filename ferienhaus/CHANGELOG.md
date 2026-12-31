@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.11.0
+
+Mehrere Personen in einer Buchung, Touren zum Bewerten, Bilder, Karte als Zeichnung und eine einfachere Verwaltung.
+
+Für Gäste
+- Mitreisende kommen über einen eigenen Link dazu und sehen denselben Aufenthalt, aber keine Rechnung.
+- Touren lassen sich bewerten, mit Fotos ergänzen und nach Dauer, Länge, Höhenmetern und Schwierigkeit filtern. Wer zur Familie gehört, kann eigene Touren als GPX-Datei hochladen.
+- Die Karte gibt es als Zeichnung, in 2D und in 3D.
+- Fotos lassen sich in Nachrichten und Meldungen mitschicken.
+- Eine Galerie mit ausgewählten Bildern, dazu neue Zeichnungen und ein neues 3D-Modell.
+- Webcams laufen von selbst an, sortiert nach Ort.
+- Eigene Punkte und Notizen in den Listen zum Packen, Ankommen und Abreisen.
+- Die Leiste unten lässt sich selbst belegen.
+- Tierspuren und Gesteine unter Natur. Schnee steht nur noch im Winter beim Wetter, dafür mit UV-Index.
+- Nach einer neuen Fassung zeigt die App einmal, was neu ist.
+
+Für die Verwaltung
+- Buchungen lassen sich vorläufig eintragen und als Link verschicken. Der Gast ergänzt seine Angaben und bestätigt.
+- In der Buchungsliste führt Wischen zu Zusagen, Bearbeiten, Archivieren und Löschen, wie bei Mails.
+- Doppelt angelegte Personen lassen sich zusammenführen. Dabei steigen keine Rechte.
+- Bilder auswählen, freigeben und als ZIP-Datei hochladen. Besucher sehen nur freigegebene Bilder.
+- Regeln für Buchungen auf einer eigenen Seite, weniger Zeilen in den Einstellungen.
+- Die einfache Ansicht hat eine eigene Adresse, eine eigene Seite je Buchung und nimmt neue Buchungen direkt im Kalender an.
+- Zwei Kalender zum Abonnieren. Namen stehen nur in dem für die Familie.
+- Werkzeuge zur Fehlersuche für Claude, nur lesend und ohne Namen und Nachrichten von Gästen.
+
 ## 0.10.3
 
 Fehlerbehebung für „Wolf und Bär“.

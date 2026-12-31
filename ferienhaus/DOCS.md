@@ -43,6 +43,9 @@ Without a second storage photos are part of the Home Assistant backup, 200 MB at
 encrypts every photo before upload and fetches missing ones after a restore. The key is stored in the database of
 the app and therefore in the Home Assistant backup.
 
+Pictures for the gallery that are not released stay out of the backup. After a restore the admin uploads the same ZIP
+file again, the choices made before are kept.
+
 ## Content
 
 Texts, plans and pictures are sent by a separate GitHub repository (`inhalte_quelle`). The app accepts only its main
@@ -52,6 +55,7 @@ branch and needs no stored key for that. The administration can go back to one o
 
 - **Accounts:** the admin sends the link for registration, people fill in their name and the admin approves.
 - **Guests without an account:** every booking has its own link. It ends after the stay.
+- **Travelling companions:** the main guest passes on a link of its own. It opens this one stay, without the bill.
 - **Manager:** an account can run bookings, messages, tasks and damage reports. It sees prices but cannot change
   them, and it cannot reach the settings of the app. A simple view with large tiles can be switched on for it.
 - **Another device:** signed-in people add it themselves with a code from the settings.
