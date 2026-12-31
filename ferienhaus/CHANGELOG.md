@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.4
+
+- Tippen kommt an: Reagiert die Seite nicht auf einen Tipp, löst sie sich selbst, führt ihn aus und meldet den Grund unter „Datenquellen“. Eine hängende Bewegung zwischen zwei Seiten hält nichts mehr auf.
+- Große Teile wie die Natur zeigen beim Laden einen Hinweis.
+- Links zu Entwürfen auf claude.ai sind aus Karte und Ortsblatt entfernt. Inhalte mit solchen Links nimmt die App nicht mehr an.
+- Demo: „Datenquellen“ in der Verwaltung ist nicht mehr leer.
+- Ein Tipp auf eine Mitteilung öffnet die richtige Seite auch dann, wenn das Handy das Fenster nicht nach vorn holt.
+
 ## 0.8.3
 
 - Neue Fassungen kommen von selbst: Die App lädt sich neu, sobald es eine gibt und gerade nichts verloren geht. Angefangene Eingaben bleiben stehen.
