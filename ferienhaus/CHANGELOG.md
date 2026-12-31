@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.0
+
+- Die App öffnet sich sofort, auch bei schwachem Netz. Eine neue Fassung lädt im Hintergrund.
+- Bilder sind kleiner, die Startseite braucht gut ein Drittel weniger Daten. Alles für den Aufenthalt wird erst ab zwei Wochen vor der Anreise im Voraus geladen.
+- Große Schrift: Knöpfe, Preise und Leisten passen auch auf kleine Handys.
+- Nicht Gesendetes geht von selbst raus, sobald wieder Netz da ist.
+- Verwaltung: Unter „Datenquellen“ stehen Fehler der letzten 7 Tage. Häufen sie sich, kommt eine Nachricht.
+- Verwaltung: Beim Ändern einer Buchung lässt sich eintragen, für wie viele Personen der ermäßigte Preis gilt.
+- Die Höchstzahl der Personen kommt überall aus den Einstellungen.
+- Startseite: Auch reservierte Wochen stehen oben.
+- Behoben: Im Zeitstrahl fehlten drei Bilder.
+- Behoben: Der Pfeil zurück führt beim Buchen und Ausfüllen dorthin, wo man herkam.
+
 ## 0.7.0
 
 - Anfragen, Reservierungen und Vormerkungen: Die Familie trägt Personen selbst ein und sagt auf eine Vormerkung zu oder ab.
