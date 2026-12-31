@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.2
+
+- Kontakt vor Ort: Eine Telefonnummer reicht, die E-Mail ist dort nicht mehr nötig. Fehlt etwas, steht es dabei.
+- Behoben: Während eines Aufenthalts standen im Impressum und auf der Startseite die Daten der Hilfe vor Ort statt der des Gastgebers.
+- Nach der Zusage steht der Kontakt vor Ort sofort in der Hilfe, nicht erst beim zweiten Öffnen.
+- Der Kalender in der Verwaltung öffnet sich auf langsamen Handys viermal so schnell.
+- Erster Link: klarer Text, auf welchem Gerät es weitergeht.
+- Verwaltung: Wer sich mit einer bekannten E-Mail-Adresse noch einmal registriert, steht mit dem Namen des vorhandenen Kontos da.
+- Sicherheit: Die Grenze für Fehlversuche gilt jetzt für einen ganzen Internetanschluss.
+- Karte für Externe: keine Hinweise mehr, wie nah einzelne Orte liegen.
+
 ## 0.8.1
 
 - Quellcode, Anmerkungen und Tests sind jetzt durchgehend auf Englisch. An den Funktionen ändert das nichts.
