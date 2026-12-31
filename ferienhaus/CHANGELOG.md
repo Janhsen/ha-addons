@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Neu: Verwaltung mit klarer Gliederung. „Heute“ zeigt, was zu tun ist, dazu Buchungen, Kalender, Nachrichten, Aufgaben, Vorräte, Akte, Pläne, Finanzen, Preise, Gästeseiten, Benutzer und Einstellungen.
+- Neu: Benutzerverwaltung mit Aufenthalten und offenen Beträgen je Person, „Handy verloren“ und Hinweis auf lange unbenutzte Konten.
+- Neu: Zeitraum im Kalender durch Antippen von Anreise und Abreise eintragen.
+- Hellere, leichtere Farben.
+- Erwachsene und Mitreisende werden nicht mehr doppelt genannt.
+
 ## 0.2.0
 
 - Neu: Startseite, Buchen, Einladung, Aufenthalt und Geschichte mit den eigenen Inhalten und echten Daten.
