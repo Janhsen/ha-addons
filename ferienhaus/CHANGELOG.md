@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Neu: Startseite, Buchen, Einladung, Aufenthalt und Geschichte mit den eigenen Inhalten und echten Daten.
+- Neu: Seite zur eigenen Anfrage für Gäste ohne Konto, mit Nachrichten und Zurückziehen.
+- Neu: Einstieg beim ersten Öffnen, am Ende die Frage nach Mitteilungen.
+- Der gespeicherte Stand steht sofort da und frischt sich im Hintergrund auf.
+
 ## 0.1.3
 
 - Neues App-Symbol mit hellem Grund.
