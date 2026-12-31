@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.10.0
+
+Die App hat eine neue Oberfläche, für Gäste und in der Verwaltung. Alle Seiten sind gleich aufgebaut, auf dem Handy, dem Tablet und am Computer.
+
+**Für alle**
+
+- Unten vier Bereiche und die Suche: „Heute“, „Karte“, „Draußen“ und „Aufenthalt“.
+- Neuer erster Start: Die App führt in wenigen Schritten durch Ablegen auf dem Home-Bildschirm, Anmelden, Mitteilungen und das Laden für unterwegs. Was fehlt, steht danach bei „Heute“.
+- Neues Symbol. Auf dem iPhone und iPad erscheint es erst, wenn die App neu zum Home-Bildschirm hinzugefügt wird.
+- Touren mit Höhenprofil, Wegbeschreibung, Varianten, Liften am Weg, Filter und dem Wetter zur gewählten Startzeit.
+- Checklisten je Abschnitt des Aufenthalts als eigene Seite.
+- Rückgängig nach dem Absagen und nach anderen Änderungen.
+- „Feedback“ unten auf jeder Seite, auf Wunsch mit Zeichnung auf der Seite oder kurzer Sprachaufnahme.
+- Ein zweites Gerät lässt sich mit einem Code dazunehmen, und die eigenen Geräte stehen in einer Liste.
+- Kurze Adressen für gedruckte QR-Codes. Ihr Ziel lässt sich in der Verwaltung ändern.
+- Eine Zahl am Symbol zeigt, wie viele Nachrichten warten.
+
+**Verwaltung**
+
+- Fünf Bereiche: „Heute“, „Buchungen“, „Nachrichten“, „To-do“ und „Mehr“. Die Leiste lässt sich anpassen.
+- Eine Buchung lässt sich ganz bearbeiten, mit Tagen, Personen, Anschrift und Preis.
+- Zweite Stufe „Verwalter“: führt Buchungen, Nachrichten, Aufgaben und Schäden, sieht Preise, ändert sie aber nicht und kommt nicht an die Einstellungen der App.
+- Einfache Ansicht mit großen Kacheln für Verwalter.
+- Verlauf mit Zurücknehmen. Gelöschtes bleibt 30 Tage im Papierkorb.
+- Die Texte der Mitteilungen aufs Handy sind kürzer, und auch ihre erste Zeile lässt sich ändern.
+
 ## 0.9.6
 
 - Neu: Webcams aus der Umgebung, mit Bild direkt in der App. Zu finden bei „Heute“, beim Wetter, auf den Seiten der Touren und in der Verwaltung.

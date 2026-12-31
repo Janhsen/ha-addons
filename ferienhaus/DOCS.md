@@ -52,6 +52,9 @@ branch and needs no stored key for that. The administration can go back to one o
 
 - **Accounts:** the admin sends the link for registration, people fill in their name and the admin approves.
 - **Guests without an account:** every booking has its own link. It ends after the stay.
+- **Manager:** an account can run bookings, messages, tasks and damage reports. It sees prices but cannot change
+  them, and it cannot reach the settings of the app. A simple view with large tiles can be switched on for it.
+- **Another device:** signed-in people add it themselves with a code from the settings.
 - **Lost phone:** "Kein Zugang mehr?" on the login page tells the admin. The new link works once.
 
 ## If something does not work
