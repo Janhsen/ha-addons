@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.1
+
+- Quellcode, Anmerkungen und Tests sind jetzt durchgehend auf Englisch. An den Funktionen ändert das nichts.
+- Große Schrift: Überschriften, Monatsnamen und die Preisleiste passen auch bei doppelter Schrift auf kleine Handys.
+- Verwaltung: Der gewählte Monat steht im Kalender in der Mitte und ist nicht mehr abgeschnitten.
+- Wer die App zum ersten Mal ohne Netz öffnet, liest nur noch „Kein Netz“ statt eines falschen Stands.
+- Die Seite „Anfrage“ ohne Nummer zeigt die offene Anfrage oder den Weg zum Kalender.
+
 ## 0.8.0
 
 - Die App öffnet sich sofort, auch bei schwachem Netz. Eine neue Fassung lädt im Hintergrund.

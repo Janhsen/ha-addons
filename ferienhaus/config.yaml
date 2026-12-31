@@ -1,6 +1,6 @@
-# Öffentlicher Eintrag im Store. Keine Angaben zum Haus, zum Ort oder zu Personen.
+# Public store entry. Nothing about the house, the place or people.
 name: Ferienhaus
-version: "0.8.0"
+version: "0.8.1"
 slug: ferienhaus
 description: Booking, house guide and messages for a private holiday home, as an app on the phone
 url: https://github.com/Janhsen/ha-addons/tree/main/ferienhaus
@@ -10,15 +10,15 @@ arch:
 startup: application
 boot: auto
 stage: stable
-# Seitenleiste nur für Administratoren, auf eigenem Anschluss, der nur Home Assistant annimmt.
-# Gäste kommen über eine eigene Adresse auf Anschluss 8099. Beide werden nie auf dem Gerät freigegeben.
+# Sidebar only for administrators, on a port of its own that accepts nobody but Home Assistant.
+# Guests come through an own address to port 8099. Neither is ever published on the device.
 ingress: true
 ingress_port: 8098
 panel_icon: mdi:home-heart
 panel_title: Ferienhaus
 panel_admin: true
-# Home Assistant zeigt diese Felder unter „Konfiguration“. Freie Felder stehen nicht
-# unter „options“: Einen leeren Text nimmt Home Assistant bei „email?“ und „url?“ nicht an, die App startete nicht.
+# Home Assistant shows these fields under "Configuration". Optional fields are not listed
+# under "options": Home Assistant refuses an empty text for "email?" and "url?", the app would not start.
 options:
   name: Ferienhaus
   email_port: 465
@@ -35,14 +35,14 @@ schema:
   fotosicherung_schluessel: password?
   inhalte_quelle: match(^([\w.-]+/[\w.-]+)?$)?
 watchdog: http://[HOST]:8099/gesund
-# Zum Sichern kurz anhalten, damit die Datenbank vollständig ist.
+# Stops briefly for the backup, so the database is complete.
 backup: cold
-# Fotos mit einer zweiten Kopie außer Haus, sonst wächst jede tägliche Sicherung um ihre Größe.
-# Belege und Fotos ohne zweite Kopie liegen im Ordner ablage und sind in der Sicherung.
-# Kopien vor einem Update auch, sonst stünde die Datenbank mehrfach darin.
+# Photos with a second copy elsewhere, otherwise every daily backup grows by their size.
+# Receipts and photos without a second copy are in the folder ablage and part of the backup.
+# Copies made before an update too, otherwise the database would be in there several times.
 backup_exclude:
   - "fotos/*"
   - "zwischenspeicher/*"
   - "vor-update/*"
-# Versionen, die nie von selbst eingespielt werden, etwa nach einem großen Umbau der Daten.
+# Versions that are never installed automatically, for example after a large change of the data.
 breaking_versions: []
