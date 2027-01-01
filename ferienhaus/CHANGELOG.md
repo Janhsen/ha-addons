@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.19.0
+
+- Nachrichten: Was die App nach einem Schritt der Gastgeber an Gäste schreibt, geht nicht mehr von selbst raus. Der Text steht gleich nach dem Schritt da, zum Schicken, Ändern oder Nicht schicken. Das gilt für Zusage, Absage, Änderung, abgelehnten Änderungswunsch, Storno, Dank für eine Zahlung, Korrektur, abgelaufene Anfrage und die Nachfrage zu einer Vormerkung.
+- Nachrichten: Der Schritt selbst gilt sofort. Wird er zurückgenommen, bevor die Nachricht geschickt wurde, verschwindet auch ihr Text. Eine Korrektur gibt es nur, wenn schon etwas rausgegangen war.
+- Nachrichten: Wer den Text schon beim Schritt schreibt oder vor sich hat, etwa beim Zusagen in der Verwaltung, wird nicht ein zweites Mal gefragt.
+- Nachrichten: Was niemand entscheidet, bleibt 14 Tage unter „Freigeben“ stehen und verfällt dann.
+- Nachrichten: Die Frist zur Antwort auf eine Vormerkung beginnt erst, wenn die Nachfrage geschickt ist.
+- Nachrichten: Auch die Abrechnung wartet auf ein Ja. Die Tage zum Bezahlen zählen ab dem Schicken, und die Erinnerung an eine offene Zahlung kommt erst danach. Ist vorher schon alles bezahlt, entfällt sie.
+- Nachrichten: Ein Schritt ohne Nachricht räumt wartende Texte ab, die nicht mehr stimmen, etwa die Zusage nach einer stillen Absage.
+- Nachrichten: Die Nachfrage zu einer Vormerkung verschwindet, wenn niemand anders die Tage mehr möchte.
+- Nachrichten: „Schaden behoben“ wartet auch dann, wenn die Meldung zu keinem Aufenthalt gehört.
+- Nachrichten: Unwetterwarnungen gehen weiter sofort raus, ebenso die Bestätigung, dass eine Anfrage angekommen ist.
+- Verwaltung: Zusagen und Ablehnen gehen auch ohne Nachricht, über den Schalter „Gästen Bescheid geben“.
+- Einfache Ansicht: Nach Zusagen, Absagen, Ändern und Stornieren öffnet sich die Seite mit dem Text. Der Satz „bekommt in 5 Minuten eine Nachricht“ entfällt.
+- Einfache Ansicht: Am Handy im Querformat bleibt der Text sichtbar, und das Feld zum Ändern rückt ins Bild.
+
 ## 0.18.0
 
 - Anfragen: Eine Anfrage geht am Handy in drei Schritten: erst die Tage, dann Personen, Optionen und Preis, zuletzt alles noch einmal zum Prüfen. Das gilt auf jedem Weg, auch aus dem Kalender. Am iPad und am Computer steht alles auf einer Seite, der Preis bleibt rechts stehen.
