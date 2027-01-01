@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.15.4
+
+Seiten wechseln ohne Ruckeln und Flackern.
+
+- Eine neue Fassung lädt sich nicht mehr mitten im Seitenwechsel. Sie kommt, wenn die App im Hintergrund ist, ruht oder gerade geöffnet wird. Danach steht man an derselben Stelle.
+- Zurück zeigt die vorige Seite gleich dort, wo man war.
+- Titelbilder sind schon da, wenn die Seite erscheint.
+- Beim Wechsel zwischen den Bereichen und zwischen Zeichnung, 2D und 3D blitzt es nicht mehr weiß.
+- Die Karte erscheint mit Gelände und Touren zusammen. Beim zweiten Mal ist sie sofort da.
+- Der Streifen hinter der Uhr wechselt seine Farbe zusammen mit der Seite.
+- Nachrichten öffnen sich am Ende des Gesprächs, ohne zu springen, auch aus einer Mitteilung.
+
+## 0.15.3
+
+Viele kleine Fehler behoben. Aussehen und Aufbau bleiben.
+
+- Das rote Licht an den Felsen heißt jetzt überall „Alpenglühen“.
+- Bus: Der Fahrplan ist vollständig, mit den frühen Fahrten an Werktagen. An Feiertagen gilt der Sonntagsfahrplan. Andere Linien stehen nicht mehr zwischen den Abfahrten ins Tal.
+- Essen und Einkaufen: Ein grüner Punkt erscheint nur, wenn bekannt ist, dass gerade offen ist. Zwei falsche Öffnungszeiten sind berichtigt.
+- Suche: Sie findet jetzt auch die Seiten unter ihrem Namen, in der Verwaltung auch Gäste, Buchungen und Aufgaben.
+- Zurück führt dahin, woher man kam, auch aus Finanzen, Preisen, Benutzern und Inhalten.
+- Die installierte App öffnet sich auf „Heute“, für Verwalter in der Verwaltung, wenn sie das so eingestellt haben.
+- Mitreisende: Eine Person wird erst angelegt, wenn man sie speichert.
+- Verwaltung: Vor dem Löschen einer Buchung und vor „Alle freigeben“ kommt eine Rückfrage. In der Ausstattung lassen sich wieder Dinge anlegen.
+- Gespräche öffnen sich gleich am Ende, ohne zu springen. Blätter gleiten beim Schließen mit der Zurück-Taste hinaus.
+- Große Schrift: Kacheln überlappen nicht mehr.
+- Viele Texte sind klarer, zum Beispiel „Zugesagt“ statt „Fest“ im Verlauf einer Buchung.
+
 ## 0.15.2
 
 Wer die einfache Ansicht hat, bleibt darin.
@@ -13,7 +41,7 @@ Wer die einfache Ansicht hat, bleibt darin.
 
 Nur noch Zeichnungen, und das Gästebuch in der Abreiseliste.
 
-- Fotos sind vorerst überall ausgeblendet: bei Touren, Räumen und Geschichte, die Galerie und die Bilder auf der Buchungsseite. Gelöscht ist nichts. Fotos in Nachrichten, Meldungen und Bewertungen bleiben.
+- Fotos sind vorerst überall ausgeblendet, auch die Galerie und die Bilder auf der Buchungsseite. Gelöscht ist nichts. Fotos in Nachrichten, Meldungen und Bewertungen bleiben.
 - Die Fotos werden auch nicht mehr für unterwegs geladen.
 - In der Abreiseliste steht jetzt auch „Ins Gästebuch schreiben“.
 - Verweise auf die Karte öffnen jetzt den Ort selbst oder die passende Auswahl. Lifte, Haltestellen und einige Seiten führten bisher auf die leere Karte. Acht Ausflugsziele sind auf der Zeichnung dazugekommen.
