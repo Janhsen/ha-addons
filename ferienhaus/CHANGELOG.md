@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.1
+
+- „Tage wählen“: „Abbrechen“ oben rechts führt wieder von der Seite weg. Ist schon etwas gewählt, fragt die App vorher nach.
+
 ## 0.17.0
 
 - „Lohnt sich“: An jedem Ort und jeder Tour stehen ein Daumen und Platz für einen Satz, auch auf der gezeichneten Karte, auf 2D, 3D und in den Listen. Unter „Draußen“ steht alles zusammen. Wer beim Bewerten einen Ort vermisst, trägt ihn dort ein. Aus Sternen wurden Daumen.
