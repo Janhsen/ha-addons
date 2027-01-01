@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.4
+
+- Anfragen: Eine Anfrage, bei der jemand später kommt oder früher geht, lässt sich wieder absenden. Seit 0.10.0 kam dabei „Da stimmt eine Angabe nicht“.
+- Anfragen und „Ändern“: Kommt jemand später oder geht früher, stimmt jetzt die Zahl der Personen. Bisher wurden die Abschnitte zusammengezählt, aus zwei Personen wurden so drei.
+
 ## 0.17.3
 
 - Unterseiten: Der Zurück-Knopf oben links reagiert wieder, auch wenn die Seite ein Stück bewegt ist. Seit 0.16.0 lag dann der Titel darüber und fing jeden Tipp ab.
