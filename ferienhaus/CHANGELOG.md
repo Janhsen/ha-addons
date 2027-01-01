@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.15.1
+
+Nur noch Zeichnungen, und das Gästebuch in der Abreiseliste.
+
+- Fotos sind vorerst überall ausgeblendet: bei Touren, Räumen und Geschichte, die Galerie und die Bilder auf der Buchungsseite. Gelöscht ist nichts. Fotos in Nachrichten, Meldungen und Bewertungen bleiben.
+- Die Fotos werden auch nicht mehr für unterwegs geladen.
+- In der Abreiseliste steht jetzt auch „Ins Gästebuch schreiben“.
+- Verweise auf die Karte öffnen jetzt den Ort selbst oder die passende Auswahl. Lifte, Haltestellen und einige Seiten führten bisher auf die leere Karte. Acht Ausflugsziele sind auf der Zeichnung dazugekommen.
+- Kommt die Karte wegen einer Lücke im Netz nicht, lädt sie von selbst nach.
+
 ## 0.15.0
 
 Weniger Wege: Nachrichten in der Leiste, „Aufenthalt“ und „Draußen“ neu geordnet.
