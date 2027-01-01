@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.18.0
+
+- Anfragen: Eine Anfrage geht am Handy in drei Schritten: erst die Tage, dann Personen, Optionen und Preis, zuletzt alles noch einmal zum Prüfen. Das gilt auf jedem Weg, auch aus dem Kalender. Am iPad und am Computer steht alles auf einer Seite, der Preis bleibt rechts stehen.
+- Anfragen: Neben dem Preis steht, für wen er gilt, etwa „Familie, 2 Personen“.
+- Anfragen: Nach dem Absenden landet ein Konto auf der Seite des Aufenthalts.
+- Anfragen: In der größten Schrift bleibt die Seite so breit wie der Bildschirm. Der Knopf „Anfrage senden“ rückt dann unter den Preis.
+- „Neu in der App“: Das Fenster erscheint auf der nächsten Hauptseite, sobald dort nichts anderes offen ist, nicht mehr nur beim Start auf „Heute“. Es gilt erst als gesehen, wenn es mit „Fertig“ oder Schließen beendet wurde.
+- „Neu in der App“: Die Mitteilung geht zwischen 9 und 21 Uhr raus, frühestens eine halbe Stunde nach dem Update, sonst am nächsten Morgen. Bisher ging sie nur zwischen 10 und 12 Uhr. Admin und Verwalter bekommen sie direkt, die Mitteilung an Gäste wartet.
+- Diagnose: Unter „stand“ steht ohne Namen, wie viele Geräte für Mitteilungen angemeldet sind und wie viele Konten die Neuigkeiten gesehen oder mitgeteilt bekommen haben.
+- Buchungen: Jeder Aufenthalt wartet auf das Ja der Gastgeber, auch einer, den der Gast über den Link festgemacht hat. Zusagen kann auch der Verwalter, für jede Gruppe.
+- Verwaltung, „Heute“: Am breiten Bildschirm liegt das Hausbild nicht mehr über „To-do heute“ und „Als Nächstes“.
+- Verwaltung, „Neuer Eintrag“: Der Preis steht mit allen Posten da und mit der Angabe, für wen er gilt.
+- Verwaltung, „Benutzer“: „Link zum Anmelden schicken“ steht bei jedem Benutzer.
+- Verwaltung, „Auswertung“: Die Nutzung der Gästeseiten wird je Tag, Gruppe und Seite gezählt, ohne Namen und ohne Gerät. Auf der Seite zum Datenschutz steht ein Satz dazu mit einem Schalter.
+- Einfache Ansicht: Auf der Startseite steht, welche vorbereiteten Nachrichten auf ein Ja warten. Der Text lässt sich vorher ändern.
+- Einfache Ansicht: Quer am Handy bekommen Hinweise über den Kacheln den Platz, den sie brauchen.
+- Nachrichten: Über das Werkzeug `antwort_vorschlagen` kann im Hintergrund ein Vorschlag für eine Antwort hinterlegt werden. Er steht über dem Feld, gesendet wird von Hand.
+- Abrechnung: Nach der Abreise fragt sie „Hast du etwas nicht gefunden?“. Die Antwort kommt bei den Rückmeldungen an.
+
 ## 0.17.4
 
 - Anfragen: Eine Anfrage, bei der jemand später kommt oder früher geht, lässt sich wieder absenden. Seit 0.10.0 kam dabei „Da stimmt eine Angabe nicht“.
