@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.2
+
+Wer die einfache Ansicht hat, bleibt darin.
+
+- Benutzer: Neuer Schalter „Nur die einfache Ansicht“. Ist er an, gibt es keinen Weg zur vollen Verwaltung und zu den anderen Seiten, auch nicht über Mitteilungen, Links, Zurück oder eine eingetippte Adresse. Nur der Admin stellt ihn um.
+- Mit „Einfache Ansicht“ geht er gleich mit an. Für Konten, die sie schon haben, ist er nach dem Update an.
+- Der Server lehnt alles ab, was nicht zur einfachen Ansicht gehört.
+- Abmelden geht dort unter „Hilfe“, mit Rückfrage.
+
 ## 0.15.1
 
 Nur noch Zeichnungen, und das Gästebuch in der Abreiseliste.
