@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.2
+
+- Anmelden: Wer ein Gerät zuerst mit einem Link ohne Aufenthalt geöffnet und sich danach angemeldet hat, sieht jetzt die Preise seines Kontos, und seine Anfragen gehören zum Konto. Bisher zählte weiter der Link.
+- Anfragen: Nach dem Absenden führt der Knopf unten zum Aufenthalt. Bisher ließ sich dieselbe Anfrage dort ein zweites Mal senden.
+- Startseite: Oben links steht kein Zurück-Knopf mehr. Er erschien, wenn man von einer anderen Seite dorthin kam, zum Beispiel nach dem Anmelden.
+
 ## 0.17.1
 
 - „Tage wählen“: „Abbrechen“ oben rechts führt wieder von der Seite weg. Ist schon etwas gewählt, fragt die App vorher nach.
