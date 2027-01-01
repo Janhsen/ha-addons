@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.15.0
+
+Weniger Wege: Nachrichten in der Leiste, „Aufenthalt“ und „Draußen“ neu geordnet.
+
+- Leiste: Heute, Karte, Draußen, Aufenthalt und Nachrichten mit der Zahl der neuen. Bis zu vier Bereiche lassen sich wie bisher selbst wählen. Wer seine Leiste schon geändert hat, behält sie, die Nachrichten kommen nur dazu, wenn ein Platz frei ist.
+- „Aufenthalt“ und „Draußen“: Kacheln in Gruppen unter Überschriften, Reihen ohne Lücke. Was in der Leiste liegt, ist dort keine Kachel mehr.
+- „Heute“: Eine ungelesene Nachricht steht ganz oben, mit einem Feld zum Antworten.
+- Wetter und Himmel: Vorhersage, Glühen, Sonne, Mond und Sterne stehen auf einer Seite. Oben die vier Werte, die zur Jahreszeit passen.
+- „Mit Kindern“: Was es rund ums Haus gibt, hat eine eigene Überschrift.
+- Gespräche: Unter der letzten eigenen Nachricht steht „Gesendet“, bis sie gelesen ist.
+- Einstellungen und „Mehr“ in der Verwaltung haben Überschriften.
+- Ohne Netz bleiben Leiste und Eingabefeld sichtbar, auch wenn oben „Kein Netz“ steht.
+- Wetter: Für Hütte und Gipfel gelten auch Tiefst- und Höchstwert des Tages. Bei Lawinen steht die höchste Stufe groß.
+
 ## 0.14.1
 
 Flüssiger, und weniger auf den Seiten.
