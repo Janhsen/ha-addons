@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.2
+
+- Nachrichten: Die untere Leiste bleibt im Gespräch stehen, am Tablet hochkant auch die Leiste am Rand. Seit 0.16.0 war sie dort ausgeblendet, und aus dem Gespräch führte kein Knopf mehr heraus. Mit offener Tastatur macht sie weiter Platz.
+- iPhone und iPad: Ein Fehler beim Messen der Ladezeit ist behoben, er stand auf vielen Seiten im Fehlerprotokoll.
+- Karte: Ein Tippen auf die Karte löst keinen Knopf der Karte mehr aus, die gerade dahinter liegt.
+
 ## 0.16.1
 
 - Nachrichten: Unter dem Eingabefeld bleibt kein leerer Streifen mehr, auch nicht mit offener Tastatur. Das Gespräch öffnet ganz am Ende.
