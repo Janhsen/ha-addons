@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.16.1
+
+- Nachrichten: Unter dem Eingabefeld bleibt kein leerer Streifen mehr, auch nicht mit offener Tastatur. Das Gespräch öffnet ganz am Ende.
+- „Heute“ und „Schnee“: Nach Betriebsschluss steht bei den Liften „Zu“ mit der Uhrzeit. Ein vergangenes Alpenglühen steht nicht mehr da.
+- Karte: „Mehr“ erscheint nur noch bei Orten, zu denen es mehr gibt als den Weg.
+- Vorlage zur Begrüßung: Sie nennt jetzt den Bereich „Haus“.
+
 ## 0.16.0
 
 Neuer Aufbau der Gästeseiten. Verwaltung, einfache Ansicht und Buchen bleiben, wie sie sind.
