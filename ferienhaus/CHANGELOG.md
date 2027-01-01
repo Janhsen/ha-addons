@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.14.1
+
+Flüssiger, und weniger auf den Seiten.
+
+- Scrollen und Wechseln: Leisten und Knöpfe sind deckend statt unscharf durchsichtig. Das spart dem Handy den größten Teil der Zeichenarbeit. Das Bild oben bewegt sich einmal und bleibt dann stehen.
+- Ein Finger bewegt die Seite sofort, auch wenn die App gerade noch rechnet.
+- Nach einer neuen Version lädt die App die Inhalte für unterwegs einzeln und wartet, solange jemand scrollt oder tippt.
+- Karte: Beim Verschieben zeichnet sie weniger Bildpunkte und wird scharf, sobald sie steht.
+- „Neu in der App“ hat einen ruhigen, deckenden Hintergrund.
+- Webcams und Einkaufsliste sind vorerst überall ausgeblendet. Einträge bleiben erhalten. Die Rezepte zeigen ihre Zutaten weiter.
+- „Aufenthalt“: Die große gezeichnete Karte ist weg. Sie bleibt im Bereich „Karte“. Wer den aus der Leiste nimmt, findet ihn hier als Kachel.
+
 ## 0.14.0
 
 Mehr Platz auf iPad und Computer, und Zeiten, die nicht veralten.
