@@ -1,6 +1,6 @@
 # Public store entry. Nothing about the house, the place or people.
 name: Ferienhaus
-version: "0.15.5"
+version: "0.16.0"
 slug: ferienhaus
 description: Booking, house guide and messages for a private holiday home, as an app on the phone
 url: https://github.com/Janhsen/ha-addons/tree/main/ferienhaus

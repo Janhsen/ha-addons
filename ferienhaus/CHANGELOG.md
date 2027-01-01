@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.16.0
+
+Neuer Aufbau der Gästeseiten. Verwaltung, einfache Ansicht und Buchen bleiben, wie sie sind.
+
+- Unten stehen Heute, Karte, Draußen, Haus und Nachrichten. Suche und Profil sind oben rechts. Im Profil stehen die eigenen Aufenthalte, die Einstellungen und das Konto.
+- „Heute“ passt zum Tag: vor der Anreise Packliste und Weg, am Anreisetag zuerst die Fahrt und nach „Wir sind da“ das Ankommen, im Haus Wetter, Bus und Lifte, am letzten Tag die Abreiseliste. Eine neue Nachricht steht oben, solange sie ungelesen ist.
+- „Draußen“: oben Wetter, Lifte und Bus, darunter Touren, Essen und Einkaufen, Ausflüge, Neuigkeiten und Termine, Natur. Lifte, Pisten und Schnee kommen vom Betreiber, der Stand steht darunter. Der Bus steht als Abfahrtstafel da.
+- „Haus“: „Wo ist was?“, Räume, Checklisten, Müll, Rezepte, Hilfe und Geschichte an einer Stelle.
+- Karte: Zeichnung, 2D und 3D wählt man in einem eigenen Blatt. Die Liste zeigt Touren oder Orte.
+- Datenschutz: Dort steht jetzt, dass Antworten und Hinweise mit einem KI-Dienst vorbereitet werden können und nur rausgehen, wenn der Gastgeber sie freigibt oder selbst sendet.
+- Die Gastgeber unterschreiben als Familie, mit dem Nachnamen aus den Einstellungen.
+- Nachrichten vom Haus sagen „zugesagt“ statt „reserviert“.
+- Weggefallen: die eigene Leiste und die Wahl der Startseite. Wer das Haus verwaltet, öffnet weiter in der Verwaltung.
+- Sehr große Schrift war an einigen Stellen doppelt vergrößert. Lange Titel und Namen werden nicht mehr abgeschnitten.
+- Ohne Aufenthalt zeigt „Heute“ keine abgelaufene Anfrage mehr als nächsten Aufenthalt.
+- Preise und Zeiten mit Ablaufdatum stehen für die neuen Seiten in einer eigenen Datei.
+
 ## 0.15.5
 
 Weitere Fehler behoben. Aussehen und Aufbau bleiben.
