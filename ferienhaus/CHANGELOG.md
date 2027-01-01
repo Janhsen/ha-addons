@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.15.5
+
+Weitere Fehler behoben. Aussehen und Aufbau bleiben.
+
+- Einfache Ansicht: Ein Tipp auf eine Anfrage im Kalender öffnet die Anfrage und beginnt keine neue Buchung mehr. „Ohne Link fest eintragen“ fragt vorher nach. Neben einer offenen Anfrage stehen keine fertigen Antworten mehr, die wie eine Zusage klingen.
+- Einfache Ansicht: Bei großer Schrift bleiben die Daten einer Anfrage zu sehen. Kleine Knöpfe und kleine Schrift sind größer. Gleiche Namen sind unter „Wer kommt?“ zu unterscheiden. Eine Kachel bleibt immer auf der Startseite.
+- Buchen: Liegt zwischen An- und Abreise eine Belegung, steht das jetzt da. Nach dem Absenden führt Zurück nicht mehr auf ein leeres Formular. Wer mit seinem Link noch einmal anfragt, muss Name und Kontakt nicht erneut eintragen.
+- Wetter: Für das Alpenglühen steht überall dieselbe Uhrzeit, mit dem Hinweis, dass die Chance geschätzt ist. Mond und Höhen heißen überall gleich. Ohne Vorhersage steht der Link zum Landeswetter oben.
+- Karte: Nach dem Wechsel der Jahreszeit erscheint beim Öffnen nicht mehr kurz die andere.
+- 3D-Ansicht: Alle Ebenen sind auf dem Handy ganz zu lesen, und es gibt nur noch einen Pfeil zurück.
+- Verwaltung: Unbekannte Adressen führen mit einem Hinweis auf „Heute“. Liste und Kalender tragen denselben Titel. Nach dem Schließen eines Blatts bleibt die Tastatur an der Stelle davor.
+- Einstellungen: Bei sehr großer Schrift werden die Zeilen nicht mehr in Silben zerlegt.
+- Bus: Beim ganzen Fahrplan steht, dass an Feiertagen der Sonntag gilt.
+
 ## 0.15.4
 
 Seiten wechseln ohne Ruckeln und Flackern.
