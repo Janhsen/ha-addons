@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.17.3
+
+- Unterseiten: Der Zurück-Knopf oben links reagiert wieder, auch wenn die Seite ein Stück bewegt ist. Seit 0.16.0 lag dann der Titel darüber und fing jeden Tipp ab.
+- Blätter: Die Frage „Eingaben verwerfen?“ kommt nur noch, wenn wirklich etwas Ungesendetes im Blatt steht. Bisher erschien sie nach jedem gesendeten Feedback oder Tipp wieder.
+- Buchung ändern (Verwaltung): Über der Auswahl steht „Preis“, und „Wie bisher“ heißt „Alter Preis“.
+- Buchung ändern (Verwaltung): Der eingetragene Grund steht jetzt in der Nachricht an den Gast.
+- Verwaltung: Die Zeile „Bilder“ unter „Mehr“ und in der Suche ist weg, solange Fotos ausgeblendet sind. Die gespeicherten Bilder bleiben.
+- iPhone: Der Streifen hinter der Uhr wird mit abgedunkelt, wenn ein Blatt offen ist. Bisher blieb er hell über der dunklen Seite.
+- iPhone: Bleibt eine Seite nach dem Schreiben verschoben stehen, rückt die App sie zurecht.
+- Feedback: „Sprechen“ ist raus. Schreiben und auf der Seite zeichnen bleiben.
+
 ## 0.17.2
 
 - Anmelden: Wer ein Gerät zuerst mit einem Link ohne Aufenthalt geöffnet und sich danach angemeldet hat, sieht jetzt die Preise seines Kontos, und seine Anfragen gehören zum Konto. Bisher zählte weiter der Link.
