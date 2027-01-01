@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.17.0
+
+- „Lohnt sich“: An jedem Ort und jeder Tour stehen ein Daumen und Platz für einen Satz, auch auf der gezeichneten Karte, auf 2D, 3D und in den Listen. Unter „Draußen“ steht alles zusammen. Wer beim Bewerten einen Ort vermisst, trägt ihn dort ein. Aus Sternen wurden Daumen.
+- Karte: 2D und die Liste zeigen jetzt dieselben Orte wie die Zeichnung, mit denselben Angaben. Neu auf 2D sind Einkaufen, Ansehen, Freizeit, Gesundheit, Praktisches und Wein. „Parken“ zeigt wieder Parkplätze.
+- „Heute“: „Was machen wir heute?“ schlägt eine Tour, einen Ausflug und eine Einkehr vor, passend zu Wetter und Uhrzeit. Eine neue Nachricht lässt sich mit dem X ausblenden, sie bleibt ungelesen unter „Nachrichten“. Hinweise mit X bleiben auf allen Geräten weg.
+- Logbuch: ein paar Zeilen für jeden Tag des Aufenthalts, mit der Tour des Tages. Es gehört der eigenen Gruppe, in der Verwaltung erscheint es nicht. Es lässt sich drucken.
+- Übergabe: Bei der Abreise schreiben Gäste auf, was die Nächsten wissen sollten und was fehlt. Die Gastgeber antworten darauf.
+- Verwaltung: Tipps, Übergaben und neue Orte stehen unter „Rückmeldungen“ und lassen sich dort ausblenden.
+- iPad quer und Computer: Die Seiten nutzen die Breite neu, Abschnitte stehen nebeneinander. Der Aufbau kommt ohne die Technik aus, die in Safari Abschnitte verschoben hat.
+- Karte in 3D am Computer und am iPad quer: Die Liste ist rechts nicht mehr abgeschnitten, der Kompass steht neben ihr.
+- Blatt eines Ortes: Die Zeile zu den Öffnungszeiten stimmt jetzt auch für Häuser mit Ruhetag und mit Winterbetrieb über den Jahreswechsel. Die beiden Daumen stehen untereinander, wenn sie nebeneinander nicht passen, und das Blatt endet vor den Knöpfen am Kartenrand.
+- „Lifte und Schnee“: Nach Betriebsschluss stehen alle Lifte auf „zu“.
+- Nachrichten: Ein Text über mehrere Zeilen verdeckt die letzte Nachricht nicht mehr. Bei sehr großer Schrift ist der Name oben nicht mehr abgeschnitten.
+
 ## 0.16.2
 
 - Nachrichten: Die untere Leiste bleibt im Gespräch stehen, am Tablet hochkant auch die Leiste am Rand. Seit 0.16.0 war sie dort ausgeblendet, und aus dem Gespräch führte kein Knopf mehr heraus. Mit offener Tastatur macht sie weiter Platz.
