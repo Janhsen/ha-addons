@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.30.0
+
+- Neuigkeiten: Die Seite liegt jetzt unter „Heute“ und hat zwei Teile. „Neues“ zeigt zuerst, was gerade wichtig ist, dann Meldungen rund um das Haus, aus der Region und aus der Gemeinde. Die Abschnitte lassen sich auf- und zuklappen, die App merkt sich das je Gerät.
+- Termine: Die Tage des Aufenthalts stehen mit Punkt für jeden Tag, an dem etwas los ist. Jeder Termin hat eine eigene Seite mit Uhrzeit, Treffpunkt, Bus, Preis und Anmeldeschluss und lässt sich in den Kalender übernehmen.
+- Sicherheit: Lawinengefahr, Straßen und Notruf auf einer Seite. Fehlt ein frischer Stand, steht das dort.
+- Heute: Eine gelbe Zeile erscheint nur bei erheblicher Lawinengefahr oder einer gesperrten Straße. Was heute stattfindet, steht im Tagesplan.
+- Aktivitäten: „Veranstaltungen“ führt direkt zu den Terminen.
+
 ## 0.29.0
 
 - Aktivitäten: Karte und Touren stehen zusammen auf einer Karte. Darunter folgen Essen und Einkaufen, Ausflüge und die Tipps, jeweils mit Anzahl. Neu ist die Seite „Durchs Jahr“.
