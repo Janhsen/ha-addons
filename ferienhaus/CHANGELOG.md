@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.31.0
+
+- Verwaltung: Die Leiste hat feste Plätze: Heute, Buchungen, Nachrichten, Haus und Mehr, am Computer genauso. „Leiste anpassen“ entfällt.
+- Haus ersetzt „To-do“: Aufgaben, Heizöl, Winterfest, Müll und die Unterlagen (Hausakte, Pläne, Ausstattung) stehen auf einer Seite. Aus den Vorlagen für Aufgaben sind „Aufgabenlisten“ geworden.
+- Mehr ist eine Seite, geordnet nach Geld, Gäste, App und Ansichten. „Einstellungen“ und „Inhalte“ gibt es nicht mehr als eigene Ebene. Mitteilungen, Aussehen und Konto liegen hinter dem Knopf mit der Person.
+- Preise und Regeln: Preise, Liftsaison, Fristen und Gutscheine stehen zusammen.
+- Nachrichten: Gespräche, Freigeben und Tipps sind drei Reiter mit Anzahl. In der Liste steht bei automatischen Nachrichten ihr Titel.
+- Freigeben: Je Aufenthalt eine Karte mit der Nachricht, die als Nächstes dran ist. Alle auf einmal freigeben geht nur auf der Seite des Aufenthalts.
+- Aufenthalt ändern: Wünschen sich zwei Aufenthalte dieselben Tage, steht das bei beiden. Wer früher abreisen möchte, ohne Antwort zu haben, löst am Tag davor eine Erinnerung aus. Nach der Abreise nimmt die App keine anderen Tage mehr an. Wurde schon bezahlt, steht für gestrichene Nächte nur noch eine Zeile da.
+
 ## 0.30.0
 
 - Neuigkeiten: Die Seite liegt jetzt unter „Heute“ und hat zwei Teile. „Neues“ zeigt zuerst, was gerade wichtig ist, dann Meldungen rund um das Haus, aus der Region und aus der Gemeinde. Die Abschnitte lassen sich auf- und zuklappen, die App merkt sich das je Gerät.
