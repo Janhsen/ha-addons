@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.26.0
+
+- „Häusle in 3D“: Das Modell füllt jetzt den ganzen Bildschirm. Unten liegt nur noch eine schmale Leiste mit Umgebung, Häusle und Ebenen. Wer weit genug heran- oder wegzoomt, landet in der nächsten Stufe.
+- Die Stockwerke erscheinen erst, wenn eine Ebene offen ist. Blick zu den Bergen, Winter und Hinweise sind Knöpfe am rechten Rand.
+- „Zurück“ geht Schritt für Schritt: vom Raum zum Stockwerk, zu allen Ebenen, zum Häusle und hinaus.
+
 ## 0.25.1
 
 - Karte und 3D: Liegen mehrere Touren übereinander, fragt die Karte, welche gemeint ist. Bisher ließ sich nur die oberste antippen.
