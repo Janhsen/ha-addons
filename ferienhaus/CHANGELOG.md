@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.29.0
+
+- Aktivitäten: Karte und Touren stehen zusammen auf einer Karte. Darunter folgen Essen und Einkaufen, Ausflüge und die Tipps, jeweils mit Anzahl. Neu ist die Seite „Durchs Jahr“.
+- Haus: Oben steht die Suche nach Dingen, darunter die Räume mit dem Weg in die 3D-Ansicht. Listen erscheinen, wenn sie dran sind, mit ihrem Fortschritt.
+- Aufenthalt: Alles zum Aufenthalt steht auf einer Karte, vom Preis bis zum Absagen. Die Seite dahinter entfällt. Weitere und frühere Aufenthalte stehen in einer Liste unter dem Kalender.
+- Profil: Das Blatt und die Einstellungen sind jetzt eine Seite.
+- Nachrichten: Automatische Nachrichten stehen als kurze Zeile im Gespräch, ein Tipp öffnet den ganzen Text.
+- Bus und Bahn: Auch Orte aus der Liste zeigen den Weg dorthin. Ohne Auskunft stehen bei „Hin und zurück“ die Zeiten aus dem Fahrplan.
+
 ## 0.28.0
 
 - Aufenthalt ändern: Anreise und Abreise lassen sich im Kalender verschieben, auch nach der Zusage. Die Seite zeigt gleich den alten und den neuen Preis und bis wann frei ist. Die Änderung gilt, sobald die Verwaltung zusagt.
