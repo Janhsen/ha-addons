@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.34.0
+
+- Räume: Oben, Unten und Dach haben je eine technische Zeichnung mit Namen und Maßen. Jeder Raum lässt sich darauf antippen, darunter stehen die Räume mit Bild. Auf der Seite eines Raums steht, was dort zu finden ist und wo er liegt. Ins Haus in 3D führt überall dieselbe Zeile.
+- Haus: Neu sind „Ankommen und Abreisen“ (Parken, Bettwäsche, WLAN, Schlüssel für Schranke und Tonnen, die drei Listen) und „Hausregeln“.
+- Verwaltung: Unter Mehr, „Hausangaben und Regeln“ trägt der Admin ein, wie es mit Schlüssel, Uhrzeiten, Heizung, Ruhezeiten, Rauchen und Hunden ist. Was leer bleibt, sieht niemand. Schlüssel, Uhrzeiten und Heizung stehen nur bei der Familie und bei Gästen mit Zusage.
+- Rezepte stehen jetzt bei „Essen und Einkaufen“, Geschichte und „Welcher Berg ist das?“ unter „Aktivitäten“.
+- Kurzadressen: Ein gedruckter Code mit `ort-` öffnet die Karte bei diesem Ort. Gibt es einen Ort oder eine Tour nicht mehr, steht das da und es geht von dort weiter. Vor jeder Fassung wird geprüft, dass jeder gedruckte Code auf seine Seite führt.
+- Solange keine echte Telefonnummer eingetragen ist, zeigt die App keine erfundene mehr. Gäste schreiben dann eine Nachricht.
+- „Freigeben“: Eine Erinnerung, die schon gesendet ist, wird nicht noch einmal vorgelegt. Bei Nachrichten an die Familie steht, wer sie bekommt.
+- Nachrichten am iPhone: Die Seite ist nicht mehr höher als der Bildschirm, die letzte Nachricht bleibt zu sehen.
+- Kleine Fehler: durchgestrichener Name in der Beispielmitteilung, offenes Blatt nach dem Ablesen vom Heizöl, verrutschter Betrag bei Anfragen, „NaN Personen“ im Verlauf, leere Quelle in der Geschichte.
+
 ## 0.33.0
 
 - Karte: Die 2D-Karte ist überall scharf, bis zum einzelnen Haus, und zeigt mehr als 9.000 Orte: Einkehr, Läden, Unterkünfte, Haltestellen, Parkplätze, Ärzte. Jeder lässt sich antippen, mit Busverbindung hin und zurück.
