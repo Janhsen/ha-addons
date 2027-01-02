@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.23.0
+
+- „Heute“ zeigt, was gerade los ist: eine Kachel für den nächsten Aufenthalt, Wetter, Bus und Lifte, die nächsten Tage und Tipps. Kalender und Anfrage stehen nur noch unter „Aufenthalt“.
+- „Aufenthalt“: Zeitraum, Ankunft, Personen, Mitreisende, Abrechnung und Logbuch auf einer Karte, darunter die freien Tage. Die Tage lassen sich gleich dort wählen, der Knopf darunter nennt den Zeitraum.
+- Verwaltung, Startseite ohne großes Bild: wer im Haus ist und wer als Nächstes kommt, was zu erledigen ist, die nächsten vier Wochen, Frost, Schnee und Heizöl, für den Admin auch das Geld des Jahres. Anfragen lassen sich dort ansehen und zusagen.
+- Verwaltung: Das Wetter steht unter „Mehr“. Verwalter sehen den Stand des Heizöls.
+
 ## 0.22.2
 
 - Zeichnung: Suche, Knöpfe und das Blatt unten lagen doppelt übereinander. Jetzt gibt es alles einmal.
