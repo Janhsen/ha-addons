@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.36.0
+
+- Webcam: Es gibt jetzt eine Kamera mit Rundblick. Das Bild startet von selbst, dreht sich einmal langsam und lässt sich mit dem Finger bewegen und vergrößern, ohne Leisten und Schrift darauf. „Vollbild“ füllt den Bildschirm, „Früher ansehen“ öffnet die älteren Bilder beim Betreiber. Das Bild kommt direkt von dessen Seite und wird alle zehn Minuten neu geladen, solange man es ansieht.
+- Natur: Alle Texte zu Tieren, Pflanzen und Gesteinen sind neu geschrieben, mit mehr Zahlen und Merkmalen.
+
 ## 0.35.0
 
 - Gezeichnete Karte: Sie lässt sich überall gleich nah heranholen, mit allen Orten, Geschäften und Haltestellen. Jeder Ort ist antippbar.
