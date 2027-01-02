@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.22.2
+
+- Zeichnung: Suche, Knöpfe und das Blatt unten lagen doppelt übereinander. Jetzt gibt es alles einmal.
+- Zeichnung: Die Arten (Hütten, Einkehr, Bus …) filtern wieder, und die Knöpfe für die Gebiete fahren dorthin.
+- Zeichnung: statt „0 Orte“ steht dort, wie viele Orte zu sehen sind, und das Blatt lässt sich hochziehen.
+- 2D: Läden, Lifte und Strecken standen doppelt auf der Karte.
+
 ## 0.22.1
 
 - Feedback: Beim Zeichnen lässt sich die Seite mit zwei Pfeilen am Rand nach oben und unten schieben, am Computer auch mit dem Mausrad. Die Striche bleiben an ihrer Stelle. Bisher ließ sich nur der Teil markieren, der gerade zu sehen war.
