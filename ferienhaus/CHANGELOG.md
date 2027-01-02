@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.25.1
+
+- Karte und 3D: Liegen mehrere Touren übereinander, fragt die Karte, welche gemeint ist. Bisher ließ sich nur die oberste antippen.
+- Höhenprofil: Beim Entlangfahren zeigt ein Punkt auf der Karte, wo man gerade ist. Die Karte geht mit.
+- Pisten: Abschnitte mit Buchstaben wie 22A zählen mit.
+
 ## 0.25.0
 
 - Regenradar: Der Niederschlag der letzten 75 Minuten liegt jetzt direkt auf der Karte, mit Regler und Abspielen. Darunter steht, ob es am Häusle regnet und wann Regen oder Schnee kommt. Zu finden unter „Kartenansicht“ und auf der Wetterseite.
