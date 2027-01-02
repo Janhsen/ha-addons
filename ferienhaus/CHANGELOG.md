@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.24.0
+
+- Karte: Zeichnung, Karte und 3D haben dieselbe Bedienung. Oben Zurück, „Karte | Liste“ und Suche, darunter eine Reihe mit Filter und Arten, rechts eine Gruppe Knöpfe, unten ein Blatt. Unter „Kartenansicht“ stehen die drei Ansichten als Bild. Ausschnitt, Filter und geöffneter Ort bleiben beim Wechsel.
+- Filter: Karte und Liste haben denselben. Länge, Höhenmeter und Dauer lassen sich mit Schiebereglern einstellen, der Knopf unten zählt mit. Passt nichts, nennt die App den Filter, der am meisten ausschließt.
+- Geöffneter Ort: Er ist auf der Karte rot hervorgehoben, das Häusle bleibt im Bild, wenn es nah ist. Im Blatt stehen Beschreibung, Tipps, der Weg dorthin samt Lift, Touren, Orte in der Nähe und Öffnungszeiten.
+- Auch in 3D stehen alle Hütten, Läden und Ausflüge. Namen überlagern sich nicht mehr.
+- Zurück führt von einer geöffneten Tour dahin, wo man herkam, und von der Karte zu „Aktivitäten“.
+- Größte Schrift: Filter und Liste der Touren sind nicht mehr abgeschnitten.
+
 ## 0.23.0
 
 - „Heute“ zeigt, was gerade los ist: eine Kachel für den nächsten Aufenthalt, Wetter, Bus und Lifte, die nächsten Tage und Tipps. Kalender und Anfrage stehen nur noch unter „Aufenthalt“.
