@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.27.0
+
+- Bus und Bahn: Die Seite zeigt die nächsten Abfahrten an der Haltestelle beim Haus, in beide Richtungen, mit Verspätungen und der letzten Fahrt zurück. Antwortet die Auskunft nicht, stehen dort die Zeiten aus dem Fahrplan.
+- Verbindung: Jeder Ort der Karte führt zu seiner Verbindung, von Tür zu Tür mit Laufen, Umstieg und Lift. Start und Ziel sind frei wählbar: das Haus, der eigene Standort, ein Ort oder eine Haltestelle.
+- Hin und zurück: Beide Fahrten auf einer Seite, mit der Zeit dazwischen.
+- Karte: Alle Haltestellen im Umkreis mit ihren nächsten Abfahrten.
+- Der eigene Standort geht gerundet an die Auskunft und wird nicht gespeichert.
+
 ## 0.26.0
 
 - „Häusle in 3D“: Das Modell füllt jetzt den ganzen Bildschirm. Unten liegt nur noch eine schmale Leiste mit Umgebung, Häusle und Ebenen. Wer weit genug heran- oder wegzoomt, landet in der nächsten Stufe.
