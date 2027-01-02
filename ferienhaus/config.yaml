@@ -1,6 +1,6 @@
 # Public store entry. Nothing about the house, the place or people.
 name: Ferienhaus
-version: "0.34.1"
+version: "0.35.0"
 slug: ferienhaus
 description: Booking, house guide and messages for a private holiday home, as an app on the phone
 url: https://github.com/Janhsen/ha-addons/tree/main/ferienhaus
@@ -46,5 +46,7 @@ backup_exclude:
   - "bestand/*"
   - "zwischenspeicher/*"
   - "vor-update/*"
+  # The images of the drawn map, the repository sends them again.
+  - "kacheln/*"
 # Versions that are never installed automatically, for example after a large change of the data.
 breaking_versions: []

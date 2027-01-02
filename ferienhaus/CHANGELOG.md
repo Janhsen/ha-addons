@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.35.0
+
+- Gezeichnete Karte: Sie lässt sich überall gleich nah heranholen, mit allen Orten, Geschäften und Haltestellen. Jeder Ort ist antippbar.
+- Orte und Touren: Wer einen Ort oder eine Tour öffnet, liest jetzt eine ausführliche Beschreibung, darunter die Quelle mit Datum. In den Listen bleibt es bei einem kurzen Satz.
+- Gedruckte Codes: Neu führen Codes zu den Räumen mit ihrer Zeichnung, zum Häusle und zur Karte in 3D, zu Tieren und Pflanzen, Rezepten, Sagen und zu einzelnen Jahren der Geschichte.
+
 ## 0.34.1
 
 - Früher abreisen: Das Häusle ist sofort wieder frei. Die Familie zahlt nur die Nächte, die sie da war. Bei allen anderen entscheidet danach der Admin, ob die Gebühr für die gestrichenen Nächte bleibt oder ganz erlassen wird. Bis dahin steht beim Gast, dass der Preis noch bestätigt wird. Die Abrechnung gibt es erst nach dieser Entscheidung.
