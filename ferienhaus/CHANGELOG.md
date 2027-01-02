@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.25.0
+
+- Regenradar: Der Niederschlag der letzten 75 Minuten liegt jetzt direkt auf der Karte, mit Regler und Abspielen. Darunter steht, ob es am Häusle regnet und wann Regen oder Schnee kommt. Zu finden unter „Kartenansicht“ und auf der Wetterseite.
+- „Häusle in 3D“: Der Streifen hinter der Uhr hat wieder die Farbe der Seite.
+
 ## 0.24.0
 
 - Karte: Zeichnung, Karte und 3D haben dieselbe Bedienung. Oben Zurück, „Karte | Liste“ und Suche, darunter eine Reihe mit Filter und Arten, rechts eine Gruppe Knöpfe, unten ein Blatt. Unter „Kartenansicht“ stehen die drei Ansichten als Bild. Ausschnitt, Filter und geöffneter Ort bleiben beim Wechsel.
