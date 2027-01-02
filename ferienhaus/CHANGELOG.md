@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.39.0
+
+- Die ganze App sieht ruhiger aus: Listen mit einfachen Zeichen statt vieler Kacheln, auf den Hauptseiten eine große Zeichnung, bei Touren, Ausflügen und Lokalen ein Vorschlag groß und der Rest als Liste mit kleinem Bild. Gilt für Gäste, Verwaltung und einfache Ansicht.
+- Karte: Beim Öffnen stehen dort nur das Haus und bis zu drei Tipps für heute. Touren, Hütten, Pisten und Bus kommen mit einem Tipp dazu, alles Weitere unter „Mehr“. Beim ersten Mal zeigt ein kurzer Hinweis, wo man tippen kann.
+- Eine leere Stelle der Karte zeigt jetzt „Weg hierher“, die nächste Haltestelle und was in der Nähe liegt.
+- Hilfe: Was zu tun ist bei Wasserschaden, Feuer, Stromausfall und Verletzung, Schritt für Schritt.
+- Anmelden und Registrieren zeigen ein Bild des Hauses.
+- Verwaltung: Zwei neue Felder für persönliche Worte, am Anreisetag und auf der Seite des Hauses. Solange sie leer sind, steht dort nichts.
+- Auswertung: Die Nutzung nennt alle Seiten beim Namen.
+- Behoben: Abgelaufene Anfragen standen unter „Waren schon da“.
+
 ## 0.38.0
 
 - Skipisten: Die Karte zeigt jetzt auch die Pisten der anderen Skigebiete in der Umgebung, mit Nummer, Farbe und Höhenprofil, in der gezeichneten Karte und in 3D. In der Liste und im Filter lässt sich das Skigebiet wählen.
