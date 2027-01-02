@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.39.1
+
+- Touren: Varianten wie Abkürzung, Abstecher oder anderer Rückweg sind auf der Karte gestrichelt eingezeichnet und tragen einen Buchstaben. Ein Tipp darauf zeigt Länge, Höhenmeter und Beschreibung.
+
 ## 0.39.0
 
 - Die ganze App sieht ruhiger aus: Listen mit einfachen Zeichen statt vieler Kacheln, auf den Hauptseiten eine große Zeichnung, bei Touren, Ausflügen und Lokalen ein Vorschlag groß und der Rest als Liste mit kleinem Bild. Gilt für Gäste, Verwaltung und einfache Ansicht.
