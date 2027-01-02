@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.34.1
+
+- Früher abreisen: Das Häusle ist sofort wieder frei. Die Familie zahlt nur die Nächte, die sie da war. Bei allen anderen entscheidet danach der Admin, ob die Gebühr für die gestrichenen Nächte bleibt oder ganz erlassen wird. Bis dahin steht beim Gast, dass der Preis noch bestätigt wird. Die Abrechnung gibt es erst nach dieser Entscheidung.
+- Abreiseliste: „Ganz zum Schluss“ kommt die Schranke, mit dem Platz für den Schlüssel. Den Platz sehen nur Familie und Gäste mit Zusage.
+- Erinnerungen vor der Anreise und zur Abreise warten jetzt immer auf ein Ja. Der Schalter „Erinnerungen automatisch schicken“ ist weg. Was darüber schon im Voraus freigegeben war, liegt noch einmal unter „Freigeben“.
+- Buchen: Unter „Freie Wochen“ steht keine Woche mehr, die man selbst schon angefragt oder gebucht hat.
+- Nach „Heute abreisen“ führt „Zurück“ von der Abreiseliste zu „Heute“.
+- „Wie war es?“ kommt erst am Tag der Abreise und hat nur noch einen Knopf zum Absenden.
+
 ## 0.34.0
 
 - Räume: Oben, Unten und Dach haben je eine technische Zeichnung mit Namen und Maßen. Jeder Raum lässt sich darauf antippen, darunter stehen die Räume mit Bild. Auf der Seite eines Raums steht, was dort zu finden ist und wo er liegt. Ins Haus in 3D führt überall dieselbe Zeile.
