@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.32.0
+
+- Skipisten: Auf der Karte lassen sie sich antippen. Das Blatt zeigt Länge, Höhenmeter, steilste Stelle und ob die Piste heute offen ist, dazu das Höhenprofil mit Steigungsfarben, den Lift hinauf, die Pisten, die weiterführen, und die Hütten an der Strecke.
+- Höhenprofil: Der Finger fährt die Piste ab, der Punkt auf der Karte fährt mit. Das geht auch in 3D.
+- Liste und Filter: Neben „Touren“ und „Orte“ gibt es im Winter „Pisten“, zu filtern nach offen, Farbe, für Kinder und Hütte an der Piste.
+- Ist die Lage der Lifte nicht frisch, steht das dort, statt eine Piste als offen zu zeigen.
+- „Neu in der App“ nennt Skipisten, Neuigkeiten und Termine und das Ändern des Aufenthalts, in der Verwaltung die neue Ordnung.
+
 ## 0.31.0
 
 - Verwaltung: Die Leiste hat feste Plätze: Heute, Buchungen, Nachrichten, Haus und Mehr, am Computer genauso. „Leiste anpassen“ entfällt.
