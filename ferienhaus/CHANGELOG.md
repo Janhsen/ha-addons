@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.22.1
+
+- Feedback: Beim Zeichnen lässt sich die Seite mit zwei Pfeilen am Rand nach oben und unten schieben, am Computer auch mit dem Mausrad. Die Striche bleiben an ihrer Stelle. Bisher ließ sich nur der Teil markieren, der gerade zu sehen war.
+- Feedback: Ein offenes Blatt, etwa eine Tour, bleibt beim Zeichnen stehen und lässt sich markieren. Bisher verschwand es. Bei größter Schrift passen die Knöpfe unter der Zeichnung auf den Bildschirm.
+- Nach dem Neuladen mit einem offenen Blatt wirkt das erste Antippen der Leiste wieder.
+- Abrechnung: Wartet eine Nachricht über eine Erstattung und kommt dann die Zahlung, stimmen beide Texte überein. Ist mehr angekommen als offen war, nennt der Dank den Betrag, der zurückgeht.
+- Persönliche Angaben: Gehört zum Aufenthalt ein Konto, ändert der Link des Aufenthalts auch vor der Anreise die Anschrift nicht.
+- Persönliche Angaben: Postleitzahlen aus dem Ausland mit zwei Teilen werden richtig gelesen.
+- Registrieren: Die Eingaben bleiben stehen, wenn die Seite neu lädt.
+- Verwaltung: Wer ein Konto freigibt, sieht Anschrift und Handynummer. Bei der Bankverbindung nennt der Hinweis, ob IBAN oder PayPal-Adresse nicht stimmt.
+
 ## 0.22.0
 
 - Persönliche Angaben: Im Profil stehen Name, Anschrift, Land, E-Mail und Telefon. Für Erstattungen lassen sich PayPal oder eine Bankverbindung eintragen. Beides ist freiwillig, liegt verschlüsselt auf dem Server und ist nur für die Person selbst und den Admin lesbar. Eine neue E-Mail-Adresse gilt erst, wenn sie über einen Link bestätigt ist.
