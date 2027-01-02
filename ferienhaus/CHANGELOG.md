@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.37.0
+
+- Mit dem Bus auf der Karte: Wer einen Ort öffnet, sieht gleich die nächste Verbindung ab dem Häusle, auf Wunsch ab dem eigenen Standort. „Weg auf der Karte“ zeichnet den ganzen Weg ein, jede Linie in ihrer Farbe.
+- „Schritt für Schritt“ führt durch die Fahrt: zur Haltestelle, im Bus mit den nächsten Halten, umsteigen, ankommen. Mit erlaubtem Standort zählt die App die Halte nach dem Ort mit, sonst nach dem Fahrplan. Der Standort wird nicht gespeichert.
+- Busse jetzt: Die Karte zeigt, wo die Busse gerade fahren, dazu die nächsten Abfahrten an der Haltestelle. Alle 30 Sekunden neu, nur solange die Karte offen ist.
+- Ist die letzte Bahn zu einer Hütte schon weg, steht das statt einer Verbindung da.
+
 ## 0.36.0
 
 - Webcam: Es gibt jetzt eine Kamera mit Rundblick. Das Bild startet von selbst, dreht sich einmal langsam und lässt sich mit dem Finger bewegen und vergrößern, ohne Leisten und Schrift darauf. „Vollbild“ füllt den Bildschirm, „Früher ansehen“ öffnet die älteren Bilder beim Betreiber. Das Bild kommt direkt von dessen Seite und wird alle zehn Minuten neu geladen, solange man es ansieht.
