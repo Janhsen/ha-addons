@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.38.0
+
+- Skipisten: Die Karte zeigt jetzt auch die Pisten der anderen Skigebiete in der Umgebung, mit Nummer, Farbe und Höhenprofil, in der gezeichneten Karte und in 3D. In der Liste und im Filter lässt sich das Skigebiet wählen.
+- Offen oder geschlossen steht an jeder Piste, für die der Betreiber es meldet.
+- Nummern auf der Karte erscheinen erst, wenn genug Platz ist.
+- Gedruckte Codes: Der Code eines Raums zeigt jetzt auch die Zeichnung mit den Nummern.
+
 ## 0.37.0
 
 - Mit dem Bus auf der Karte: Wer einen Ort öffnet, sieht gleich die nächste Verbindung ab dem Häusle, auf Wunsch ab dem eigenen Standort. „Weg auf der Karte“ zeichnet den ganzen Weg ein, jede Linie in ihrer Farbe.
