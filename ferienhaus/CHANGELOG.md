@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.20.0
+
+- Nachrichten: Die Texte an Gäste sind neu geschrieben. Sie beginnen mit dem Vornamen, sagen „du“ bei einer Person und sonst „ihr“ und enden mit einem Gruß.
+- Nachrichten: Nach einer Änderung steht da, was vorher galt und was jetzt gilt: Tage, Personen, Ankunftszeit, Endreinigung und der Preis mit beiden Beträgen. Der eingetragene Grund steht dabei.
+- Nachrichten: Mehrere Änderungen hintereinander ergeben einen Text, solange der erste noch wartet. Er geht von dem aus, was der Gast zuletzt erfahren hat. Steht am Ende wieder der alte Stand, entfällt er.
+- Nachrichten: Wird eine Anfrage vor dem Schicken der Zusage noch geändert, sagt die Zusage selbst, was anders ist als angefragt.
+- Nachrichten: Die Antwort auf einen abgelehnten Änderungswunsch nennt den Wunsch. Eine Korrektur nennt, was wieder gilt.
+- Nachrichten: Wer selbst absagt, bekommt gleich eine Bestätigung.
+- Nachrichten: Ein Nachtrag zur Abrechnung unterscheidet Nachzahlung und Erstattung.
+- Nachrichten: Ist die Abrechnung geschickt und wird danach eine Zahlung eingetragen und wieder gelöscht, wartet keine zweite Abrechnung mehr.
+- Nachrichten: E-Mails haben Anrede und Gruß nur noch einmal. Ein Text, den die Gastgeber geändert haben, geht so raus, wie er auf dem Blatt stand.
+- Nachrichten: Ändert sich die Buchung, nachdem die Gastgeber eine wartende Zusage umgeschrieben haben, bleibt ihr Text stehen. Ein Hinweis bittet darum, ihn noch einmal zu lesen.
+- Verwaltung: Unter „Kontakt und Adresse“ gibt es das Feld „Gruß unter Nachrichten“. Bleibt es leer, steht dort der Name der Gastgeber, ohne Kontaktangaben der Name des Hauses.
+- Verwaltung: Ändert ein Gast seine Anfrage, steht in der Mitteilung an die Gastgeber, was sich geändert hat.
+- Verwaltung und einfache Ansicht: Das Feld zum Ändern einer wartenden Nachricht ist so hoch wie ihr Text, bis zur halben Höhe des Bildschirms.
+- Einfache Ansicht: Auch der Text zu einem stornierten Aufenthalt steht mit dem Namen des Gastes in der Liste.
+- Vorlagen: Ein Hinweis erklärt Anrede, Gruß und die Schreibweise mit eckigen Klammern für „ihr“ und „du“. Eigene Vorlagen bleiben und gehen vor.
+- Zugriff für Claude: Wartende Texte kommen ohne Namen und ohne Beträge an. Ein geänderter Text mit einem Platzhalter für einen Betrag wird abgelehnt.
+
 ## 0.19.0
 
 - Nachrichten: Was die App nach einem Schritt der Gastgeber an Gäste schreibt, geht nicht mehr von selbst raus. Der Text steht gleich nach dem Schritt da, zum Schicken, Ändern oder Nicht schicken. Das gilt für Zusage, Absage, Änderung, abgelehnten Änderungswunsch, Storno, Dank für eine Zahlung, Korrektur, abgelaufene Anfrage und die Nachfrage zu einer Vormerkung.
