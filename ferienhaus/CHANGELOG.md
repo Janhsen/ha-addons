@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.22.0
+
+- Persönliche Angaben: Im Profil stehen Name, Anschrift, Land, E-Mail und Telefon. Für Erstattungen lassen sich PayPal oder eine Bankverbindung eintragen. Beides ist freiwillig, liegt verschlüsselt auf dem Server und ist nur für die Person selbst und den Admin lesbar. Eine neue E-Mail-Adresse gilt erst, wenn sie über einen Link bestätigt ist.
+- Anfragen: Wer zum ersten Mal anfragt oder sich registriert, gibt Name, Anschrift, E-Mail und Handynummer an. Wer angemeldet ist, sieht im dritten Schritt seine Angaben und kann sie von dort ändern.
+- Abrechnung: Oben steht „Abrechnung für“ mit Name und Anschrift. Haben die Gastgeber eine PayPal-Adresse eingetragen, steht sie bei der Bankverbindung.
+- Abrechnung: Geht Geld zurück und ist kein Weg dafür eingetragen, bittet die Nachricht darum.
+- Verwaltung: Die Seite einer Buchung hat kein Bild mehr. Oben stehen Nächte, Personen und Betrag, darunter „Als Nächstes“ mit dem einen Schritt, der ansteht. Vier Knöpfe führen zu Schreiben, Ändern, Zahlung und „Mehr“, die Bereiche Übersicht, Geld, Gast und Verlauf trennen den Rest. Seltene Schritte wie Zuweisen, Stornieren, Archivieren und Löschen stehen unter „Mehr“.
+- Verwaltung: Beim Konto und bei der Buchung unter „Geld“ stehen die persönlichen Angaben und der Weg für Erstattungen, nur für den Admin.
+- Verwaltung: Unter „Finanzen“ lässt sich bei der Bankverbindung eine PayPal-Adresse eintragen.
+- Feedback: Bei Wetter, Natur, Touren und Karte geht der Umriss der Seite mit, auch ohne Zeichnung. Auf allen anderen Seiten nur, wenn man ihn dazunimmt, und dann ohne Wörter. In der Verwaltung führt „Seite öffnen“ zur gemeinten Seite.
+- Persönliche Angaben: Gehört zum Aufenthalt ein Konto, lassen sie sich über den Link des Aufenthalts nicht ändern, nur nach dem Anmelden.
+- Externe Gäste: „Heute“ zeigt zuerst nur, was ansteht. Vor der Anreise Packen, Ankunft und Weg, im Haus vier kurze Wege und ein Hinweis. Logbuch und freie Tage stehen unter „Aufenthalt“ hinter „Mehr zum Aufenthalt“.
+- Anmelden: Wer über einen Link kommt und ein Konto hat, bleibt angemeldet. Vom Startlink führt ein Weg zum Anmelden. Nach dem Registrieren sagt eine E-Mail, dass die Freigabe noch aussteht.
+- Karte: Die Zahl der Orte stimmt nach jeder Bewegung der Karte.
+- Anfrage: Nach dem Absenden heißt der Knopf „Schließen“ und führt ohne Rückfrage zurück.
+- Größte Schrift: Auf der Wetterseite brechen lange Wörter um, die Temperatur steht über ihrem Text, die Kacheln stehen untereinander. Auf der Buchungsseite der Verwaltung stehen Zahlen, Knöpfe und Bereiche untereinander.
+- Mitreisende: Nach „Kopieren“ oder „Link teilen“ fragt das Blatt beim Schließen nicht mehr nach der Nachricht.
+- Suche: „Mitreisende einladen“ erscheint nur, wenn es einen Aufenthalt gibt.
+- E-Mails: Ein Gruß am Ende wird auch nach „ß“ erkannt und nicht doppelt gesetzt.
+
 ## 0.21.0
 
 - Leiste: Unten stehen Heute, Aufenthalt, Haus, Aktivitäten und Nachrichten. „Draußen“ heißt „Aktivitäten“, die Natur steht dort als Unterpunkt. „Haus“ enthält nur noch das Haus.
