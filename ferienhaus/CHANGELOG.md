@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.21.0
+
+- Leiste: Unten stehen Heute, Aufenthalt, Haus, Aktivitäten und Nachrichten. „Draußen“ heißt „Aktivitäten“, die Natur steht dort als Unterpunkt. „Haus“ enthält nur noch das Haus.
+- Aufenthalt: Eigene Seite mit Tagen, Stand, Ankunft, Personen, Abrechnung, Logbuch, weiteren Aufenthalten und den freien Tagen.
+- Mitreisende: Das Blatt „Wer kommt mit?“ zeigt, wer dabei ist und wie viele Plätze frei sind. Der Link geht mit einer Nachricht raus, die sich ändern lässt. „Neuer Link“ macht den alten ungültig, wer schon dabei ist, bleibt dabei. Das Blatt öffnet sich unter „Aufenthalt“, im Profil und in den Einstellungen.
+- Karte: Ein Blatt für Touren, Orte, Loipen und Rodelbahnen. Kleinere Orte erscheinen erst beim Hineinzoomen. Die Lieblingstour ist ein Zeichen am Titel.
+- Wetter: Ein Wetter für die Gegend, die Auswahl der Höhe entfällt. Die Lawinengefahr steht oben, solange die Warnung gilt, mit „Gilt bis“ und dem Link zur Karte aller Gebiete. Ohne gültige Warnung steht dort keine Stufe.
+- Jahreszeit: Die Seiten unterscheiden vier Jahreszeiten und richten sich nach dem Tag.
+- Hilfe: Eine Kurztour in drei Schritten, danach höchstens ein Tipp am Tag. Beides lässt sich unter „Hilfe“ neu starten und abschalten.
+- Kalender zum Auswählen: Der Abreisetag einer anderen Buchung heißt beim Vorlesen „frei“, so wie er aussieht.
+- Haus: Im Titelbild schaut ein Waldwichtel hinter den Büchern hervor.
+
 ## 0.20.0
 
 - Nachrichten: Die Texte an Gäste sind neu geschrieben. Sie beginnen mit dem Vornamen, sagen „du“ bei einer Person und sonst „ihr“ und enden mit einem Gruß.
