@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.33.0
+
+- Karte: Die 2D-Karte ist überall scharf, bis zum einzelnen Haus, und zeigt mehr als 9.000 Orte: Einkehr, Läden, Unterkünfte, Haltestellen, Parkplätze, Ärzte. Jeder lässt sich antippen, mit Busverbindung hin und zurück.
+- Karte: Auch eine Stelle ohne Eintrag lässt sich antippen, in der Zeichnung, in 2D und in 3D. Dort stehen die Busverbindung, die nächste Haltestelle und was in der Nähe liegt.
+- „Beste Zeit für draußen“ und „Am Berg“ nennen nachmittags nur noch Stunden, die noch kommen.
+- Erinnerungen an Aufgaben, die an die Familie gehen, warten in der Verwaltung auf „Freigeben“. Ist die Aufgabe vorher erledigt oder geändert, verschwindet die Nachricht.
+
+## 0.32.1
+
+- Karte: An jedem Ort steht jetzt, wie man mit dem Bus hinkommt, mit den Knöpfen „Bus hierher“ und „Bus von hier“. Bisher fehlte das an jedem dritten Ort. Wo in der Nähe nichts hält, steht es dort, sonst die nächste Haltestelle mit Entfernung.
+- Neuigkeiten: Einsätze der Feuerwehr ringsum und die Meldungen zweier Nachbargemeinden. Öffnungszeiten über die Feiertage verschwinden, sobald sie vorbei sind.
+- Veranstaltungen: Die Beschreibung steht oben, Treffpunkt und Anreise weiter unten.
+- Regenradar: Die Bilder kommen auch in der Demo.
+- Verlauf einer Buchung: Fehlt in alten Einträgen eine Zahl, steht dort keine falsche Personenzahl mehr.
+- Die Leiste mit „Aufenthalt anfragen“ bleibt am Handy in einer Zeile.
+
 ## 0.32.0
 
 - Skipisten: Auf der Karte lassen sie sich antippen. Das Blatt zeigt Länge, Höhenmeter, steilste Stelle und ob die Piste heute offen ist, dazu das Höhenprofil mit Steigungsfarben, den Lift hinauf, die Pisten, die weiterführen, und die Hütten an der Strecke.
