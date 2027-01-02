@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.28.0
+
+- Aufenthalt ändern: Anreise und Abreise lassen sich im Kalender verschieben, auch nach der Zusage. Die Seite zeigt gleich den alten und den neuen Preis und bis wann frei ist. Die Änderung gilt, sobald die Verwaltung zusagt.
+- Gestrichene Nächte kosten Verwandte und Externe 80 % ihres Preises, ohne Endreinigung. Die Familie zahlt dafür nichts, der Admin kann die Gebühr erlassen. Wer vor dieser Fassung eine Zusage hatte, behält die alte Regel.
+- Absage: Die vorgeschlagene Gebühr rechnet die Endreinigung nicht mehr mit, so wie es auf der Buchungsseite steht.
+- Heute schon abreisen: gilt sofort, mit dem neuen Preis vorweg und der Liste für die Abreise danach.
+- Verwaltung: Ein Änderungswunsch zeigt, welche Nächte frei werden, wer dort schon angefragt hat und wann jetzt geputzt wird. Der Preis ist zur Auswahl, die Nachricht steht dabei. Dazu kommt eine Aufgabe, der Reinigung Bescheid zu geben.
+- Bleibt ein Wunsch ohne Antwort, erinnert die App am Tag vor der Abreise. Danach verfällt er.
+
 ## 0.27.0
 
 - Bus und Bahn: Die Seite zeigt die nächsten Abfahrten an der Haltestelle beim Haus, in beide Richtungen, mit Verspätungen und der letzten Fahrt zurück. Antwortet die Auskunft nicht, stehen dort die Zeiten aus dem Fahrplan.
